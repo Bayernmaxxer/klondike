@@ -146,7 +146,7 @@ Texte mindestens 16 px groß, Untertitel, abschaltbares Kamerawackeln, freie Tas
 
 ## 10. Offene historische Prüfungen
 
-Diese Werte sind nicht belegt und werden vor M2 bzw. M6 geprüft: Goldpreis in Dawson, Gebühren für Lizenz und Claim, Höhe der Abgabe, genauer Zeitpunkt des Umzugs nach Moosehide.
+Diese Werte sind nicht belegt und werden vor M2 bzw. M6 geprüft: Gebühren für Lizenz und Claim, Höhe der Abgabe, genauer Zeitpunkt des Umzugs nach Moosehide.
 
 ## Quellen
 
@@ -156,3 +156,5 @@ Diese Werte sind nicht belegt und werden vor M2 bzw. M6 geprüft: Goldpreis in D
 - [Yukon Archives: Discovery](https://archives-ftp.gov.yk.ca/exhibits/klondike/en/discovery.html), [Bergbauregeln 1897](https://archives-ftp.gov.yk.ca/library/normal/Regulations_Governing_Placer_Mining_1897.pdf)
 
 Bisher wurden Suchauszüge ausgewertet, nicht die vollständigen Dokumente.
+
+Für M2 geprüft (Näherungen, Quellen: University of Washington, Klondike-Dokumente 81 und 124; National Park Service): Goldstaub galt in Dawson je nach Reinheit etwa 15 bis 19 $ pro Unze, im Spiel sind es 16 $. Mehl kostete 6 $ für 50 Pfund, Speck 40 Cent pro Pfund, im Hungerwinter ein Vielfaches. Der Schürferschein kostete 10 $, die Abgabe betrug 10 %.

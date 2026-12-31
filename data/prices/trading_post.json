@@ -1,0 +1,5 @@
+{
+	"gold_cents_per_ounce": 1600,
+	"sell_share": 0.5,
+	"goods": {"shovel": 450, "sluice": 2400, "beans": 25, "bacon": 40, "flour": 60, "gold_pan": 150}
+}

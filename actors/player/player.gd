@@ -16,12 +16,15 @@ var region: CreekRegion
 ## Nur für Tests: feste Laufrichtung in Weltkoordinaten.
 var scripted_move := Vector3.ZERO
 
-@onready var _model: PlayerModel = $Model
+## Während einer Arbeit bleibt die Figur stehen und blickt in diese Richtung (NAN = frei).
+var work_facing := NAN
+
+@onready var model: PlayerModel = $Model
 
 
 func _ready() -> void:
-	_model.stepped.connect(func(side: String, foot: Vector3) -> void:
-		stepped.emit(side, foot, _model.global_basis.z.normalized(), ground_speed()))
+	model.stepped.connect(func(side: String, foot: Vector3) -> void:
+		stepped.emit(side, foot, model.global_basis.z.normalized(), ground_speed()))
 
 
 func _physics_process(delta: float) -> void:
@@ -32,6 +35,9 @@ func _physics_process(delta: float) -> void:
 		var yaw := camera_rig.yaw if camera_rig else 0.0
 		direction = Vector3(input.x, 0, input.y).rotated(Vector3.UP, yaw)
 		run = controls.wants_run()
+	if not is_nan(work_facing):
+		direction = Vector3.ZERO
+		model.rotation.y = lerp_angle(model.rotation.y, work_facing, 1.0 - exp(-6.0 * delta))
 	var speed := (Gait.RUN_SPEED if run else Gait.WALK_SPEED) * minf(direction.length(), 1.0)
 	speed *= lerpf(1.0, 0.45, clampf(water_depth() / 0.7, 0.0, 1.0))
 	speed *= _snow_factor()
@@ -40,13 +46,13 @@ func _physics_process(delta: float) -> void:
 	flat = _keep_out_of_deep_water(flat)
 	velocity = Vector3(flat.x, velocity.y - GRAVITY * delta, flat.z)
 	if direction.length_squared() > 0.01:
-		_model.rotation.y = lerp_angle(
-			_model.rotation.y, atan2(direction.x, direction.z), 1.0 - exp(-TURN_SPEED * delta))
+		model.rotation.y = lerp_angle(
+			model.rotation.y, atan2(direction.x, direction.z), 1.0 - exp(-TURN_SPEED * delta))
 	move_and_slide()
 	_keep_in_bounds()
 	# Der Schnee trägt etwas: Die Figur sinkt nicht bis auf den Boden ein.
-	_model.position.y = lerpf(_model.position.y, _snow_depth() * 0.22, 1.0 - exp(-8.0 * delta))
-	_model.advance(ground_speed(), delta)
+	model.position.y = lerpf(model.position.y, _snow_depth() * 0.22, 1.0 - exp(-8.0 * delta))
+	model.advance(ground_speed(), delta)
 
 
 func ground_speed() -> float:
@@ -60,7 +66,7 @@ func water_depth() -> float:
 
 ## Ort und Blickrichtung des Mundes, für die Atemwolke.
 func mouth() -> Transform3D:
-	return _model.global_transform.translated_local(Vector3(0, 1.62, 0.14))
+	return model.global_transform.translated_local(Vector3(0, 1.62, 0.14))
 
 
 func _water_at(point: Vector3) -> float:

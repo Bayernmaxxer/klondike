@@ -21,6 +21,12 @@ Jede fremde Datei steht hier mit Quelle und Lizenz, bevor sie ins Repository kom
 | `assets/nature/rock_07*`, `rock_09*` | Steine, verkleinert | https://polyhaven.com/a/rock_07, https://polyhaven.com/a/rock_09 | CC0 | Ja |
 | `assets/nature/spruce*` | Fichten, eigenes Modell mit `tools/blender/make_nature.py` | Zweige: https://polyhaven.com/a/fir_tree_01, Rinde: https://polyhaven.com/a/pine_bark | CC0 | Ja |
 | `assets/nature/grass.png` | Gras | https://polyhaven.com/a/grass_medium_02 | CC0 | Ja |
+| `assets/props/*.glb` | Handelsposten, Waschrinne, Pfanne, Schaufel, Zelt, Lagerfeuer, Holzstapel, Sack, eigene Modelle mit `tools/blender/make_props.py` | Eigene Arbeit | wie das Projekt | Ja |
+| `assets/props/planks.jpg`, `grey.jpg`, `wood.jpg` | Bretter und altes Holz | https://polyhaven.com/a/weathered_planks, https://polyhaven.com/a/wood_planks_grey, https://polyhaven.com/a/rough_wood | CC0 | Ja |
+| `assets/props/metal.jpg`, `bark.jpg`, `stone.jpg`, `gravel.jpg` | Blech, Rinde, Fels, Kies | https://polyhaven.com/a/metal_plate_02, https://polyhaven.com/a/pine_bark, https://polyhaven.com/a/rock_face_03, https://polyhaven.com/a/ganges_river_pebbles | CC0 | Ja |
+| `assets/props/barrel*`, `crate_a*`, `crate_b*`, `lantern*` | Fass, Kisten, Laterne, verkleinert | https://polyhaven.com/a/wine_barrel_01, https://polyhaven.com/a/wooden_crate_01, https://polyhaven.com/a/wooden_crate_02, https://polyhaven.com/a/wooden_lantern_01 | CC0 | Ja |
+| `assets/props/axe*`, `bucket*`, `stove*`, `pot*` | Axt, Eimer, Ofen, Topf, verkleinert | https://polyhaven.com/a/wooden_axe_03, https://polyhaven.com/a/wooden_bucket_01, https://polyhaven.com/a/barrel_stove, https://polyhaven.com/a/pot_enamel_01 | CC0 | Ja |
+| `assets/props/table*`, `stool*`, `stump*` | Tisch, Hocker, Baumstumpf, verkleinert | https://polyhaven.com/a/wooden_table_02, https://polyhaven.com/a/wooden_stool_01, https://polyhaven.com/a/tree_stump_01 | CC0 | Ja |
 | `world/regions/creek/data/` | Landschaft, berechnet mit `tools/world/make_region.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `icon.svg` | Symbol | Eigene Arbeit | wie das Projekt | Ja |
 

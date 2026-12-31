@@ -1,0 +1,8 @@
+{
+	"gold_pan": {"name": "Goldpfanne", "weight": 0.9, "text": "Aus Blech, 40 cm. Damit fängt jeder an."},
+	"shovel": {"name": "Schaufel", "weight": 2.0, "text": "Holt den schweren Kies vom Grund: Jede Pfanne bringt mehr Gold. Nötig für die Waschrinne."},
+	"sluice": {"name": "Waschrinne (Bausatz)", "weight": 16.0, "text": "Am Bach aufstellen und Kies hineinschaufeln. Wäscht von allein weiter."},
+	"beans": {"name": "Bohnen", "weight": 0.5, "max_stack_size": 20, "text": "Dose Bohnen. Kalt essbar, warm besser.", "food": 28},
+	"bacon": {"name": "Speck", "weight": 0.45, "max_stack_size": 20, "text": "Ein Pfund. Macht lange satt.", "food": 34},
+	"flour": {"name": "Mehl", "weight": 2.3, "max_stack_size": 10, "text": "Fünf Pfund. Für Pfannenbrot am Feuer."}
+}

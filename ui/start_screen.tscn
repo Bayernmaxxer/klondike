@@ -7,7 +7,7 @@ content_margin_left = 24.0
 content_margin_top = 16.0
 content_margin_right = 24.0
 content_margin_bottom = 16.0
-bg_color = Color(0.09, 0.11, 0.14, 1)
+bg_color = Color(0.085, 0.08, 0.075, 1)
 
 [node name="StartScreen" type="Control"]
 layout_mode = 3
@@ -46,7 +46,14 @@ custom_minimum_size = Vector2(300, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 26
-text = "Spielen"
+text = "Neues Spiel"
+
+[node name="SavesButton" type="Button" parent="Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Spielstände"
 
 [node name="Status" type="Label" parent="Center/Box"]
 unique_name_in_owner = true

@@ -24,6 +24,10 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Erweiterungen: Dialogue Manager (Gespräche), GLoot (Inventar), Sky3D (Himmel, bis M3 vom Export ausgeschlossen). Unverändert lassen, nur solche ohne GDExtension.
 - Terrain3D nur als Editor, nie im Web-Export.
 - Spielregeln als reine Klassen ohne Szene in `systems/`, mit Tests. Inhalte als Ressourcen in `data/`.
+- Spielstand: `core/game_state.gd` (Inhalt) und `core/save_manager.gd` (Dateien). Bei Änderungen am Format `VERSION` erhöhen und alte Stände umwandeln.
+- Gebäude und Dinge über `Props.spawn(name, …)` aufstellen, nie die Modelle direkt laden, sonst fehlt das Material.
+- Alles Benutzbare in der Welt ist ein `Interactable` mit Handlungen auf E und F.
+- Schneedecke auf Gebäuden steuert die globale Shader-Variable `snow_cover`.
 - Systeme reden über Signale, nicht direkt miteinander.
 - Assets nur CC0 oder mit Lizenz, die das Weitergeben erlaubt. Jedes Asset in `ASSETS.md` eintragen.
 - Jeder Push auf `main` geht nach bestandenen Prüfungen automatisch online (GitHub Pages, vom Nutzer freigegeben am 31.12.2026).

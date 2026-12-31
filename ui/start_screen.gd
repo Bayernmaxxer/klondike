@@ -18,7 +18,11 @@ func _ready() -> void:
 		"funktioniert" if can_store(PROBE_PATH) else "nicht möglich",
 	]
 	_refresh()
-	%PlayButton.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://ui/game.tscn"))
+	var has_save := not SaveManager.summary(Settings.last_slot).is_empty()
+	%PlayButton.text = "Weiterspielen" if has_save else "Neues Spiel"
+	%PlayButton.pressed.connect(func() -> void: _play(Settings.last_slot, not has_save))
+	%PlayButton.grab_focus()
+	%SavesButton.pressed.connect(_show_saves)
 	%LicenseButton.pressed.connect(_show_licenses)
 	%LicenseClose.pressed.connect(_license_panel.hide)
 	print("KLONDIKE_READY")
@@ -26,6 +30,23 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_refresh()
+
+
+func _play(slot: int, fresh: bool) -> void:
+	if fresh:
+		SaveManager.start_new(slot)
+	elif not SaveManager.open(slot):
+		_show_saves()
+		return
+	Settings.last_slot = slot
+	Settings.save()
+	get_tree().change_scene_to_file("res://ui/game.tscn")
+
+
+func _show_saves() -> void:
+	var window := SavesWindow.new()
+	window.chosen.connect(_play)
+	add_child(window)
 
 
 ## Schreibt und liest eine kleine Datei, um den Speicher zu prüfen.

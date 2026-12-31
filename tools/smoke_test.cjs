@@ -42,8 +42,8 @@ async function main() {
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await until("KLONDIKE_READY", 60);
     await page.waitForTimeout(1000);
-    // Mitte des Bildes: Knopf „Spielen“.
-    await page.mouse.click(640, 360);
+    // „Neues Spiel“ hat den Fokus.
+    await page.keyboard.press("Enter");
     await until("KLONDIKE_WORLD_READY", 90);
     await page.keyboard.down("w");
     await page.waitForTimeout(4000);

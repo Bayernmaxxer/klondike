@@ -1,0 +1,98 @@
+class_name PlayHud
+extends Control
+## Anzeigen beim Spielen: Geld und Gold, mögliche Handlungen, Meldungen und die Pfanne.
+
+var _purse := Label.new()
+var _prompt := VBoxContainer.new()
+var _note := Label.new()
+var _lines: Array[Label] = []
+var _message := Label.new()
+var _message_fade: Tween
+var _meter := PanMeter.new()
+var _pan_text := Label.new()
+
+
+func _init() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_style(_purse, 22)
+	_purse.add_theme_color_override("font_color", Color(0.97, 0.80, 0.42))
+	_purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_place(_purse, Vector4(1, 0, 1, 0), Rect2(-560, 24, 420, 34))
+	_place(_prompt, Vector4(0, 1, 1, 1), Rect2(0, -190, 0, 150))
+	_prompt.alignment = BoxContainer.ALIGNMENT_END
+	_style(_note, 18)
+	_note.modulate = Color(1, 1, 1, 0.85)
+	_prompt.add_child(_note)
+	for i in 3:
+		var line := Label.new()
+		_style(line, 22)
+		_lines.append(line)
+		_prompt.add_child(line)
+	_style(_message, 24)
+	_message.modulate.a = 0.0
+	_place(_message, Vector4(0, 0.22, 1, 0.22), Rect2(0, 0, 0, 40))
+	_place(_meter, Vector4(0.5, 1, 0.5, 1), Rect2(-220, -170, 440, 74))
+	_style(_pan_text, 20)
+	_place(_pan_text, Vector4(0, 1, 1, 1), Rect2(0, -84, 0, 60))
+	_meter.hide()
+	_pan_text.hide()
+
+
+func show_purse(state: GameState) -> void:
+	_purse.text = "%s   ·   %s Gold" % [Market.money(state.cents), Market.weight(state.gold)]
+
+
+## Handlungen in Reichweite. Die erste liegt auf E, die zweite auf F.
+func show_options(options: Array[Dictionary]) -> void:
+	_note.text = ""
+	for i in _lines.size():
+		_lines[i].visible = i < options.size()
+		if i < options.size():
+			_lines[i].text = "[%s]  %s" % [["E", "F", "G"][i], options[i]["text"]]
+			_lines[i].modulate.a = 1.0 if options[i].get("enabled", true) else 0.5
+			if _note.text.is_empty():
+				_note.text = options[i].get("note", "")
+	_note.visible = not _note.text.is_empty()
+
+
+func say(text: String) -> void:
+	_message.text = text
+	if _message_fade:
+		_message_fade.kill()
+	_message.modulate.a = 1.0
+	_message_fade = create_tween()
+	_message_fade.tween_interval(2.5 + text.length() * 0.035)
+	_message_fade.tween_property(_message, "modulate:a", 0.0, 0.8)
+
+
+func show_pan(run: PanRun) -> void:
+	_meter.run = run
+	_meter.visible = run != null
+	_pan_text.visible = run != null
+	_prompt.visible = run == null
+
+
+func set_pan_text(text: String) -> void:
+	_pan_text.text = text
+
+
+func _style(label: Label, font_size: int) -> void:
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	label.add_theme_constant_override("outline_size", 7)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _place(control: Control, anchors: Vector4, area: Rect2) -> void:
+	control.anchor_left = anchors.x
+	control.anchor_top = anchors.y
+	control.anchor_right = anchors.z
+	control.anchor_bottom = anchors.w
+	control.offset_left = area.position.x
+	control.offset_top = area.position.y
+	control.offset_right = area.position.x + area.size.x
+	control.offset_bottom = area.position.y + area.size.y
+	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(control)

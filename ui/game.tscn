@@ -1,17 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://ui/game.gd" id="1"]
-
-[sub_resource type="StyleBoxFlat" id="Dark"]
-content_margin_left = 36.0
-content_margin_top = 28.0
-content_margin_right = 36.0
-content_margin_bottom = 28.0
-bg_color = Color(0.07, 0.085, 0.11, 0.94)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
 [node name="Game" type="Node"]
 script = ExtResource("1")
@@ -89,7 +78,6 @@ mouse_filter = 0
 
 [node name="Panel" type="PanelContainer" parent="Layer/Hud/Menu"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("Dark")
 
 [node name="Box" type="VBoxContainer" parent="Layer/Hud/Menu/Panel"]
 custom_minimum_size = Vector2(340, 0)
@@ -143,7 +131,7 @@ layout_mode = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-text = "Zum Startbild"
+text = "Speichern und zum Startbild"
 
 [node name="Loading" type="ColorRect" parent="Layer/Hud"]
 unique_name_in_owner = true
@@ -151,7 +139,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.09, 0.11, 0.14, 1)
+color = Color(0.085, 0.08, 0.075, 1)
 
 [node name="Center" type="CenterContainer" parent="Layer/Hud/Loading"]
 layout_mode = 1

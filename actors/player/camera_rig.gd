@@ -14,8 +14,13 @@ var ground_height := Callable()
 var yaw := 0.0
 var pitch := -0.12
 var camera := Camera3D.new()
+## Liefert während einer Arbeit die feste Kameraposition (Transform3D), sonst leer.
+var close_up := Callable()
+var _close := 0.0
 
 var _arm := SpringArm3D.new()
+var _close_transform := Transform3D.IDENTITY
+var _was_close := false
 
 
 func _ready() -> void:
@@ -46,13 +51,23 @@ func snap() -> void:
 func _process(delta: float) -> void:
 	if target == null:
 		return
-	if controls:
+	if controls and not close_up.is_valid():
 		var look := controls.take_look()
 		yaw = wrapf(yaw - look.x, -PI, PI)
 		pitch = clampf(pitch - look.y, -1.15, 0.75)
 	rotation = Vector3(pitch, yaw, 0)
 	global_position = global_position.lerp(_pivot(), 1.0 - exp(-14.0 * delta))
 	_arm.spring_length = _free_length()
+	_close = move_toward(_close, 1.0 if close_up.is_valid() else 0.0, delta * 1.6)
+	if close_up.is_valid():
+		_close_transform = close_up.call()
+	if _close > 0.0:
+		var free := _arm.global_transform.translated_local(Vector3(0, 0, _arm.get_hit_length()))
+		camera.global_transform = free.interpolate_with(_close_transform, smoothstep(0.0, 1.0, _close))
+		_was_close = true
+	elif _was_close:
+		_was_close = false
+		camera.transform = Transform3D(Basis.IDENTITY, Vector3(0, 0, _arm.get_hit_length()))
 	var fast := clampf((target.ground_speed() - 2.5) / 2.5, 0.0, 1.0)
 	camera.fov = lerpf(camera.fov, 62.0 + 6.0 * fast, 1.0 - exp(-4.0 * delta))
 

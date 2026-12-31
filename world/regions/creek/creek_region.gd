@@ -12,6 +12,7 @@ var data: RegionData
 var terrain := Terrain.new()
 var vegetation := Vegetation.new()
 var snow := Snow.new()
+var post := TradingPost.new()
 var water := Node3D.new()
 var player: Player
 var camera_rig := CameraRig.new()
@@ -42,6 +43,8 @@ func _ready() -> void:
 	await vegetation.build(data, budget)
 	progress_changed.emit(0.8)
 	await budget.next_frame()
+	add_child(post)
+	post.build(self)
 	_add_player()
 	add_child(snow)
 	snow.build(self)
@@ -171,6 +174,7 @@ func _apply_season() -> void:
 	vegetation.set_winter(winter)
 	_water_material.set_shader_parameter("winter", 1.0 if winter else 0.0)
 	snow.visible = winter
+	RenderingServer.global_shader_parameter_set("snow_cover", 1.0 if winter else 0.0)
 	_sun.rotation = Vector3(-0.42 if winter else -0.72, 2.25, 0)
 	_sun.light_color = Color(1.0, 0.86, 0.70) if winter else Color(1.0, 0.92, 0.80)
 	_sun.light_energy = 0.78 if winter else 1.05
