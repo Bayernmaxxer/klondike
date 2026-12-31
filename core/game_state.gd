@@ -4,9 +4,20 @@ extends RefCounted
 
 signal changed
 
-const VERSION := 2
+const VERSION := 3
 
 var player_name := "Johann"
+var origin := "Deutschland"
+## Aussehen, siehe Outfit.
+var look := {}
+## Fortschritt der Aufträge, siehe QuestLog.
+var quests := {}
+## Ansehen je Gruppe: miners, traders, police.
+var fame := {}
+## Merkzettel der Dialoge.
+var flags := {}
+## Mit diesen Bewohnern wurde schon gesprochen.
+var met: Array = []
 var cents := 200
 ## Goldstaub im Beutel, in Gramm.
 var gold := 0.0
@@ -34,6 +45,31 @@ static func fresh(new_seed: int) -> GameState:
 	return state
 
 
+const KEEPSAKES := {"Deutschland": ["bread", 2], "Österreich": ["bacon", 1], "Irland": ["bacon", 1], "Schweden": ["mittens", 1], "Italien": ["beans", 2]}
+
+
+## Name, Herkunft und Aussehen einer neuen Figur. Jede Herkunft bringt eine Kleinigkeit mit.
+func introduce(new_name: String, new_origin: String, new_look: Dictionary) -> void:
+	player_name = new_name
+	origin = new_origin
+	look = new_look
+	var gift: Array = KEEPSAKES.get(new_origin, [])
+	if not gift.is_empty():
+		backpack.add(gift[0], gift[1])
+
+
+## Aussehen samt der Winterkleidung aus dem Rucksack.
+func outfit() -> Dictionary:
+	var worn := look.duplicate()
+	worn["wear_coat"] = backpack.has("coat")
+	worn["wear_scarf"] = backpack.has("coat")
+	worn["mittens"] = backpack.has("mittens")
+	if backpack.has("fur_cap"):
+		worn["head"] = "cap"
+		worn["hat"] = "6a4a34"
+	return worn
+
+
 func add_gold(grams: float) -> void:
 	gold += grams
 	stats["gold"] += grams
@@ -51,7 +87,7 @@ func clothing() -> float:
 
 func to_dictionary() -> Dictionary:
 	return {
-		"version": VERSION, "name": player_name, "cents": cents, "gold": snappedf(gold, 0.001),
+		"version": VERSION, "name": player_name, "origin": origin, "look": look, "quests": quests, "fame": fame, "flags": flags, "met": met, "cents": cents, "gold": snappedf(gold, 0.001),
 		"items": backpack.save_state(), "gold_seed": gold_seed, "gold_taken": gold_taken,
 		"sluices": sluices.map(func(run: SluiceRun) -> Dictionary: return run.save_state()),
 		"played": roundi(played), "position": position, "stats": stats,
@@ -67,6 +103,12 @@ static func from_dictionary(data: Variant) -> GameState:
 		return null
 	var state := GameState.new()
 	state.player_name = str(data.get("name", state.player_name))
+	state.origin = str(data.get("origin", state.origin))
+	state.look = data.get("look", {})
+	state.quests = data.get("quests", {})
+	state.fame = data.get("fame", {})
+	state.flags = data.get("flags", {})
+	state.met = data.get("met", [])
 	state.cents = maxi(0, int(data.get("cents", 0)))
 	state.gold = maxf(0.0, float(data.get("gold", 0.0)))
 	state.gold_seed = int(data.get("gold_seed", 0))

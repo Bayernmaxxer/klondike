@@ -1,0 +1,214 @@
+{
+	"martha": {
+		"name": "Martha Lindqvist",
+		"job": "Bäckerin",
+		"kind": "woman",
+		"look": {"hair": "b08a55", "head": "cap", "dress": "a8a0b0", "shirt": "d8d2c4", "vest": "b7a58a", "coat": "8a90a0", "scarf": "c0b090", "hat": "c4baa6"},
+		"spots": {
+			"work": {"at": "bakery", "side": 0.3, "out": 0.9, "turn": 0, "pose": "stand"},
+			"home": {"at": "bakery", "side": -1.1, "out": 0.3, "turn": 0, "pose": "in"},
+			"shop": {"at": "store", "side": 1.4, "out": 1.3, "turn": -60, "pose": "talk"}
+		},
+		"schedule": [
+			[5, "work"],
+			[11.5, "shop"],
+			[12.5, "work"],
+			[19, "home"]
+		]
+	},
+	"caldwell": {
+		"name": "Henry Caldwell",
+		"job": "Kaufmann",
+		"kind": "man_heavy",
+		"look": {"hair": "5c4a3a", "beard": 0.7, "head": "hat", "hat": "2a2522", "vest": "8f5a4a", "shirt": "efe9dc", "trousers": "8a8078", "coat": "6a5a4c"},
+		"spots": {
+			"work": {"at": "store", "side": -1.2, "out": 1.0, "turn": 0, "pose": "stand"},
+			"home": {"at": "store", "side": 0, "out": 0.3, "turn": 0, "pose": "in"},
+			"evening": {"at": "saloon", "side": -1.2, "out": 1.3, "turn": 40, "pose": "talk"}
+		},
+		"schedule": [
+			[8, "work"],
+			[19.5, "evening"],
+			[22, "home"]
+		]
+	},
+	"rosa": {
+		"name": "Rosa Bellini",
+		"job": "Wirtin",
+		"kind": "woman",
+		"look": {"hair": "1d1512", "head": "cap", "dress": "9a4a4a", "shirt": "d9c7c0", "vest": "7a3038", "coat": "7a3a40", "scarf": "3a2a40", "hat": "8a3038"},
+		"spots": {
+			"work": {"at": "saloon", "side": 1.4, "out": 1.2, "turn": -10, "pose": "stand"},
+			"home": {"at": "saloon", "side": 0, "out": 0.3, "turn": 0, "pose": "in"}
+		},
+		"schedule": [
+			[10, "work"],
+			[25, "home"]
+		]
+	},
+	"pike": {
+		"name": "Constable Arthur Pike",
+		"job": "Polizist",
+		"kind": "player",
+		"look": {"hair": "6b4a2c", "beard": 0.35, "head": "hat", "hat": "6d563c", "coat": "b3301f", "trousers": "3c4560", "wear_coat": true},
+		"spots": {
+			"work": {"at": "police", "side": 1.5, "out": 1.2, "turn": 0, "pose": "stand"},
+			"patrol_a": {"at": "store", "side": 0, "out": 4.6, "turn": 90, "pose": "stand"},
+			"patrol_b": {"at": "hotel", "side": -1, "out": 4.8, "turn": -90, "pose": "stand"},
+			"patrol_c": {"at": "church", "side": -1.5, "out": 2.6, "turn": 0, "pose": "stand"},
+			"home": {"at": "police", "side": 0, "out": 0.3, "turn": 0, "pose": "in"}
+		},
+		"schedule": [
+			[7, "work"],
+			[10, "patrol_a"],
+			[11, "patrol_b"],
+			[12, "patrol_c"],
+			[13, "work"],
+			[16, "patrol_b"],
+			[17.5, "patrol_a"],
+			[19, "work"],
+			[23, "home"]
+		]
+	},
+	"hale": {
+		"name": "Dr. Edmund Hale",
+		"job": "Arzt",
+		"kind": "man_old",
+		"look": {"hair": "b8b2a8", "beard": 0.55, "head": "hat", "hat": "1c1a1a", "coat": "4a4844", "scarf": "8a8478", "trousers": "6a6a70", "wear_coat": true, "wear_scarf": true},
+		"spots": {
+			"work": {"at": "doctor", "side": 0.6, "out": 0.9, "turn": 0, "pose": "stand"},
+			"home": {"at": "doctor", "side": -1.1, "out": 0.3, "turn": 0, "pose": "in"},
+			"walk": {"at": "church", "side": 1.8, "out": 2.8, "turn": 20, "pose": "stand"},
+			"visit": {"at": "cabin_a", "side": -0.7, "out": 1.2, "turn": 180, "pose": "talk"}
+		},
+		"schedule": [
+			[8, "work"],
+			[11, "visit"],
+			[12.5, "work"],
+			[17, "walk"],
+			[19, "home"]
+		]
+	},
+	"patrick": {
+		"name": "Patrick O'Dwyer",
+		"job": "Schmied",
+		"kind": "man_heavy",
+		"look": {"hair": "8a3f1c", "beard": 0.9, "head": "cap", "shirt": "a59a88", "vest": "5a4636", "trousers": "77706a", "coat": "5a4a3a", "hat": "5a5148"},
+		"spots": {
+			"work": {"at": "smithy", "side": 0.4, "out": -2.6, "turn": 180, "pose": "hammer"},
+			"home": {"at": "cabin_a", "side": -0.75, "out": 0.3, "turn": 0, "pose": "in"},
+			"evening": {"at": "saloon", "side": -2.6, "out": 1.2, "turn": 70, "pose": "talk"}
+		},
+		"schedule": [
+			[7, "work"],
+			[18.5, "evening"],
+			[22.5, "home"]
+		]
+	},
+	"weber": {
+		"name": "August Weber",
+		"job": "Goldaufkäufer",
+		"kind": "man_old",
+		"look": {"hair": "7a7268", "beard": 0.8, "head": "hat", "hat": "26221f", "coat": "3d3a42", "scarf": "2f4a3a", "trousers": "5a5a62", "wear_coat": true, "wear_scarf": true},
+		"spots": {
+			"work": {"at": "gold", "side": 0.4, "out": 0.9, "turn": 0, "pose": "stand"},
+			"home": {"at": "hotel", "side": 0, "out": 0.3, "turn": 0, "pose": "in"},
+			"evening": {"at": "hotel", "side": -2.9, "out": 0.86, "turn": 0, "pose": "sit"}
+		},
+		"schedule": [
+			[8, "work"],
+			[18, "evening"],
+			[20.5, "home"]
+		]
+	},
+	"samuel": {
+		"name": "Samuel Turner",
+		"job": "Schlittenführer",
+		"kind": "man_dark",
+		"look": {"hair": "14100e", "beard": 0.6, "head": "cap", "hat": "6a4a34", "coat": "7a6a4e", "scarf": "a8442e", "trousers": "6a6258", "wear_coat": true, "wear_scarf": true, "mittens": true},
+		"spots": {
+			"work": {"at": "cabin_c", "side": 2.2, "out": 1.0, "turn": 80, "pose": "stand"},
+			"home": {"at": "cabin_c", "side": -0.75, "out": 0.3, "turn": 0, "pose": "in"},
+			"load": {"at": "store", "side": 3.0, "out": 3.9, "turn": 190, "pose": "stand"},
+			"evening": {"at": "saloon", "side": 2.9, "out": 0.86, "turn": 0, "pose": "sit"}
+		},
+		"schedule": [
+			[7, "work"],
+			[10, "load"],
+			[12, "work"],
+			[18, "evening"],
+			[22, "home"]
+		]
+	},
+	"ingrid": {
+		"name": "Ingrid Solberg",
+		"job": "Zeitungsfrau",
+		"kind": "woman",
+		"look": {"hair": "c9a56a", "head": "hat", "hat": "3b3f4c", "coat": "4d5f78", "dress": "6a7080", "scarf": "d8cdb8", "wear_coat": true, "wear_scarf": true},
+		"spots": {
+			"work": {"at": "paper", "side": 0.6, "out": 0.9, "turn": 0, "pose": "stand"},
+			"home": {"at": "hotel", "side": 0, "out": 0.3, "turn": 0, "pose": "in"},
+			"ask_a": {"at": "police", "side": -1.5, "out": 2.6, "turn": 170, "pose": "talk"},
+			"ask_b": {"at": "saloon", "side": 0.2, "out": 3.4, "turn": 175, "pose": "talk"}
+		},
+		"schedule": [
+			[8, "work"],
+			[11, "ask_a"],
+			[13, "work"],
+			[17, "ask_b"],
+			[20, "home"]
+		]
+	},
+	"jack": {
+		"name": "Jack Morrow",
+		"job": "alter Schürfer",
+		"kind": "man_old",
+		"look": {"hair": "cfc8bc", "beard": 1.0, "head": "hat", "hat": "5a4a38", "vest": "6a5a44", "coat": "6e604e", "trousers": "7a7264", "scarf": "5a3a2a", "wear_coat": true},
+		"spots": {
+			"bench": {"at": "saloon", "side": 2.9, "out": 0.86, "turn": 0, "pose": "sit"},
+			"cabin": {"at": "cabin_b", "side": 1.1, "out": 0.9, "turn": 0, "pose": "sit"},
+			"home": {"at": "cabin_b", "side": -0.75, "out": 0.3, "turn": 0, "pose": "in"}
+		},
+		"schedule": [
+			[8, "cabin"],
+			[12, "bench"],
+			[17.8, "cabin"],
+			[21, "home"]
+		]
+	},
+	"clara": {
+		"name": "Clara Whitfield",
+		"job": "Wäscherin",
+		"kind": "woman_old",
+		"look": {"hair": "9a938a", "head": "cap", "dress": "7a8088", "shirt": "c8c4bc", "vest": "6a7484", "coat": "6f7a80", "scarf": "8a6a7a", "wear_scarf": true, "hat": "a8b4bc"},
+		"spots": {
+			"work": {"at": "laundry", "side": 1.3, "out": 0.9, "turn": 0, "pose": "stand"},
+			"home": {"at": "laundry", "side": -1.1, "out": 0.3, "turn": 0, "pose": "in"},
+			"church": {"at": "church", "side": 0.6, "out": 1.8, "turn": 180, "pose": "stand"}
+		},
+		"schedule": [
+			[7, "work"],
+			[17.5, "church"],
+			[18.5, "home"]
+		]
+	},
+	"thomas": {
+		"name": "Thomas Reed",
+		"job": "Zimmermann",
+		"kind": "player",
+		"look": {"hair": "2c2019", "beard": 0.55, "head": "cap", "hat": "4a4a52", "vest": "7a7a5a", "shirt": "8a5a48", "trousers": "8a7a60", "coat": "5d6b4c", "mittens": true},
+		"spots": {
+			"work": {"at": "sawmill", "side": 5.0, "out": -0.6, "turn": -90, "pose": "hammer"},
+			"front": {"at": "sawmill", "side": -1.4, "out": 1.0, "turn": 0, "pose": "stand"},
+			"home": {"at": "cabin_b", "side": -0.75, "out": 0.3, "turn": 0, "pose": "in"},
+			"evening": {"at": "saloon", "side": -0.6, "out": 1.9, "turn": -140, "pose": "talk"}
+		},
+		"schedule": [
+			[7, "work"],
+			[10, "front"],
+			[12, "work"],
+			[18.5, "evening"],
+			[22, "home"]
+		]
+	}
+}

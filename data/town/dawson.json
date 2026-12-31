@@ -1,0 +1,61 @@
+{
+	"street_z": 742.0,
+	"models": {
+		"store": {"half_x": 4.0, "half_z": 5.0, "height": 5.2, "porch": 2.0, "floor": 0.24, "posts": 3, "sign_y": 4.45, "chimney": [1.8, 6.3, -2.5]},
+		"saloon": {"half_x": 4.6, "half_z": 6.0, "height": 7.4, "porch": 2.4, "floor": 0.24, "posts": 5, "sign_y": 6.65, "chimney": [2.07, 8.9, -3.0]},
+		"office": {"half_x": 2.75, "half_z": 3.6, "height": 4.4, "porch": 1.7, "floor": 0.24, "posts": 3, "sign_y": 3.65, "chimney": [1.24, 5.3, -1.8]},
+		"log_house": {"half_x": 4.1, "half_z": 3.0, "height": 4.0, "porch": 1.95, "floor": 0.18, "posts": 4, "sign_y": 3.05, "chimney": [2.2, 5.4, -1.2]},
+		"workshop": {"half_x": 3.7, "half_z": 3.1, "height": 3.0, "porch": 0.0, "floor": 0.0, "sign_y": 3.45, "chimney": [-1.9, 5.1, -2.3], "open": true},
+		"cabin": {"half_x": 2.35, "half_z": 2.05, "height": 3.0, "porch": 0.75, "floor": 0.07, "chimney": [1.2, 4.0, -0.8]},
+		"church": {"half_x": 3.0, "half_z": 5.0, "height": 5.0, "porch": 1.2, "floor": 0.24}
+	},
+	"buildings": [
+		{"id": "gold", "model": "office", "x": 104.0, "side": "north", "sign": "GOLDANKAUF", "paint": "6a7d6e"},
+		{"id": "store", "model": "store", "x": 113.5, "side": "north", "sign": "KAUFHAUS CALDWELL", "paint": "8a4a36"},
+		{"id": "saloon", "model": "saloon", "x": 125.0, "side": "north", "sign": "SALOON NORDLICHT", "paint": "8f7a4e"},
+		{"id": "bakery", "model": "office", "x": 135.5, "side": "north", "sign": "BÄCKEREI", "paint": "b9a988"},
+		{"id": "doctor", "model": "office", "x": 156.0, "side": "north", "sign": "DR. HALE, ARZT", "paint": "9aa5a8"},
+		{"id": "hotel", "model": "saloon", "x": 166.0, "side": "north", "sign": "HOTEL YUKON", "paint": "4f6277"},
+		{"id": "paper", "model": "office", "x": 176.5, "side": "north", "sign": "DAWSON-BOTE", "paint": "7a6a5c"},
+		{"id": "police", "model": "log_house", "x": 105.0, "side": "south", "sign": "N.W.M.P."},
+		{"id": "smithy", "model": "workshop", "x": 116.5, "side": "south", "sign": "SCHMIEDE"},
+		{"id": "cabin_a", "model": "cabin", "x": 126.0, "side": "south"},
+		{"id": "cabin_b", "model": "cabin", "x": 133.5, "side": "south"},
+		{"id": "laundry", "model": "office", "x": 152.0, "side": "south", "sign": "WÄSCHEREI", "paint": "7f94a0"},
+		{"id": "cabin_c", "model": "cabin", "x": 160.0, "side": "south"},
+		{"id": "sawmill", "model": "store", "x": 171.0, "side": "south", "sign": "SÄGEWERK REED", "paint": "8c8069"},
+		{"id": "church", "model": "church", "x": 206.0, "side": "east"}
+	],
+	"props": [
+		{"model": "flagpole", "at": "police", "side": 5.2, "out": 2.6},
+		{"model": "hitching_post", "at": "saloon", "side": -3.0, "out": 3.6},
+		{"model": "hitching_post", "at": "store", "side": 2.6, "out": 3.2},
+		{"model": "bench", "at": "saloon", "side": 2.9, "out": 0.62, "block": [1.6, 0.5, 0.4]},
+		{"model": "bench", "at": "hotel", "side": -2.9, "out": 0.62, "block": [1.6, 0.5, 0.4]},
+		{"model": "bench", "at": "cabin_b", "side": 1.1, "out": 0.66},
+		{"model": "barrel", "at": "store", "side": -3.4, "out": 0.6, "block": [0.7, 0.9, 0.7]},
+		{"model": "crate_a", "at": "store", "side": 3.3, "out": 0.6, "turn": 20, "block": [0.8, 0.7, 0.8]},
+		{"model": "sack", "at": "bakery", "side": 2.2, "out": 0.5, "turn": 40},
+		{"model": "sack", "at": "bakery", "side": 1.8, "out": 0.45, "turn": 110},
+		{"model": "bucket", "at": "laundry", "side": 2.1, "out": 0.6},
+		{"model": "woodpile", "at": "laundry", "side": 3.6, "out": -1.5, "turn": 90},
+		{"model": "woodpile", "at": "cabin_a", "side": -3.2, "out": -1.6, "turn": 90},
+		{"model": "lumber", "at": "sawmill", "side": 6.2, "out": -1.0, "block": [1.9, 0.7, 3.6]},
+		{"model": "lumber", "at": "sawmill", "side": 6.4, "out": -5.2, "turn": 6, "block": [1.9, 0.7, 3.6]},
+		{"model": "stump", "at": "sawmill", "side": -5.2, "out": 1.0},
+		{"model": "sled", "at": "cabin_c", "side": 3.6, "out": 0.4, "turn": 12, "block": [0.7, 0.8, 2.6]},
+		{"model": "sled", "at": "police", "side": -5.0, "out": 0.6, "turn": -8, "block": [0.7, 0.8, 2.6]},
+		{"model": "barrel", "at": "smithy", "side": 3.0, "out": -0.6, "block": [0.7, 0.9, 0.7]},
+		{"model": "barrel", "at": "saloon", "side": -5.4, "out": -1.0},
+		{"model": "barrel", "at": "saloon", "side": -5.3, "out": -1.9},
+		{"model": "crate_b", "at": "hotel", "side": 5.3, "out": -2.0, "turn": 15},
+		{"model": "lamp_post", "at": "gold", "side": 3.6, "out": 2.6, "turn": -90, "light": true},
+		{"model": "lamp_post", "at": "bakery", "side": 4.6, "out": 2.6, "turn": -90, "light": true},
+		{"model": "lamp_post", "at": "paper", "side": -4.0, "out": 2.6, "turn": -90, "light": true},
+		{"model": "lamp_post", "at": "cabin_b", "side": 4.0, "out": 1.8, "turn": -90, "light": true}
+	],
+	"camp": [
+		{"x": 122.0, "z": 700.0, "turn": 20}, {"x": 130.0, "z": 694.0, "turn": -35}, {"x": 137.0, "z": 704.0, "turn": 75},
+		{"x": 157.0, "z": 698.0, "turn": 160}, {"x": 165.0, "z": 706.0, "turn": -60}, {"x": 173.0, "z": 696.0, "turn": 10}
+	]
+}

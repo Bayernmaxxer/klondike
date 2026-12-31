@@ -124,6 +124,9 @@ for start, f in ((0.0, 1318.5), (0.11, 1661.2), (0.22, 1975.5)):
     a = int(start * RATE)
     gold[a:a + len(hit)] += hit
 save("gold", gold, 0.4)
+anvil = ring([1870, 2790, 4210, 5630], 0.9, 9)
+anvil[:300] += band(noise(0.1), 800, 6000)[:300] * 0.8
+save("hammer", anvil, 0.5)
 eat = np.zeros(int(0.9 * RATE))
 for k in range(4):
     a = int((0.05 + 0.2 * k) * RATE)

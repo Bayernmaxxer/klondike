@@ -1,0 +1,44 @@
+~ start
+if talk.at("debt", 1)
+	Weber: Nun? Was sagt Jack zu meinen zwölf Dollar?
+	if talk.flag("debt") == "paid"
+		- Hier ist das Geld. (Du hast für Jack bezahlt.)
+			Weber: Jack hat bezahlt? Das glaube ich zwar nicht, aber Geld ist Geld. Behalte zwei Dollar für die Mühe.
+			do talk.finish("debt", 200)
+	elif talk.flag("debt") == "pressed"
+		- Vier Dollar hat er mir gegeben, mehr war nicht da.
+			Weber: Vier von zwölf. Besser als nichts. Einer davon gehört dir.
+			do talk.finish("debt", 100)
+	else
+		- Er hat nichts mehr. Lass es gut sein.
+			Weber: Du redest ihm das Wort? Na schön. Ich streiche die Schuld. Aber leihen werde ich ihm nichts mehr.
+			do talk.finish("debt", 0)
+elif talk.first()
+	Weber: August Weber aus Bremen, Goldankauf. Ich wiege genau, ich zahle sofort, und ich rede wenig.
+	if talk.origin == "Deutschland"
+		Weber: Ach, ein Landsmann! Dann rede ich vielleicht doch ein bisschen mehr.
+else
+	Weber: {{talk.greeting()}} Hast du Staub dabei?
+=> menu
+
+~ menu
+- Ich möchte Gold verkaufen. ({{talk.gold_text()}}) [if talk.at_work() and talk.gold() >= 0.1 /]
+	Weber: Legen wir es auf die Waage. {{talk.gold_offer(1680)}}, das ist mein Preis.
+	- Einverstanden.
+		do talk.sell_gold(1680)
+		Weber: Ein sauberes Geschäft. Bis zum nächsten Mal.
+	- Ich behalte es noch.
+		Weber: Gold wird nicht schlecht. Du weißt, wo du mich findest.
+	=> menu
+- Hast du eine Arbeit für mich? [if talk.is_open("debt") /]
+	Weber: Jack Morrow schuldet mir zwölf Dollar, seit dem Herbst. Ich laufe ihm nicht nach. Du vielleicht?
+	- Ich rede mit ihm.
+		do talk.start("debt")
+		Weber: Er sitzt meist vor seiner Hütte oder vor dem Saloon. Er wird dir viel erzählen. Glaub die Hälfte.
+	- Schulden eintreiben ist nichts für mich.
+		Weber: Kann ich verstehen.
+	=> menu
+- Was ist mein Gold wert?
+	Weber: Sechzehn Dollar achtzig für die Unze. Ole am Bach zahlt sechzehn. Den Unterschied kannst du dir ausrechnen.
+	=> menu
+- Guten Tag. => END

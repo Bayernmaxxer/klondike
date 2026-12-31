@@ -9,8 +9,8 @@ var _market: Market
 var _answer := "Gold wird gewogen, dann wird bezahlt. So einfach ist das."
 
 
-func _init(state: GameState, market: Market) -> void:
-	super("Handelsposten", 780.0)
+func _init(state: GameState, market: Market, title := "Handelsposten") -> void:
+	super(title, 780.0)
 	_state = state
 	_market = market
 	_refresh()

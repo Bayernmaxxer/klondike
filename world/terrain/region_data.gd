@@ -34,6 +34,8 @@ static func load_from(folder: String) -> RegionData:
 	var raw_far := _read(folder.path_join("far_height.z"), FAR_SIDE * FAR_SIDE * 4)
 	data._ground = _read(folder.path_join("ground.z"), SIDE * SIDE * 4)
 	data._relief = _read(folder.path_join("relief.z"), SIDE * SIDE * 4)
+	for street: Dictionary in info_streets(folder):
+		_tread(data._ground, street)
 	var far_relief := _read(folder.path_join("far_relief.z"), FAR_SIDE * FAR_SIDE * 4)
 	data.height = HeightField.new(raw_height.to_float32_array(), CELL)
 	data.far = HeightField.new(raw_far.to_float32_array(), FAR_CELL)
@@ -51,6 +53,23 @@ static func load_from(folder: String) -> RegionData:
 		"far_relief_map": _texture(far_relief, FAR_SIDE, Image.FORMAT_RGBA8, true),
 	}
 	return data
+
+
+static func info_streets(folder: String) -> Array:
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("region.json")))
+	return info.get("streets", [])
+
+
+## Festgetretener, schmutziger Schnee auf den Straßen der Stadt.
+static func _tread(ground: PackedByteArray, street: Dictionary) -> void:
+	var area := Rect2(street["x"], street["z"], street["width"], street["depth"])
+	for row in range(floori((area.position.y + HALF) / CELL), ceili((area.end.y + HALF) / CELL) + 1):
+		for column in range(floori((area.position.x + HALF) / CELL), ceili((area.end.x + HALF) / CELL) + 1):
+			var i := _index(column, row)
+			ground[i] = 0
+			ground[i + 1] = 0
+			ground[i + 2] = 255
+			ground[i + 3] = roundi(street["snow"] / SNOW_MAX * 255.0)
 
 
 func apply_to(material: ShaderMaterial) -> void:

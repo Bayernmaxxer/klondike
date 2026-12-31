@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cx6phhahugy05"
+path="res://.godot/imported/caldwell.dialogue-c16884509cf6c597907cea8c3f867dde.tres"
+
+[deps]
+
+source_file="res://data/dialogs/caldwell.dialogue"
+dest_files=["res://.godot/imported/caldwell.dialogue-c16884509cf6c597907cea8c3f867dde.tres"]
+
+[params]
+
+defaults=true

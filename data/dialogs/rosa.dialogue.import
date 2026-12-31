@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dlxiy62kc2yr7"
+path="res://.godot/imported/rosa.dialogue-1076007dc88cdb8900325e47833150a6.tres"
+
+[deps]
+
+source_file="res://data/dialogs/rosa.dialogue"
+dest_files=["res://.godot/imported/rosa.dialogue-1076007dc88cdb8900325e47833150a6.tres"]
+
+[params]
+
+defaults=true

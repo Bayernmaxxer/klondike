@@ -34,10 +34,25 @@ func _process(_delta: float) -> void:
 
 func _play(slot: int, fresh: bool) -> void:
 	if fresh:
-		SaveManager.start_new(slot)
-	elif not SaveManager.open(slot):
+		_create_character(slot)
+		return
+	if not SaveManager.open(slot):
 		_show_saves()
 		return
+	_enter(slot)
+
+
+## Neue Figur gestalten, danach beginnt das Spiel.
+func _create_character(slot: int) -> void:
+	var window := LookWindow.new()
+	window.ready_to_play.connect(func(chosen: String, origin: String, look: Dictionary) -> void:
+		SaveManager.start_new(slot)
+		SaveManager.state.introduce(chosen, origin, look)
+		_enter(slot))
+	add_child(window)
+
+
+func _enter(slot: int) -> void:
 	Settings.last_slot = slot
 	Settings.save()
 	get_tree().change_scene_to_file("res://ui/game.tscn")

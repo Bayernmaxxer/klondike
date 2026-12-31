@@ -29,6 +29,8 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Zeit und Wetter: `systems/time`, `systems/weather`; Licht und Himmel daraus macht `world/sky/daylight.gd`. Das Wetter ergibt sich aus Startwert und Uhrzeit und wird nicht gespeichert.
 - Überlebenswerte: `systems/survival/vitals.gd`. `tests/test_survival.gd` sichert „spürbar, aber nicht nervig“.
 - Geräusche: `tools/audio/make_sounds.py assets/sounds`, abspielen über `Sounds`.
+- Stadt: `data/town/dawson.json` (Häuser, Dinge, Laternen), `data/npcs/residents.json` (Aussehen, Orte, Tagesablauf), `data/dialogs/*.dialogue`, `data/quests/quests.json`. Dialoge sprechen nur über `talk.` (`systems/people/talk.gd`) mit dem Spiel. `Props.merge` fasst feste Teile je Material zusammen.
+- Figuren: `tools/blender/make_player.py … <art>`, Kleidung und Farben über `Outfit`. Teile im Modell dürfen nicht wie Gelenke heißen.
 - Alles Benutzbare in der Welt ist ein `Interactable` mit Handlungen auf E und F.
 - Schneedecke auf Gebäuden steuert die globale Shader-Variable `snow_cover`.
 - Systeme reden über Signale, nicht direkt miteinander.

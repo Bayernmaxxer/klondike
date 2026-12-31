@@ -13,6 +13,7 @@ var terrain := Terrain.new()
 var vegetation := Vegetation.new()
 var snow := Snow.new()
 var post := TradingPost.new()
+var town := Town.new()
 var daylight := Daylight.new()
 var water := Node3D.new()
 var player: Player
@@ -44,6 +45,11 @@ func _ready() -> void:
 	await budget.next_frame()
 	add_child(post)
 	post.build(self)
+	await budget.next_frame()
+	add_child(town)
+	town.build(self)
+	progress_changed.emit(0.92)
+	await budget.next_frame()
 	_add_player()
 	add_child(snow)
 	snow.build(self)
@@ -115,7 +121,7 @@ func _add_player() -> void:
 	player.position = Vector3(start["x"], data.height_at(start["x"], start["z"]) + 0.1, start["z"])
 	add_child(player)
 	terrain.update_focus(player.position)
-	camera_rig.yaw = 2.75
+	camera_rig.yaw = 0.55
 	add_child(camera_rig)
 	camera_rig.ground_height = terrain.top_at
 	camera_rig.attach(player)

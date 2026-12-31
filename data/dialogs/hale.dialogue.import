@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://8ygi8a50ffgp"
+path="res://.godot/imported/hale.dialogue-0f5a3c5e18865c700ab7c9dc99abeb5a.tres"
+
+[deps]
+
+source_file="res://data/dialogs/hale.dialogue"
+dest_files=["res://.godot/imported/hale.dialogue-0f5a3c5e18865c700ab7c9dc99abeb5a.tres"]
+
+[params]
+
+defaults=true

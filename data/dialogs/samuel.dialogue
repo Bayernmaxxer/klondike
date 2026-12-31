@@ -1,0 +1,23 @@
+~ start
+if talk.first()
+	Samuel: Samuel Turner. Ich fahre Fracht mit dem Schlitten, von hier bis zu den Bächen hinauf. Du bist zu Fuß unterwegs? Mutig.
+else
+	Samuel: {{talk.greeting()}} {{talk.name}}. Hält der Schnee, der dich trägt?
+=> menu
+
+~ menu
+- Wie komme ich im Schnee schneller voran?
+	Samuel: Geh in deiner eigenen Spur zurück. Festgetretener Schnee trägt, frischer frisst deine Kraft.
+	Samuel: Wenn es geschneit hat, fängst du von vorn an. So ist das hier.
+	=> menu
+- Nimmst du mich zum Goldbach mit? (1,00 $) [if talk.can_pay(100) /]
+	Samuel: Spring auf. Halt dich fest und lass die Füße nicht hängen.
+	do talk.ride(100)
+	=> END
+- Woher kommst du?
+	Samuel: Aus Missouri. Dort sagt man mir, was ich nicht darf. Hier fragt jeder nur, ob die Fracht pünktlich ist. Sie ist es.
+	=> menu
+- Was gibt es Neues?
+	Samuel: {{talk.rumor()}}
+	=> menu
+- Gute Fahrt. => END

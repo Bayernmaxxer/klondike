@@ -53,10 +53,10 @@ func show_time(hour: float, day: int, weather: Dictionary, winter: bool, delta: 
 	var golden: float = smoothstep(-0.12, 0.08, height) * (1.0 - smoothstep(0.12, 0.60, height)) * (1.0 - 0.8 * weather["clouds"])
 	var clouds: float = weather["clouds"]
 	var share := (hour - GameClock.SUNRISE) / (GameClock.SUNSET - GameClock.SUNRISE)
-	var moon := Vector3(-0.72, -0.9 + 0.25 * sin(day * 1.7), 0)
+	var moon := Vector3(-0.72, -0.6 + 0.25 * sin(day * 1.7), 0)
 	if height > -0.02:
 		var peak := 0.52 if winter else 0.82
-		light.rotation = Vector3(-asin(clampf(sin(peak) * height, 0.03, 1.0)), 2.25 + (0.5 - share) * 2.3, 0)
+		light.rotation = Vector3(-asin(clampf(sin(peak) * height, 0.03, 1.0)), (0.5 - share) * 2.7, 0)
 		light.light_color = Color(1.0, 0.91, 0.80).lerp(Color(1.0, 0.56, 0.28), golden)
 		light.light_energy = (0.80 if winter else 1.05) * smoothstep(-0.02, 0.25, height) * weather["light"]
 	else:

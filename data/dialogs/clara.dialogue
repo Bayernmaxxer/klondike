@@ -1,0 +1,30 @@
+~ start
+if talk.ready("laundry")
+	Clara: Acht Stück, trocken und gerade. So bringt es mir nicht einmal mein Neffe.
+	do talk.take("firewood", 8)
+	do talk.finish("laundry")
+	Clara: Ab jetzt nehme ich dir Holz immer ab. Mein Kessel ist hungriger als ein Bär.
+elif talk.first()
+	Clara: Pass auf, da ist Eis. Clara Whitfield, Wäscherei. Hemd fünfundzwanzig Cent, und die Flöhe gehen kostenlos mit.
+else
+	Clara: {{talk.greeting()}} {{talk.name}}. Du könntest auch wieder ein sauberes Hemd brauchen.
+=> menu
+
+~ menu
+- Brauchst du Hilfe? [if talk.is_open("laundry") /]
+	Clara: Holz! Mir geht das Holz aus. Bring mir acht Stück, und ich zahle dir drei Dollar.
+	- Abgemacht.
+		do talk.start("laundry")
+		Clara: An jedem Baum liegt genug Totholz. Mit einer Axt geht es schneller.
+	- Heute nicht.
+		Clara: Dann frieren wir eben gemeinsam.
+	=> menu
+- Zehn Stück Feuerholz für dich. (0,90 $) [if talk.is_done("laundry") and talk.has("firewood", 10) /]
+	do talk.take("firewood", 10)
+	do talk.earn(90)
+	Clara: Stell es neben den Kessel. Danke dir.
+	=> menu
+- Was hört man beim Waschen?
+	Clara: {{talk.rumor()}}
+	=> menu
+- Auf Wiedersehen. => END

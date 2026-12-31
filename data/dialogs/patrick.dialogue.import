@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dpklv6pitoand"
+path="res://.godot/imported/patrick.dialogue-0a71b75af467fbcc043cefb70bafaeae.tres"
+
+[deps]
+
+source_file="res://data/dialogs/patrick.dialogue"
+dest_files=["res://.godot/imported/patrick.dialogue-0a71b75af467fbcc043cefb70bafaeae.tres"]
+
+[params]
+
+defaults=true

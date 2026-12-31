@@ -1,0 +1,31 @@
+~ start
+if talk.at("view", 1)
+	Ingrid: Du warst oben? Erzähl! Langsam, ich schreibe mit.
+	- Man sieht den ganzen Bach, wie ein dunkles Band im Schnee.
+		Ingrid: Ein dunkles Band im Schnee. Das nehme ich als Überschrift.
+	- Es ist so still, dass man das eigene Herz hört.
+		Ingrid: Wunderbar. Die Leute in San Francisco werden weinen.
+	do talk.finish("view")
+elif talk.first()
+	Ingrid: Ingrid Solberg, Dawson-Bote. Name, Herkunft, größter Fund? Entschuldige, die Gewohnheit.
+	Ingrid: {{talk.name}} aus {{talk.origin_place()}}. Das merke ich mir.
+else
+	Ingrid: {{talk.greeting()}} Hast du eine Geschichte für mich?
+=> menu
+
+~ menu
+- Worüber schreibst du gerade? [if talk.is_open("view") /]
+	Ingrid: Über die Landschaft. Aber ich sitze hier und beschreibe eine Tapete. Jemand müsste auf den Gipfel im Nordwesten steigen und mir erzählen, was man dort sieht.
+	- Ich gehe hinauf.
+		do talk.start("view")
+		Ingrid: Großartig! Such dir klares Wetter aus. Und schau genau hin.
+	- Da oben ist es mir zu kalt.
+		Ingrid: Mir auch. Deshalb frage ich ja.
+	=> menu
+- Was steht in der Zeitung?
+	Ingrid: {{talk.rumor()}}
+	=> menu
+- Schreib etwas über mich. [if talk.earned() >= 5000 /]
+	Ingrid: {{talk.name}} hat am Goldbach schon {{talk.earned_text()}} verdient. Das drucke ich gern, wenn du willst, dass alle dich um Geld bitten.
+	=> menu
+- Bis bald. => END

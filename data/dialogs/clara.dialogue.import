@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cefvtix0gserp"
+path="res://.godot/imported/clara.dialogue-695558edd263a48f96a02ea362310deb.tres"
+
+[deps]
+
+source_file="res://data/dialogs/clara.dialogue"
+dest_files=["res://.godot/imported/clara.dialogue-695558edd263a48f96a02ea362310deb.tres"]
+
+[params]
+
+defaults=true

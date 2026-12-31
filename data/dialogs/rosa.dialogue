@@ -1,0 +1,24 @@
+~ start
+if talk.first()
+	Rosa: Benvenuto im Nordlicht! Ich bin Rosa. Hier gibt es heißes Essen, warme Füße und die neuesten Lügen.
+	if talk.origin == "Italien"
+		Rosa: Moment, dieser Akzent… Ein Landsmann! Das erste Mal seit Skagway.
+elif talk.is_hungry()
+	Rosa: Dein Magen knurrt lauter als das Klavier. Setz dich.
+else
+	Rosa: {{talk.greeting()}} {{talk.name}}. Dasselbe wie immer?
+=> menu
+
+~ menu
+- Ein warmes Essen. (1,50 $) [if talk.can_pay(150) /]
+	do talk.meal(150)
+	Rosa: Bohnen, Speck und Kaffee. Kein Festmahl, aber es hält dich am Leben.
+	=> menu
+- Erzähl mir, was man so hört.
+	Rosa: {{talk.rumor()}}
+	=> menu
+- Wer sitzt hier abends?
+	Rosa: Patrick, der Schmied. Thomas vom Sägewerk. Und Jack, wenn jemand für ihn bezahlt.
+	Rosa: Sonntags bleibt alles zu, da passt Constable Pike auf. Sogar das Klavier hat dann Pause.
+	=> menu
+- Bis später. => END

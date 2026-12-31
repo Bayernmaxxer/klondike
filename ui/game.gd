@@ -5,6 +5,7 @@ extends Node
 const START_SCREEN := "res://ui/start_screen.tscn"
 const SAMPLE_SECONDS := 5.0
 const AUTOSAVE_SECONDS := 60.0
+const ROOM_CENTS := 200
 const KEYS: Array[String] = ["use", "use_second"]
 
 @onready var _loading: Control = %Loading
@@ -22,6 +23,9 @@ var hud := PlayHud.new()
 var camp := Camp.new()
 var life := WorldLife.new()
 var sounds := Sounds.new()
+var quests: QuestLog
+var quest_world := QuestWorld.new()
+var talk: Talk
 
 var _sample_time := -4.0
 var _sample_frames := 0
@@ -32,7 +36,12 @@ var _window: GameWindow
 var _options: Array[Dictionary] = []
 var _since_save := 0.0
 var _resting := false
-var _market := Market.load_from("res://data/prices/trading_post.json")
+var _talking: Node3D
+## Kameraort beim Gespräch, relativ zum Gesicht.
+var _talk_eye := Vector3.INF
+## Schwaches Licht von der Kamera, damit Gesichter im Schatten lesbar bleiben.
+var _talk_light := OmniLight3D.new()
+var _conversation: TalkWindow
 
 
 func _ready() -> void:
@@ -66,7 +75,7 @@ func _start() -> void:
 	%MenuButton.show()
 	_hint.text = (
 		"Links ziehen: laufen, ganz nach außen: rennen\nRechts wischen: umsehen" if DisplayServer.is_touchscreen_available()
-		else "Klicken, um dich umzusehen\nWASD: laufen, Umschalt: rennen, E: benutzen, Tab: Rucksack, Esc: Menü")
+		else "Klicken, um dich umzusehen\nWASD: laufen, Umschalt: rennen, E: benutzen\nTab: Rucksack, J: Tagebuch, Esc: Menü")
 	_hint.show()
 	get_tree().create_timer(9.0).timeout.connect(_hint.hide)
 	print("KLONDIKE_WORLD_READY")
@@ -94,15 +103,130 @@ func _start_work() -> void:
 	life.message.connect(hud.say)
 	life.passed_out.connect(_pass_out)
 	region.player.stepped.connect(_step_sound)
+	_start_town()
 	region.post.interactable.options = func() -> Array[Dictionary]:
-		return [{"text": "Mit dem Händler handeln", "call": _open_shop}]
+		return [{"text": "Mit Ole sprechen", "call": _start_talk.bind("ole", "Ole", region.post.trader, true)},
+			{"text": "Handeln", "call": _open_shop.bind("trading_post")}]
 	state.changed.connect(func() -> void: hud.show_purse(state))
+	state.backpack.changed.connect(_dress_player)
+	_dress_player()
 	hud.show_purse(state)
 	if state.position.size() == 3:
 		region.travel_to_point(state.position[0], state.position[1])
 		region.camera_rig.yaw = state.position[2]
 	elif state.stats["pans"] == 0:
 		hud.say("Geh an den Bach und wasche deine erste Pfanne Gold.")
+
+
+func _start_town() -> void:
+	quests = QuestLog.new(state)
+	talk = Talk.new(state, quests, life.weather)
+	talk.shop_requested = _open_shop
+	talk.ride_requested = _ride_to_creek
+	region.town.populate(state)
+	region.town.talk_requested.connect(func(resident: Resident) -> void:
+		resident.partner = region.player
+		_start_talk(resident.id, resident.info["name"], resident, resident.spot_name == "work"))
+	region.town.service_requested.connect(func(_building: String) -> void: _sleep_in_hotel())
+	region.town.hammered.connect(func(place: Vector3) -> void:
+		var distance := place.distance_to(region.player.global_position)
+		sounds.play("hammer", 0.35 * (1.0 - smoothstep(2.0, 30.0, distance)), 0.04))
+	region.add_child(quest_world)
+	quest_world.setup(region, state, quests)
+	quest_world.message.connect(hud.say)
+	quests.changed.connect(save)
+
+
+func _dress_player() -> void:
+	region.player.model.wear(state.outfit())
+
+
+## Gespräch: Die Welt läuft weiter, aber die Figur bleibt stehen und die Kamera zeigt das Gegenüber.
+func _start_talk(id: String, speaker: String, who: Node3D, at_work: bool) -> void:
+	talk.begin(id, at_work)
+	_talking = who
+	_talk_eye = Vector3.INF
+	var player := region.player
+	var way := who.global_position - player.global_position
+	player.work_facing = atan2(way.x, way.z)
+	region.camera_rig.close_up = _talk_camera
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_was_captured = false
+	controls.release_all()
+	hud.hide()
+	_hint.hide()
+	%Place.modulate.a = 0.0
+	if _place_fade:
+		_place_fade.kill()
+	_talk_light.omni_range = 3.0
+	_talk_light.light_energy = 0.55
+	_talk_light.light_specular = 0.0
+	_talk_light.light_color = Color(1.0, 0.93, 0.85)
+	if _talk_light.get_parent() == null:
+		region.camera_rig.camera.add_child(_talk_light)
+	_talk_light.show()
+	_conversation = TalkWindow.new(load("res://data/dialogs/%s.dialogue" % id), talk, speaker)
+	%Hud.add_child(_conversation)
+	_conversation.closed.connect(_end_talk)
+
+
+func _end_talk() -> void:
+	_conversation = null
+	_talk_light.hide()
+	if _talking is Resident:
+		(_talking as Resident).partner = null
+	_talking = null
+	region.player.work_facing = NAN
+	region.camera_rig.close_up = Callable()
+	hud.show()
+	save()
+	if not controls.touch_active:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if talk.afterwards.is_valid():
+		talk.afterwards.call()
+
+
+## Schräg von vorn auf das Gesicht des Gegenübers, möglichst ohne Pfosten im Bild.
+func _talk_camera() -> Transform3D:
+	var model: PlayerModel = region.post.trader if _talking == region.post.trader else (_talking as Resident).get_child(0)
+	var face := model.bone_transform("Head").origin + Vector3.UP * 0.07
+	if _talk_eye.is_finite():
+		return Transform3D(Basis.IDENTITY, face + _talk_eye).looking_at(face + Vector3.DOWN * 0.3)
+	var here := region.player.global_position
+	var back := Vector3(here.x - face.x, 0, here.z - face.z).normalized()
+	var space := region.get_world_3d().direct_space_state
+	_talk_eye = back * 1.0 + Vector3.UP * 0.05
+	for turn: float in [0.55, -0.55, 0.85, -0.85, 0.3, -0.3]:
+		var offset := back.rotated(Vector3.UP, turn) * 1.12 + Vector3.UP * 0.05
+		var side := offset.cross(Vector3.UP).normalized() * 0.22
+		var free := true
+		for shift: Vector3 in [side, -side, Vector3.ZERO]:
+			var ray := PhysicsRayQueryParameters3D.create(face + offset * 0.4 + shift, face + offset * 1.1 + shift)
+			free = free and space.intersect_ray(ray).is_empty()
+		if free:
+			_talk_eye = offset
+			break
+	return Transform3D(Basis.IDENTITY, face + _talk_eye).looking_at(face + Vector3.DOWN * 0.3)
+
+
+func _sleep_in_hotel() -> void:
+	if _resting or state.cents < ROOM_CENTS:
+		return
+	state.cents -= ROOM_CENTS
+	state.changed.emit()
+	_sleep(true)
+
+
+func _ride_to_creek() -> void:
+	if _resting:
+		return
+	_resting = true
+	hud.fade_through(func() -> void:
+		life.sleep_through(1.0)
+		region.travel_to(0)
+		_resting = false
+		save()
+		hud.say("Samuel setzt dich am Goldbach ab."))
 
 
 func save() -> void:
@@ -129,8 +253,9 @@ func open_window(window: GameWindow) -> void:
 		_resume())
 
 
-func _open_shop() -> void:
-	var shop := ShopWindow.new(state, _market)
+func _open_shop(prices: String) -> void:
+	var title := "Kaufhaus Caldwell" if prices == "dawson_store" else "Handelsposten"
+	var shop := ShopWindow.new(state, Market.load_from("res://data/prices/%s.json" % prices), title)
 	shop.traded.connect(save)
 	shop.traded.connect(sounds.play.bind("coins", 0.6))
 	open_window(shop)
@@ -149,13 +274,22 @@ func _open_meal() -> void:
 	open_window(window)
 
 
-func _sleep() -> void:
+func _open_journal() -> void:
+	open_window(JournalWindow.new(state, quests, _way_to))
+
+
+func _way_to(quest: String) -> String:
+	var goal := quest_world.target(quest)
+	return QuestWorld.direction_text(region.player.global_position, goal) if goal.is_finite() else ""
+
+
+func _sleep(indoors := false) -> void:
 	if _resting:
 		return
 	_resting = true
 	hud.fade_through(func() -> void:
 		var hours := state.clock.sleep_hours()
-		life.sleep_through(hours)
+		life.sleep_through(hours, indoors)
 		save()
 		_resting = false
 		hud.say("Du hast %d Stunden geschlafen. %s" % [roundi(hours), state.clock.text()]))
@@ -196,9 +330,9 @@ func _find_options() -> Array[Dictionary]:
 	var here := region.player.global_position
 	var best: Interactable = null
 	var nearest := INF
-	for entry: Interactable in gold_work.interactables + camp.interactables + [region.post.interactable]:
+	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + quest_world.interactables + [region.post.interactable]:
 		var distance := entry.position.distance_to(here)
-		if distance < entry.radius and distance < nearest:
+		if distance < entry.radius and distance < nearest and not (entry.options.call() as Array).is_empty():
 			nearest = distance
 			best = entry
 	var found: Array[Dictionary] = []
@@ -247,14 +381,14 @@ func _process(delta: float) -> void:
 		return
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	# Esc gibt im Browser zuerst nur die Maus frei. Dann soll das Menü erscheinen.
-	if _was_captured and not captured and not _menu.visible and _window == null:
+	if _was_captured and not captured and not _menu.visible and _window == null and _conversation == null:
 		_open_menu()
 	_was_captured = captured
 	_stats.visible = Settings.show_stats
 	if Settings.show_stats:
 		_stats.text = _stats_text()
 	_watch_speed(delta)
-	if _menu.visible or _window:
+	if _menu.visible or _window or _conversation:
 		return
 	state.played += delta
 	_since_save += delta
@@ -262,6 +396,7 @@ func _process(delta: float) -> void:
 		save()
 	hud.show_day(life.describe())
 	hud.show_vitals(state.vitals)
+	hud.show_quest(_quest_line())
 	sounds.loop("pan", 0.5 * clampf(gold_work.run.speed / 1.5, 0.0, 1.0) if gold_work.run and not gold_work.run.is_done() else 0.0, delta)
 	if gold_work.run:
 		_hint.hide()
@@ -277,17 +412,27 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if region == null or not region.is_built or _menu.visible or _window:
+	if region == null or not region.is_built or _menu.visible or _window or _conversation:
 		return
 	if event.is_action_pressed("menu"):
 		_open_menu()
 	elif event.is_action_pressed("inventory") and not gold_work.is_busy() and not camp.is_busy() and not _resting:
 		_open_backpack()
+	elif event.is_action_pressed("journal") and not gold_work.is_busy() and not camp.is_busy() and not _resting:
+		_open_journal()
 	else:
 		for i in KEYS.size():
 			if event.is_action_pressed(KEYS[i]):
 				_hint.hide()
 				_use(i)
+
+
+## Der zuletzt angenommene Auftrag mit Richtung.
+func _quest_line() -> String:
+	var active := quests.active()
+	if active.is_empty():
+		return ""
+	return "%s\n%s" % [quests.current(active[-1])["text"], _way_to(active[-1])]
 
 
 func _pan_text() -> String:

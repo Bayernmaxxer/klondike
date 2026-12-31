@@ -75,7 +75,7 @@ def river_z(x):
 
 
 def creek_x(z):
-    return 70.0 * np.sin(z * 0.0041 + 0.6) + 30.0 * np.sin(z * 0.0135) + 11.0 * np.sin(z * 0.034 + 1.3)
+    return 70.0 * np.sin(z * 0.0041 + 0.6) + 30.0 * np.sin(z * 0.0135) + 11.0 * np.sin(z * 0.022 + 1.3)
 
 
 def creek_level(z):
@@ -310,7 +310,7 @@ def find_places(near):
     g = GULCH[len(GULCH) // 2]
     return [
         dict(name="Goldbach", x=float(creek_x(np.array(-40.0)) + 14.0), z=-40.0, radius=60.0, clear=0.0),
-        dict(name="Bauplatz von Dawson", x=float(TOWN[0]), z=float(TOWN[1]), radius=150.0, clear=160.0),
+        dict(name="Dawson City", x=float(TOWN[0]), z=float(TOWN[1]), radius=150.0, clear=160.0),
         dict(name="Eldorado-Mündung", x=float(j[0]), z=float(j[1] + 16.0), radius=45.0, clear=26.0),
         dict(name="Oberer Eldorado", x=float(e[0]), z=float(e[1] + 13.0), radius=60.0, clear=24.0),
         dict(name="Westschlucht", x=float(g[0]), z=float(g[1]), radius=60.0, clear=12.0),
@@ -449,6 +449,8 @@ def main():
         inner_trees=inner,
         places=[{q: (round(v, 1) if isinstance(v, float) else v) for q, v in p.items() if q != "clear"} for p in places],
         waters=[water_rows(CREEK, 3, 9.0, 12, 0), water_rows(TRIB, 3, 6.5, 12, 4), water_rows(RIVER, 2, 56.0, 0, 0)])
+    # Straßen von Dawson: festgetretener Schnee, siehe RegionData._tread.
+    info["streets"] = [{"x": 92, "z": 734, "width": 122, "depth": 16, "snow": 0.022}, {"x": 143, "z": 690, "width": 8, "depth": 46, "snow": 0.05}, {"x": 96, "z": 732, "width": 84, "depth": 2, "snow": 0.05}, {"x": 96, "z": 750, "width": 84, "depth": 2, "snow": 0.05}]
     with open(os.path.join(OUT, "region.json"), "w") as f:
         json.dump(info, f, ensure_ascii=False, separators=(",", ":"))
     print("Bäume", len(trees), "davon begehbar", inner, "Felsen", len(rocks))

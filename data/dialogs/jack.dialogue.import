@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://88b81ux6os2r"
+path="res://.godot/imported/jack.dialogue-8bfe9ab052e1a5d61e7fc6a2c1476155.tres"
+
+[deps]
+
+source_file="res://data/dialogs/jack.dialogue"
+dest_files=["res://.godot/imported/jack.dialogue-8bfe9ab052e1a5d61e7fc6a2c1476155.tres"]
+
+[params]
+
+defaults=true

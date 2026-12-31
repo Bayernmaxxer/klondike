@@ -6,17 +6,25 @@ extends Node3D
 signal stepped(side: String, foot: Vector3)
 
 const _ARM_DROP := 0.62
+## So weit ist der Unterarm im Modell schon vorgebeugt.
+const _ELBOW_REST := 0.72
 ## Körperhaltungen: Neigung vorn, Hüfte, Knie, Oberarm, Ellbogen, Arme nach innen.
 const POSES := {
 	"stand": {"lean": 0.0, "hip": 0.0, "knee": 0.0, "arm": 0.0, "elbow": 0.0, "inward": 0.0},
-	"pan": {"lean": 0.22, "hip": 1.85, "knee": 2.25, "arm": 0.80, "elbow": 0.42, "inward": 0.12},
-	"dig": {"lean": 0.55, "hip": 0.35, "knee": 0.45, "arm": 0.75, "elbow": 0.55, "inward": 0.30},
-	"warm": {"lean": 0.35, "hip": 1.80, "knee": 2.20, "arm": 0.80, "elbow": 0.75, "inward": 0.22},
-	"counter": {"lean": 0.06, "hip": 0.0, "knee": 0.0, "arm": 0.42, "elbow": 0.75, "inward": 0.10},
+	"pan": {"lean": 0.22, "hip": 1.85, "knee": 2.25, "arm": 0.80, "elbow": 1.14, "inward": 0.12},
+	"dig": {"lean": 0.55, "hip": 0.35, "knee": 0.45, "arm": 0.75, "elbow": 1.27, "inward": 0.30},
+	"warm": {"lean": 0.35, "hip": 1.80, "knee": 2.20, "arm": 0.80, "elbow": 1.47, "inward": 0.22},
+	"talk": {"lean": 0.03, "hip": 0.0, "knee": 0.0, "arm": 0.30, "elbow": 1.10, "inward": 0.12},
+	"sit": {"lean": -0.04, "hip": 1.45, "knee": 1.45, "arm": 0.45, "elbow": 0.75, "inward": 0.16},
+	"counter": {"lean": 0.06, "hip": 0.0, "knee": 0.0, "arm": 0.42, "elbow": 1.47, "inward": 0.10},
 }
 
-## Farben der Kleidung je Teil. Leer = Farben der Spielfigur.
+## Modell aus assets/player: player, man_old, man_heavy, man_dark, woman, woman_old.
+@export var kind := "player"
+## Aussehen, siehe Outfit. Leer = Ausgangskleidung der Spielfigur.
 @export var look := {}
+## Kopfdrehung zur Seite in Bogenmaß, etwa zum Gegenüber.
+var head_turn := 0.0
 
 var _skeleton: Skeleton3D
 var _bones := {}
@@ -33,7 +41,7 @@ var hand_sway := Vector2.ZERO
 
 
 func _ready() -> void:
-	var scene: Node3D = preload("res://assets/player/player.glb").instantiate()
+	var scene: Node3D = (load("res://assets/player/%s.glb" % kind) as PackedScene).instantiate()
 	add_child(scene)
 	_skeleton = scene.find_children("*", "Skeleton3D", true, false)[0]
 	for i in _skeleton.get_bone_count():
@@ -44,8 +52,17 @@ func _ready() -> void:
 	var thigh := _skeleton.get_bone_global_rest(_bones["UpperLeg_L"]).origin
 	var knee := _skeleton.get_bone_global_rest(_bones["LowerLeg_L"]).origin
 	_leg = Vector2(thigh.distance_to(knee), knee.distance_to(_skeleton.get_bone_global_rest(_bones["Foot_L"]).origin))
-	_dress(scene.find_children("*", "MeshInstance3D", true, false)[0])
+	for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		# Beim Hocken und Sitzen liegen die Teile weit außerhalb ihrer Ruhelage.
+		part.extra_cull_margin = 1.0
+	Outfit.dress(self, look)
 	_apply()
+
+
+func wear(new_look: Dictionary) -> void:
+	look = new_look
+	if is_inside_tree():
+		Outfit.dress(self, look)
 
 
 func set_pose(pose_name: String) -> void:
@@ -95,7 +112,7 @@ func _apply() -> void:
 	_skeleton.set_bone_pose_position(_bones["Hips"], _hips_rest + Vector3(0, p["bob"] - sink, -back))
 	_turn("Spine", Quaternion(Vector3.RIGHT, p["lean"] * 0.6 + breath))
 	_turn("Chest", Quaternion(Vector3.UP, -2.0 * p["twist"]) * Quaternion(Vector3.RIGHT, -breath))
-	_turn("Head", Quaternion(Vector3.UP, p["twist"]) * Quaternion(Vector3.RIGHT, -p["lean"] * 0.8))
+	_turn("Head", Quaternion(Vector3.UP, p["twist"] + head_turn) * Quaternion(Vector3.RIGHT, -p["lean"] * 0.8))
 	for side: String in ["L", "R"]:
 		var s := side.to_lower()
 		var out := 1.0 if side == "L" else -1.0
@@ -107,7 +124,7 @@ func _apply() -> void:
 		var inward: float = -_pose["inward"] * out + hand_sway.x
 		_turn("UpperArm_" + side, Quaternion(Vector3.UP, inward) * Quaternion(Vector3.RIGHT, -reach) * drop)
 		# Der Ellbogen beugt im Raum des herabhängenden Arms nach vorn.
-		_turn("LowerArm_" + side, drop.inverse() * Quaternion(Vector3.RIGHT, -p["elbow_" + s] - _pose["elbow"]) * drop)
+		_turn("LowerArm_" + side, drop.inverse() * Quaternion(Vector3.RIGHT, _ELBOW_REST - p["elbow_" + s] - _pose["elbow"]) * drop)
 
 
 ## Dreht ein Gelenk um eine Drehung, die in Modellachsen angegeben ist.
@@ -116,28 +133,3 @@ func _turn(bone: String, rotation_in_model: Quaternion) -> void:
 	var rest: Quaternion = _rest[bone]
 	var local := _skeleton.get_bone_rest(i).basis.get_rotation_quaternion()
 	_skeleton.set_bone_pose_rotation(i, local * rest.inverse() * rotation_in_model * rest)
-
-
-func _dress(body: MeshInstance3D) -> void:
-	var textures := {
-		"Shirt": preload("res://assets/player/shirt.jpg"), "Vest": preload("res://assets/player/vest.jpg"),
-		"Trousers": preload("res://assets/player/trousers.jpg"), "Leather": preload("res://assets/player/leather.jpg"),
-	}
-	var plain := {"Hair": Color(0.045, 0.026, 0.014), "Felt": Color(0.075, 0.05, 0.032)}
-	for surface in body.mesh.get_surface_count():
-		var part := body.mesh.surface_get_material(surface).resource_name
-		var material := StandardMaterial3D.new()
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		material.roughness = 0.9
-		if textures.has(part):
-			material.albedo_texture = textures[part]
-			if part == "Shirt":
-				material.albedo_color = Color(0.80, 0.77, 0.70)
-		elif plain.has(part):
-			material.albedo_color = (plain[part] as Color).linear_to_srgb()
-		else:
-			material.vertex_color_use_as_albedo = true
-			material.roughness = 0.6 if part == "Skin" else 0.25
-		if look.has(part):
-			material.albedo_color = look[part]
-		body.set_surface_override_material(surface, material)

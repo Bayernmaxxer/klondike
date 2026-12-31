@@ -1,0 +1,22 @@
+~ start
+if talk.ready("nails")
+	Thomas: Die Nägel! Endlich. Ich halte hier seit Tagen alles mit gutem Zureden zusammen.
+	do talk.take("nails", 1)
+	do talk.finish("nails")
+elif talk.first()
+	Thomas: Reed, Sägewerk. Die halbe Straße habe ich gebaut. Die gerade Hälfte.
+else
+	Thomas: {{talk.greeting()}} Vorsicht mit den Splittern.
+=> menu
+
+~ menu
+- Wächst die Stadt so schnell?
+	Thomas: Vor zwei Jahren war hier nichts als Moor. Heute verkaufe ich jedes Brett, bevor es trocken ist.
+	=> menu
+- Könnte ich hier selbst bauen?
+	Thomas: Wenn du Geld für Holz hast und ein Stück Land, warum nicht? Komm wieder, wenn du reich bist. Dann reden wir.
+	=> menu
+- Was gibt es Neues?
+	Thomas: {{talk.rumor()}}
+	=> menu
+- Frohes Schaffen. => END

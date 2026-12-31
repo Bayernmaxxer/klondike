@@ -29,6 +29,7 @@ var _tree_distance := 60.0
 var _grass_distance := 30.0
 var _last_focus := Vector3.INF
 var _grass_cursor := 0
+var _winter := 0.0
 var _near_material := ShaderMaterial.new()
 var _rock_materials: Array[ShaderMaterial] = []
 var _bodies: Array[RID] = []
@@ -62,6 +63,7 @@ func set_winter(value: bool) -> void:
 	var amount := 1.0 if value else 0.0
 	for material: ShaderMaterial in [_near_material, _far_material] + _rock_materials:
 		material.set_shader_parameter("snow", amount)
+	_winter = amount
 	_grass_material.set_shader_parameter("winter", amount)
 
 
@@ -286,6 +288,9 @@ func _update_grass(focus: Vector3, amount: int) -> void:
 		var z := focus.z + fposmod(_grass_cells[i].y * span - focus.z + _grass_distance, span) - _grass_distance
 		var ground := _data.surface_at(x, z)
 		var size := (1.0 - ground.r) * (1.0 - ground.g) * (1.0 - 0.6 * ground.b)
+		if _winter > 0.5:
+			# Im Winter schauen nur an dünnen Stellen einzelne Halme heraus.
+			size *= 1.0 - smoothstep(0.05, 0.16, _data.snow_depth_at(x, z))
 		size = 0.0 if size < 0.35 else size * (0.6 + 0.8 * _grass_cells[i].x)
 		var basis := Basis(Vector3.UP, _grass_cells[i].y * 40.0).scaled(Vector3(1, 0.8 + 0.5 * _grass_cells[i].x, 1) * maxf(size, 0.0001))
 		_grass.set_instance_transform(i, Transform3D(basis, Vector3(x, _data.height_at(x, z) - 0.03, z)))

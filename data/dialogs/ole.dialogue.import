@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://4vwd3bvgljvo"
+path="res://.godot/imported/ole.dialogue-c14b2da6de7b9a736bd913db91222cef.tres"
+
+[deps]
+
+source_file="res://data/dialogs/ole.dialogue"
+dest_files=["res://.godot/imported/ole.dialogue-c14b2da6de7b9a736bd913db91222cef.tres"]
+
+[params]
+
+defaults=true

@@ -22,6 +22,7 @@ var _last_warning := ""
 var _warn_wait := 0.0
 var _fill := 0.0
 var _wolf_wait := 60.0
+var _lantern := OmniLight3D.new()
 
 
 func setup(new_region: CreekRegion, new_state: GameState, new_camp: Camp, new_sounds: Sounds) -> void:
@@ -30,6 +31,11 @@ func setup(new_region: CreekRegion, new_state: GameState, new_camp: Camp, new_so
 	camp = new_camp
 	sounds = new_sounds
 	weather = Weather.new(state.gold_seed)
+	_lantern.light_color = Color(1.0, 0.70, 0.38)
+	_lantern.omni_range = 13.0
+	_lantern.omni_attenuation = 1.1
+	_lantern.position = Vector3(-0.35, 1.05, 0.45)
+	region.player.model.add_child(_lantern)
 	_update_surroundings()
 	region.daylight.show_time(state.clock.hour(), state.clock.day(), _now, Settings.winter, 99.0)
 
@@ -53,7 +59,7 @@ func surroundings() -> Dictionary:
 
 
 ## Schlafen: Zeit überspringen und in kleinen Schritten nachrechnen.
-func sleep_through(hours: float) -> void:
+func sleep_through(hours: float, indoors := false) -> void:
 	var around := surroundings()
 	var left := hours
 	while left > 0.0:
@@ -63,7 +69,9 @@ func sleep_through(hours: float) -> void:
 		_update_surroundings()
 		around["temperature"] = temperature
 		around["wind"] = _now["wind"]
-		around["fire"] = camp.fire_near(region.player.global_position)
+		around["fire"] = 1.0 if indoors else camp.fire_near(region.player.global_position)
+		if indoors:
+			around["shelter"] = 1.0
 		around["resting"] = true
 		state.vitals.update(step, around, state.difficulty)
 		camp.burn(step)
@@ -81,6 +89,10 @@ func _process(delta: float) -> void:
 	state.clock.advance(delta)
 	_update_surroundings()
 	region.daylight.show_time(state.clock.hour(), state.clock.day(), _now, Settings.winter, delta)
+	var dusk := 1.0 - smoothstep(0.0, 0.22, state.clock.sun())
+	region.town.set_dusk(dusk)
+	_lantern.visible = dusk > 0.05 and state.backpack.has("lantern")
+	_lantern.light_energy = 1.5 * dusk
 	camp.burn(hours)
 	state.vitals.update(hours, surroundings(), state.difficulty)
 	region.player.strength = state.vitals.speed_factor()

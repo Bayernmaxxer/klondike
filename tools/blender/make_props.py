@@ -20,7 +20,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # Größe einer Bildkachel in Metern.
 TILE = {"Planks": 1.6, "Grey": 1.5, "Wood": 1.0, "Bark": 0.9, "Metal": 1.2, "Canvas": 0.8, "Snow": 2.0, "Glass": 1.0,
-        "Stone": 0.8, "Paint": 1.5, "Rope": 0.2}
+        "Stone": 0.8, "Paint": 1.5, "Rope": 0.2, "Trim": 1.5, "Sign": 1.5, "Embers": 0.6, "Leather": 0.5}
 for source, name, tint in (("weathered_planks", "planks", 1.25), ("wood_planks_grey", "grey", 1.45), ("rough_wood", "wood", 1.0),
                            ("metal_plate_02", "metal", 1.0), ("pine_bark", "bark", 0.8), ("rock_face_03", "stone", 0.9), ("ganges_river_pebbles", "gravel", 1.0)):
     image = Image.open(os.path.join(SRC, source, "diff.jpg")).convert("RGB").resize((512, 512), Image.LANCZOS)
@@ -377,6 +377,8 @@ for y, w in ((0.0, 0.12), (0.02, 0.2), (0.14, 0.24), (0.32, 0.23), (0.46, 0.17),
     rows.append([[math.cos(a) * w * (1 + 0.05 * math.sin(3 * a + y * 9)), y, math.sin(a) * w * 0.72] for a in [-2 * math.pi * k / 12 for k in range(13)]])
 p.sheet(rows, "Canvas")
 p.build()
+
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "town_props.py")).read())
 
 # --- Kleinteile von Poly Haven, verkleinert ---
 for source, name, tris, size in (("wine_barrel_01", "barrel", 700, 256), ("wooden_crate_01", "crate_a", 420, 256), ("wooden_crate_02", "crate_b", 300, 256),

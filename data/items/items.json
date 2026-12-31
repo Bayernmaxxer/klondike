@@ -9,5 +9,10 @@
 	"firewood": {"name": "Feuerholz", "weight": 1.0, "max_stack_size": 30, "text": "Drei Stück ergeben ein Lagerfeuer. Jedes Stück brennt etwa eine Stunde."},
 	"tent": {"name": "Zelt", "weight": 7.0, "text": "Segeltuch mit Stangen. Schützt vor Wind und Schnee, und du kannst darin schlafen."},
 	"coat": {"name": "Wollmantel", "weight": 2.5, "text": "Dicker Mackinaw-Stoff. Hält auch nachts warm.", "warmth": 22},
-	"mittens": {"name": "Fäustlinge", "weight": 0.3, "text": "Aus Elchleder, gefüttert. Halten die Hände warm.", "warmth": 7}
+	"mittens": {"name": "Fäustlinge", "weight": 0.3, "text": "Aus Elchleder, gefüttert. Halten die Hände warm.", "warmth": 7},
+	"bread": {"name": "Brot", "weight": 0.6, "max_stack_size": 10, "text": "Frisch aus Marthas Ofen.", "food": 30},
+	"fur_cap": {"name": "Pelzmütze", "weight": 0.4, "text": "Hält Kopf und Ohren warm.", "warmth": 6},
+	"lantern": {"name": "Laterne", "weight": 1.4, "text": "Leuchtet von allein, sobald es dunkel wird."},
+	"doctor_bag": {"name": "Arzttasche", "weight": 3.0, "text": "Gehört Dr. Hale in Dawson. Das Leder ist steif gefroren."},
+	"nails": {"name": "Kiste Nägel", "weight": 9.0, "text": "Für Thomas im Sägewerk."}
 }

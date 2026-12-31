@@ -8,7 +8,7 @@ static var _materials := {}
 static var _glass: StandardMaterial3D
 
 
-static func spawn(name: String, parent: Node3D, place := Vector3.ZERO, turn := 0.0) -> Node3D:
+static func spawn(name: String, parent: Node3D, place := Vector3.ZERO, turn := 0.0, paint := "") -> Node3D:
 	var node: Node3D = (load(FOLDER + name + ".glb") as PackedScene).instantiate()
 	node.position = place
 	node.rotation.y = turn
@@ -16,7 +16,8 @@ static func spawn(name: String, parent: Node3D, place := Vector3.ZERO, turn := 0
 	for part: MeshInstance3D in meshes(node):
 		for surface in part.mesh.get_surface_count():
 			var source := part.mesh.surface_get_material(surface)
-			part.set_surface_override_material(surface, material(source.resource_name if source else "Wood"))
+			var kind: String = source.resource_name if source else "Wood"
+			part.set_surface_override_material(surface, material("Paint#" + paint if kind == "Paint" and paint else kind))
 		if name in ["trading_post"] or part.get_aabb().size.length() > 6.0:
 			part.visibility_range_end = 900.0
 		else:
@@ -29,6 +30,32 @@ static func meshes(node: Node) -> Array[MeshInstance3D]:
 	for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		result.append(part)
 	return result
+
+
+## Fasst alle Teile unter `root` je Material und Abschnitt (Breite in x) zusammen: viel weniger Zeichenaufrufe.
+static func merge(root: Node3D, section: float) -> void:
+	var tools := {}
+	var parts := meshes(root)
+	for part in parts:
+		var place := root.global_transform.affine_inverse() * part.global_transform
+		var zone := floori(place.origin.x / section)
+		for surface in part.mesh.get_surface_count():
+			var paint := part.get_surface_override_material(surface)
+			var key := [paint, zone]
+			if not tools.has(key):
+				tools[key] = SurfaceTool.new()
+				tools[key].begin(Mesh.PRIMITIVE_TRIANGLES)
+			(tools[key] as SurfaceTool).append_from(part.mesh, surface, place)
+	for key: Array in tools:
+		var whole := MeshInstance3D.new()
+		whole.mesh = (tools[key] as SurfaceTool).commit()
+		whole.material_override = key[0]
+		whole.visibility_range_end = 900.0
+		if key[0] == material("Glass") or key[0] == material("Sign"):
+			whole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(whole)
+	for part in parts:
+		part.queue_free()
 
 
 ## Unsichtbarer Quader zum Anstoßen.
@@ -65,17 +92,31 @@ static func material(name: String) -> Material:
 		made.emission_enabled = true
 		made.emission = Color(1.0, 0.62, 0.28)
 		made.emission_energy_multiplier = 0.0
+	elif name == "Embers":
+		made = StandardMaterial3D.new()
+		made.albedo_color = Color(0.08, 0.05, 0.04)
+		made.emission_enabled = true
+		made.emission = Color(1.0, 0.32, 0.06)
+		made.emission_energy_multiplier = 1.4
 	else:
 		made = ShaderMaterial.new()
 		made.shader = preload("res://world/props/prop.gdshader")
 		var file := name.trim_prefix("Tex_").to_lower()
-		match name:
+		match name.get_slice("#", 0):
 			"Canvas":
 				made.set_shader_parameter("albedo", preload("res://assets/player/shirt.jpg"))
 				made.set_shader_parameter("tint", Color(0.78, 0.72, 0.60))
 			"Paint":
 				made.set_shader_parameter("albedo", load(FOLDER + "grey.jpg"))
-				made.set_shader_parameter("tint", Color(0.42, 0.24, 0.17))
+				made.set_shader_parameter("tint", Color(name.get_slice("#", 1)) if name.contains("#") else Color(0.42, 0.24, 0.17))
+			"Trim":
+				made.set_shader_parameter("albedo", load(FOLDER + "grey.jpg"))
+				made.set_shader_parameter("tint", Color(1.0, 0.95, 0.85))
+			"Sign":
+				made.set_shader_parameter("albedo", load(FOLDER + "grey.jpg"))
+				made.set_shader_parameter("tint", Color(0.16, 0.13, 0.11))
+			"Leather":
+				made.set_shader_parameter("albedo", preload("res://assets/player/leather.jpg"))
 			"Rope":
 				made.set_shader_parameter("albedo", load(FOLDER + "wood.jpg"))
 				made.set_shader_parameter("tint", Color(0.9, 0.75, 0.5))

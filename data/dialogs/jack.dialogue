@@ -1,0 +1,44 @@
+~ start
+if talk.at("debt", 0)
+	Jack: Lass mich raten. Weber schickt dich. Zwölf Dollar. Ich habe das Geld nicht, Junge. Vier vielleicht, für den Rest der Woche.
+	- Gib mir die vier Dollar.
+		do talk.set_flag("debt", "pressed")
+		do talk.change_fame("miners", -1)
+		do talk.advance("debt")
+		Jack: Hier. Dann eben keine Bohnen bis Sonntag.
+	- Ich bezahle deine Schulden. (12,00 $) [if talk.can_pay(1200) /]
+		do talk.pay(1200)
+		do talk.set_flag("debt", "paid")
+		do talk.change_fame("miners", 2)
+		do talk.advance("debt")
+		Jack: Du machst… was? Junge, das vergesse ich dir nie. Hör zu: Grab nur an den Innenseiten der Bögen, und dort, wo zwei Bäche sich treffen.
+	- Behalte es. Ich rede mit Weber.
+		do talk.set_flag("debt", "spared")
+		do talk.change_fame("miners", 1)
+		do talk.advance("debt")
+		Jack: Du bist in Ordnung. Das sage ich nicht oft.
+elif talk.first()
+	Jack: Setz dich, Junge. Ich war schon hier, als Dawson noch ein Elchsumpf war. Jack Morrow. Das Bein? Lange Geschichte.
+else
+	Jack: Ah, {{talk.name}}. Hast du Zeit für einen alten Mann?
+=> menu
+
+~ menu
+- Erzähl mir vom Goldsuchen.
+	if talk.tip() == 0
+		Jack: Gold ist faul. Es bleibt liegen, wo das Wasser langsam wird. Innen in der Kurve, nie außen.
+	elif talk.tip() == 1
+		Jack: Dreh die Pfanne ruhig. Wer schüttelt wie ein nasser Hund, schwemmt sein Gold davon.
+	else
+		Jack: Eine Waschrinne schläft nicht. Füll sie, geh Holz hacken, komm wieder. So wird man reich. Oder wenigstens satt.
+	=> menu
+- Hast du je etwas gefunden?
+	Jack: Einmal. Ein Klumpen wie ein Hühnerei. Drei Wochen später war alles vertrunken. Beste drei Wochen meines Lebens.
+	=> menu
+- Hier, nimm eine Dose Bohnen. [if talk.has("beans") and not talk.flag("jack_fed") /]
+	do talk.take("beans", 1)
+	do talk.set_flag("jack_fed", "yes")
+	do talk.change_fame("miners", 1)
+	Jack: Für mich? Gott segne dich. Komm, ich verrate dir was: Beim Zusammenfluss am Eldorado liegt das grobe Gold.
+	=> menu
+- Mach es gut, Jack. => END

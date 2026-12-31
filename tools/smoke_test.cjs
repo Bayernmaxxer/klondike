@@ -44,6 +44,9 @@ async function main() {
     await page.waitForTimeout(1000);
     // „Neues Spiel“ hat den Fokus.
     await page.keyboard.press("Enter");
+    // Figur gestalten: „Aufbrechen“ hat den Fokus.
+    await page.waitForTimeout(3000);
+    await page.keyboard.press("Enter");
     await until("KLONDIKE_WORLD_READY", 90);
     await page.keyboard.down("w");
     await page.waitForTimeout(4000);

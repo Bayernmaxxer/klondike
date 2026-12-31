@@ -1,0 +1,31 @@
+~ start
+if talk.first()
+	Caldwell: Willkommen im Kaufhaus Caldwell. Was es hier nicht gibt, gibt es am ganzen Yukon nicht. Und das ist eine Menge.
+elif talk.fame("traders") >= 3
+	Caldwell: {{talk.name}}! Ein zuverlässiger Kunde. Man spricht gut über dich.
+else
+	Caldwell: {{talk.greeting()}} Tritt ein, sieh dich um.
+=> menu
+
+~ menu
+- Zeig mir deine Waren. [if talk.at_work() /]
+	do talk.open_shop("dawson_store")
+	=> END
+- Warum ist alles so teuer?
+	Caldwell: Weil jedes Pfund erst über den Pass getragen oder den Fluss hinaufgefahren wird. Und im Winter fährt kein Schiff.
+	Caldwell: Die Polizei lässt niemanden mehr über die Grenze, der nicht Vorräte für ein ganzes Jahr dabeihat. Vernünftige Leute.
+	=> menu
+- Was sollte ich zuerst kaufen?
+	if not talk.has("coat")
+		Caldwell: Einen Mantel. Ohne guten Mantel gräbst du kein Gold, sondern dein eigenes Grab.
+	elif not talk.has("shovel")
+		Caldwell: Eine Schaufel. Die bezahlt sich in wenigen Tagen von selbst.
+	elif not talk.has("lantern")
+		Caldwell: Eine Laterne. Die Nächte sind lang, und Schnee verschluckt jeden Weg.
+	else
+		Caldwell: Du bist gut ausgerüstet. Jetzt brauchst du nur noch Glück, und das führe ich nicht.
+	=> menu
+- Was gibt es Neues?
+	Caldwell: {{talk.rumor()}}
+	=> menu
+- Auf Wiedersehen. => END

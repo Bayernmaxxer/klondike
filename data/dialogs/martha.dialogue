@@ -1,0 +1,44 @@
+~ start
+if talk.at("bread", 1)
+	Martha: Du warst bei Ole? Hat er sich gefreut?
+	- Er lässt dir danken.
+		Martha: Dieser alte Bär. Hier, das hast du dir verdient.
+	- Er hat gleich hineingebissen.
+		Martha: Das sieht ihm ähnlich! Hier, nimm.
+	do talk.finish("bread")
+elif talk.first()
+	Martha: Komm näher, hier am Ofen ist es warm. Ich bin Martha. Neu in Dawson?
+	Martha: Wer früh aufsteht, bekommt bei mir das beste Brot am ganzen Yukon.
+elif talk.is_cold()
+	Martha: Du liebe Zeit, du bist ja blau gefroren! Stell dich kurz zu mir an den Ofen.
+	do talk.warm_up()
+else
+	Martha: {{talk.greeting()}} {{talk.name}}! Frisch aus dem Ofen, wie immer.
+=> menu
+
+~ menu
+- Ein Brot, bitte. (0,50 $) [if talk.can_pay(50) /]
+	if talk.buy("bread", 50)
+		Martha: Bitte sehr. Iss es, solange es warm ist.
+	else
+		Martha: Dein Rucksack ist ja übervoll. Mach erst Platz.
+	=> menu
+- Hast du Arbeit für mich? [if talk.is_open("bread") /]
+	Martha: Ja! Ole am Goldbach wartet auf zwei Brote, und ich komme hier nicht weg.
+	- Ich bringe sie ihm.
+		if talk.start("bread")
+			Martha: Du bist ein Schatz. Und iss sie nicht unterwegs auf!
+		else
+			Martha: Die passen nicht mehr in deinen Rucksack. Mach erst Platz.
+	- Ein andermal.
+		Martha: Schon gut. Das Angebot steht.
+	=> menu
+- Woher kommst du?
+	Martha: Aus Gävle in Schweden. Mein Mann wollte Gold suchen. Er ist bis Seattle gekommen, dann hatte er genug. Ich nicht.
+	if talk.origin == "Schweden"
+		Martha: Du auch? Dann backe ich dir an Weihnachten Safranbrot. Falls ich je wieder Safran sehe.
+	=> menu
+- Was gibt es Neues?
+	Martha: {{talk.rumor()}}
+	=> menu
+- Bis bald. => END

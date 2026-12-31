@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dw2qmp1m1p1wr"
+path="res://.godot/imported/weber.dialogue-7f116f17404c5561f65c9cb91ad9a4d7.tres"
+
+[deps]
+
+source_file="res://data/dialogs/weber.dialogue"
+dest_files=["res://.godot/imported/weber.dialogue-7f116f17404c5561f65c9cb91ad9a4d7.tres"]
+
+[params]
+
+defaults=true

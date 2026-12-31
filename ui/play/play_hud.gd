@@ -11,6 +11,7 @@ var _message_fade: Tween
 var _meter := PanMeter.new()
 var _pan_text := Label.new()
 var _day := Label.new()
+var _quest := Label.new()
 var _vitals := VitalsView.new()
 var _frost := ColorRect.new()
 var _frost_material := ShaderMaterial.new()
@@ -41,6 +42,10 @@ func _init() -> void:
 	_style(_day, 18)
 	_day.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_place(_day, Vector4(1, 0, 1, 0), Rect2(-560, 56, 420, 28))
+	_style(_quest, 17)
+	_quest.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_quest.modulate = Color(1.0, 0.93, 0.78)
+	_place(_quest, Vector4(1, 0, 1, 0), Rect2(-760, 88, 740, 52))
 	_place(_vitals, Vector4(0, 1, 0, 1), Rect2(22, -104, 210, 84))
 	_style(_message, 24)
 	_message.modulate.a = 0.0
@@ -61,6 +66,10 @@ func show_purse(state: GameState) -> void:
 
 func show_day(text: String) -> void:
 	_day.text = text
+
+
+func show_quest(text: String) -> void:
+	_quest.text = text
 
 
 func show_vitals(vitals: Vitals) -> void:

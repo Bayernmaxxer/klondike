@@ -71,7 +71,7 @@ func _register_actions() -> void:
 	var keys := {
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN], "move_left": [KEY_A, KEY_LEFT],
 		"move_right": [KEY_D, KEY_RIGHT], "run": [KEY_SHIFT], "menu": [KEY_ESCAPE, KEY_P],
-		"use": [KEY_E], "use_second": [KEY_F], "inventory": [KEY_TAB, KEY_I], "steady": [KEY_SPACE],
+		"use": [KEY_E], "use_second": [KEY_F], "inventory": [KEY_TAB, KEY_I], "journal": [KEY_J], "steady": [KEY_SPACE],
 	}
 	for action: String in keys:
 		if InputMap.has_action(action):

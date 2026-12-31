@@ -1,0 +1,32 @@
+~ start
+if talk.ready("bag")
+	Hale: Meine Tasche! Junger Mensch, du weißt nicht, was du da trägst. Verbandszeug, Chinin, mein Stethoskop. Alles noch da.
+	do talk.take("doctor_bag", 1)
+	do talk.finish("bag")
+	Hale: Nimm das hier. Und wenn du je Fieber bekommst, zahlst du nichts.
+elif talk.first()
+	Hale: Doktor Hale. Ich behandle Erfrierungen, Skorbut und Dummheit. Das Letzte ist am häufigsten.
+elif talk.is_hurt()
+	Hale: Du siehst furchtbar aus. Lass mich das ansehen.
+else
+	Hale: {{talk.greeting()}} Alle Finger noch dran?
+=> menu
+
+~ menu
+- Behandle mich bitte. (3,00 $) [if talk.is_hurt() and talk.can_pay(300) /]
+	do talk.heal(300)
+	Hale: So. Warm halten, gut essen und heute keine Heldentaten mehr.
+	=> menu
+- Du wirkst besorgt. [if talk.is_open("bag") /]
+	Hale: Ich habe meine Tasche verloren. Bei einem Krankenbesuch in der Westschlucht, im Schneetreiben. Ohne sie bin ich nur ein alter Mann mit guten Ratschlägen.
+	- Ich suche sie.
+		do talk.start("bag")
+		Hale: Die Schlucht liegt westlich vom Goldbach. Die Tasche ist aus braunem Leder, sie muss am Talgrund liegen.
+	- Im Moment kann ich nicht.
+		Hale: Natürlich. Vergiss es nicht ganz, ja?
+	=> menu
+- Was hilft gegen die Kälte?
+	Hale: Nasse Füße sind der Feind. Wer im Bach steht, soll danach ans Feuer, nicht erst am Abend.
+	Hale: Und iss warm. Eine heiße Mahlzeit wärmt mehr als zwei Decken.
+	=> menu
+- Leben Sie wohl. => END

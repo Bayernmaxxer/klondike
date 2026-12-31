@@ -45,9 +45,10 @@ func build(region: CreekRegion) -> void:
 	sign_text.visibility_range_end = 120.0
 	add_child(sign_text)
 	trader = PlayerModel.new()
+	trader.kind = "man_heavy"
 	trader.look = {
-		"Vest": Color(0.42, 0.47, 0.55), "Shirt": Color(0.95, 0.93, 0.88), "Trousers": Color(0.55, 0.42, 0.32),
-		"Hair": Color(0.32, 0.30, 0.28), "Felt": Color(0.13, 0.12, 0.12)}
+		"vest": "6b7a8c", "shirt": "f2ede0", "trousers": "8c6b52", "hair": "8a8378", "beard": 0.95, "head": "cap", "hat": "5a4636",
+		"scarf": "7a3a2a", "wear_scarf": true}
 	trader.position = Vector3(-1.95, 0.11, 2.72)
 	add_child(trader)
 	trader.set_pose("counter")

@@ -1,0 +1,51 @@
+{
+	"bread": {
+		"title": "Brot für den Handelsposten", "giver": "martha", "cents": 250, "fame": {"traders": 1}, "gives": {"bread": 2},
+		"steps": [
+			{"text": "Bring Ole am Goldbach zwei Brote.", "npc": "ole"},
+			{"text": "Sag Martha in der Bäckerei, dass Ole sein Brot hat.", "npc": "martha"}
+		]
+	},
+	"laundry": {
+		"title": "Brennholz für die Wäscherei", "giver": "clara", "cents": 300, "fame": {"traders": 1},
+		"steps": [{"text": "Bring Clara acht Stück Feuerholz.", "npc": "clara", "bring": "firewood", "count": 8}]
+	},
+	"bag": {
+		"title": "Die verlorene Arzttasche", "giver": "hale", "cents": 900, "fame": {"miners": 1, "traders": 1},
+		"steps": [
+			{"text": "Such in der Westschlucht nach der Tasche von Dr. Hale.", "x": -432.0, "z": 166.4, "item": "doctor_bag"},
+			{"text": "Bring Dr. Hale seine Tasche.", "npc": "hale", "bring": "doctor_bag", "count": 1}
+		]
+	},
+	"debt": {
+		"title": "Alte Schulden", "giver": "weber", "cents": 0, "fame": {},
+		"steps": [
+			{"text": "Sprich mit Jack Morrow über seine 12 Dollar Schulden.", "npc": "jack"},
+			{"text": "Berichte August Weber im Goldankauf.", "npc": "weber"}
+		]
+	},
+	"patrol": {
+		"title": "Ein Auge auf den Eldorado", "giver": "pike", "cents": 800, "fame": {"police": 2},
+		"steps": [
+			{"text": "Sieh am oberen Eldorado nach, ob dort jemand Hilfe braucht.", "x": 456.0, "z": -337.4, "radius": 35.0,
+				"found": "Niemand hier. Nur alte Spuren und ein kaltes Lagerfeuer."},
+			{"text": "Berichte Constable Pike.", "npc": "pike"}
+		]
+	},
+	"nails": {
+		"title": "Zwanzig Pfund Nägel", "giver": "patrick", "cents": 200, "fame": {"traders": 1}, "gives": {"nails": 1},
+		"steps": [{"text": "Bring Thomas im Sägewerk die Nägel.", "npc": "thomas", "bring": "nails", "count": 1}]
+	},
+	"ring": {
+		"title": "Gold für einen Ring", "giver": "patrick", "cents": 1000, "fame": {"miners": 1},
+		"steps": [{"text": "Bring dem Schmied 8 Gramm Goldstaub.", "npc": "patrick", "gold": 8.0}]
+	},
+	"view": {
+		"title": "Der Blick von oben", "giver": "ingrid", "cents": 1200, "fame": {"traders": 1, "miners": 1},
+		"steps": [
+			{"text": "Steig auf den Aussichtsgipfel im Nordwesten.", "x": -798.0, "z": -798.0, "radius": 45.0,
+				"found": "Was für ein Blick! Davon wird Ingrid schreiben wollen."},
+			{"text": "Erzähl Ingrid beim Dawson-Boten, was du gesehen hast.", "npc": "ingrid"}
+		]
+	}
+}

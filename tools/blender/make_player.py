@@ -1,6 +1,8 @@
-"""Baut die Spielfigur aus dem MakeHuman-Grundmodell (CC0).
+"""Baut die Spielfigur und die Bewohner aus dem MakeHuman-Grundmodell (CC0).
 
-Aufruf: python make_player.py <makehuman/makehuman/data> <texturordner> <ziel.glb> [vorschau.png]
+Aufruf: python make_player.py <makehuman/makehuman/data> <texturordner> <ziel.glb> <art> [vorschau.png]
+Arten: player, man_old, man_heavy, man_dark, woman, woman_old. Bewohner haben weniger Dreiecke.
+Jedes Kleidungsstück ist ein eigenes Teil, damit das Spiel es zeigen, verstecken und färben kann.
 Braucht das Paket bpy (Blender als Python-Modul) und pillow.
 """
 import json
@@ -12,7 +14,14 @@ import bpy
 import numpy as np
 
 DATA, TEX, OUT = sys.argv[1:4]
-PREVIEW = sys.argv[4] if len(sys.argv) > 4 else None
+KIND = sys.argv[4]
+PREVIEW = sys.argv[5] if len(sys.argv) > 5 else None
+WOMAN = KIND.startswith("woman")
+DETAIL = 1.0 if KIND == "player" else 0.5
+SEX = "female" if WOMAN else "male"
+AGE = "old" if KIND.endswith("old") else "young"
+BUILD = "maxweight" if KIND == "man_heavy" else "averageweight"
+SKIN = {"man_dark": (0.20, 0.115, 0.075), "man_old": (0.53, 0.395, 0.325)}.get(KIND, (0.55, 0.42, 0.35))
 SCALE = 0.1  # MakeHuman rechnet in Dezimetern
 
 KEEP = {
@@ -51,8 +60,8 @@ def apply_target(verts, name, amount):
 
 
 verts, uvs, groups = load_obj(os.path.join(DATA, "3dobjs", "base.obj"))
-apply_target(verts, "caucasian-male-young", 1.0)
-apply_target(verts, "universal-male-young-averagemuscle-averageweight", 1.0)
+apply_target(verts, "%s-%s-%s" % ("african" if KIND == "man_dark" else "caucasian", SEX, AGE), 1.0)
+apply_target(verts, "universal-%s-%s-averagemuscle-%s" % (SEX, AGE, BUILD), 0.65 if KIND == "man_heavy" else 1.0)
 
 rig = json.load(open(os.path.join(DATA, "rigs", "default.mhskel")))
 raw = json.load(open(os.path.join(DATA, "rigs", "default_weights.mhw")))["weights"]
@@ -155,7 +164,7 @@ def piece(name, face_list, mat, inflate=0.0, smooth=0, uv_scale=1.0, colors=None
     if colors is not None:
         attr = mesh.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
         for i, c in enumerate(colors(pos, normal)):
-            attr.data[i].color = (*c, 1)
+            attr.data[i].color = tuple(c) if len(c) == 4 else (*c, 1)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
     mesh.materials.append(mat)
@@ -165,6 +174,7 @@ def piece(name, face_list, mat, inflate=0.0, smooth=0, uv_scale=1.0, colors=None
             if weights[v, col] > 0.01:
                 g.add([i], float(weights[v, col]), "REPLACE")
     if target_tris:
+        target_tris *= DETAIL
         tris = sum(len(f) - 2 for f in faces)
         if tris > target_tris:
             mod = obj.modifiers.new("Decimate", "DECIMATE")
@@ -205,6 +215,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 skin = material("Skin", "vertex", rough=0.65)
 hair = material("Hair", (0.045, 0.026, 0.014), rough=0.8)
 eye = material("Eye", "vertex", rough=0.2)
+wool = material("Wool", (0.12, 0.10, 0.09))
+coat = material("Coat", None, os.path.join(TEX, "vest.jpg"))
+dress = material("Dress", None, os.path.join(TEX, "trousers.jpg"))
 shirt = material("Shirt", None, os.path.join(TEX, "shirt.jpg"))
 vest = material("Vest", None, os.path.join(TEX, "vest.jpg"))
 trousers = material("Trousers", None, os.path.join(TEX, "trousers.jpg"))
@@ -215,22 +228,25 @@ face_center = joints["head"]
 
 
 def skin_colors(pos, normal):
-    base = np.array([0.56, 0.40, 0.32])
+    base = np.array(SKIN)
     out = np.tile(base, (len(pos), 1))
     rel = pos - face_center
     is_face = (rel[:, 1] > -0.1) & (np.abs(pos[:, 0]) < 0.12) & (rel[:, 1] < 0.3)
     front = np.clip(rel[:, 2] / 0.08, 0, 1)
     mouth_y = MOUTH[1]
     beard = is_face * np.clip((mouth_y + 0.03 + 0.25 * np.maximum(0, np.abs(pos[:, 0]) - 0.03) - pos[:, 1]) / 0.015, 0, 1) * np.clip((pos[:, 1] - mouth_y + 0.10) / 0.03, 0, 1) * np.clip((rel[:, 2] - 0.0) / 0.03, 0, 1)
-    out = out * (1 - 0.55 * beard[:, None]) + np.array([0.10, 0.06, 0.04]) * 0.55 * beard[:, None]
     lips = np.exp(-(((pos - MOUTH) / [0.022, 0.007, 0.02]) ** 2).sum(1)) * front
-    out = out * (1 - lips[:, None]) + np.array([0.42, 0.22, 0.19]) * lips[:, None]
+    lip = base * [0.75, 0.55, 0.58] if not WOMAN else base * [0.80, 0.42, 0.42]
+    out = out * (1 - lips[:, None]) + lip * lips[:, None]
     for x in (EYE_L, EYE_R):
         brow = np.exp(-(((pos - x - [0, 0.024, 0.012]) / [0.022, 0.0055, 0.03]) ** 2).sum(1))
         out = out * (1 - 0.9 * brow[:, None]) + np.array([0.06, 0.035, 0.02]) * 0.9 * brow[:, None]
     cheek = np.exp(-(((np.abs(pos[:, 0]) - 0.045) / 0.022) ** 2 + ((pos[:, 1] - mouth_y - 0.04) / 0.02) ** 2)) * front * is_face
-    out += cheek[:, None] * np.array([0.05, -0.02, -0.02])
-    return np.clip(out, 0, 1)
+    out += cheek[:, None] * np.array([0.02, -0.02, -0.018]) * SKIN[0] / 0.56
+    # Alpha 1 = Haut, kleiner = hier wächst Bart. Farbe und Stärke bestimmt das Spiel.
+    moustache = np.exp(-(((pos - MOUTH - [0, 0.013, 0]) / [0.03, 0.008, 0.03]) ** 2).sum(1)) * front
+    beard = np.zeros(len(pos)) if WOMAN else np.clip(np.maximum(beard * (1 - 0.85 * lips), moustache), 0, 1)
+    return np.clip(np.column_stack([out, 1 - beard]), 0, 1)
 
 
 def group_center(name):
@@ -253,7 +269,7 @@ def eye_colors(pos, normal):
 
 
 objects = [
-    piece("Head", select("body", lambda c, b: is_head(b) or (c[1] > joints["neck01"][1] - 0.05 and abs(c[0]) < 0.11)),
+    piece("Face", select("body", lambda c, b: is_head(b) or (c[1] > joints["neck01"][1] - 0.05 and abs(c[0]) < 0.11)),
           skin, colors=skin_colors, target_tris=4200),
     piece("Hands", select("body", lambda c, b: (is_hand(b) or is_arm(b)) and not before_wrist(c, 0.05)),
           skin, colors=skin_colors, target_tris=1500),
@@ -291,6 +307,88 @@ objects.append(piece(
     "Vest", select("helper-tights", lambda c, b: not is_arm(b) and c[1] > waist - 0.05 and abs(c[0]) < shoulder_x - 0.012
                    and not (c[2] > 0.0 and abs(c[0]) < 0.10 * max(0.0, c[1] - waist - 0.16) / 0.25)),
     vest, inflate=0.029, smooth=6, uv_scale=9, target_tris=1200, rim_smooth=10))
+
+def solid(name, points, faces, mat, bone):
+    m = bpy.data.meshes.new(name)
+    m.from_pydata(to_blender(np.array(points)).tolist(), [], faces)
+    layer = m.uv_layers.new(name="UVMap")
+    for poly in m.polygons:
+        poly.use_smooth = True
+        for loop, v in zip(poly.loop_indices, poly.vertices):
+            layer.data[loop].uv = (points[v][0] * 6 + points[v][2] * 6, points[v][1] * 6)
+    o = bpy.data.objects.new(name, m)
+    bpy.context.collection.objects.link(o)
+    m.materials.append(mat)
+    o.vertex_groups.new(name=bone).add(list(range(len(points))), 1.0, "REPLACE")
+    return o
+
+
+# Mantel: Oberkörper, Ärmel und Schöße bis zum Knie.
+knee_y = joints["lowerleg01.L"][1]
+coat_end = knee_y + (0.08 if not WOMAN else 0.16)
+objects.append(piece(
+    "Coat", select("helper-tights", lambda c, b: c[1] > waist - 0.06 and (before_wrist(c, -0.005) if is_arm(b) else True)),
+    coat, inflate=lambda p: 0.036 - 0.010 * np.clip((np.abs(p[:, 0]) - 0.2) / 0.1, 0, 1), smooth=6, uv_scale=8, target_tris=2300, rim_smooth=6))
+objects.append(piece(
+    "CoatTail", select("helper-skirt", lambda c, b: coat_end < c[1] < waist + 0.06), coat,
+    inflate=lambda p: 0.034 + 0.02 * np.clip((waist - p[:, 1]) / 0.4, 0, 1), smooth=2, uv_scale=8, target_tris=700, rim_smooth=6))
+coat_mesh = np.array([list(v.co) for v in objects[-2].data.vertices])
+points, faces, where = [], [], []
+for k in range(6):
+    # Knöpfe: kleine Scheiben auf der Vorderseite.
+    y = waist + 0.02 + k * (joints["neck01"][1] - waist - 0.10) / 5
+    close = coat_mesh[(np.abs(coat_mesh[:, 0]) < 0.07) & (np.abs(coat_mesh[:, 2] - y) < 0.06) & (coat_mesh[:, 1] < 0)]
+    if len(close) == 0:
+        continue
+    z = -close[:, 1].min() + 0.002
+    start = len(points)
+    for ring, depth in ((0.012, 0.0), (0.009, 0.006)):
+        for q in range(8):
+            points.append([0.03 + ring * math.cos(q * math.pi / 4), y + ring * math.sin(q * math.pi / 4), z + depth])
+    faces += [[start + q, start + (q + 1) % 8, start + 8 + (q + 1) % 8, start + 8 + q] for q in range(8)] + [[start + 8 + q for q in range(8)]]
+objects.append(solid("Buttons", points, faces, leather, "Chest"))
+if WOMAN:
+    objects.append(piece("Dress", select("helper-skirt", lambda c, b: c[1] < waist + 0.05), dress,
+                         inflate=lambda p: 0.012 + 0.03 * np.clip((waist - p[:, 1]) / 0.8, 0, 1), uv_scale=9, target_tris=900, rim_smooth=2))
+
+
+def collar_ring(name, mat, radius, thick, height, y):
+    """Schal oder Kragen: ein weicher Wulst um den Hals."""
+    seg, sides = 20, 8
+    c = joints["neck01"] * 0.35 + joints["head"] * 0.65
+    cv, cf = [], []
+    for k in range(seg):
+        a = 2 * math.pi * k / seg
+        for q in range(sides):
+            t = 2 * math.pi * q / sides
+            wobble = 1 + 0.12 * math.sin(a * 5 + q)
+            rr = radius + thick * math.cos(t) * wobble
+            cv.append([c[0] + math.cos(a) * rr, y + height * math.sin(t) * wobble - 0.028 * math.sin(a), c[2] - 0.004 + math.sin(a) * rr * 1.08])
+    for k in range(seg):
+        for q in range(sides):
+            n, m = (k + 1) % seg, (q + 1) % sides
+            cf.append([k * sides + q, k * sides + m, n * sides + m, n * sides + q])
+    return solid(name, cv, cf, mat, "Neck")
+
+
+objects.append(collar_ring("Scarf", wool, 0.066 if WOMAN else 0.073, 0.022, 0.036, joints["head"][1] - (0.052 if WOMAN else 0.055)))
+if WOMAN:
+    bun, bf = [], []
+    back = verts[sorted({i for f, _ in select("body", lambda c, b: is_head(b) and c[1] > EYE_L[1] - 0.02) for i in f})]
+    at = np.array([0, EYE_L[1] + 0.035, back[:, 2].min() - 0.012])
+    for a in range(7):
+        for k in range(12):
+            t, u = math.pi * a / 6, 2 * math.pi * k / 12
+            bun.append((at + np.array([math.sin(t) * math.cos(u) * 0.043, math.sin(t) * math.sin(u) * 0.043, math.cos(t) * 0.034])).tolist())
+    for a in range(6):
+        for k in range(12):
+            n = (k + 1) % 12
+            bf.append([a * 12 + k, a * 12 + n, (a + 1) * 12 + n, (a + 1) * 12 + k])
+    objects.append(solid("Bun", bun, bf, hair, "Head"))
+# Pelzmütze über Kopf und Ohren, bei Frauen dünn wie ein Kopftuch
+objects.append(piece(
+    "Cap", select("body", lambda c, b: is_head(b) and (c[1] > hairline - 0.004 or (c[2] < face_center[2] + 0.03 and c[1] > EYE_L[1] - 0.045))),
+    material("Fur", (0.09, 0.06, 0.04)), inflate=0.026 if not WOMAN else 0.013, smooth=7, target_tris=700, rim_smooth=9))
 
 # Hut: Ovale Ringe von der Krempe bis zur Krone.
 skull = verts[sorted({i for f, _ in select("body", lambda c, b: is_head(b) and c[1] > hairline) for i in f})]
@@ -339,30 +437,34 @@ for b in BONES:
     made[b] = e
 bpy.ops.object.mode_set(mode="OBJECT")
 
-bpy.ops.object.select_all(action="DESELECT")
-for o in objects:
-    o.select_set(True)
-bpy.context.view_layer.objects.active = objects[0]
-bpy.ops.object.join()
-body = objects[0]
-body.name = "Body"
-body.data.color_attributes.active_color_name = "Col"
-body.data.color_attributes.render_color_index = body.data.color_attributes.find("Col")
-body.parent = arm
-body.modifiers.new("Armature", "ARMATURE").object = arm
-body.data.calc_loop_triangles()
-print("Dreiecke", len(body.data.loop_triangles))
+if WOMAN:
+    # Unter dem Kleid ist die Hose nie zu sehen.
+    hidden = next(o for o in objects if o.name == "Trousers")
+    objects.remove(hidden)
+    bpy.data.objects.remove(hidden)
+total = 0
+for body in objects:
+    if "Col" in body.data.color_attributes:
+        body.data.color_attributes.active_color_name = "Col"
+        body.data.color_attributes.render_color_index = body.data.color_attributes.find("Col")
+    body.parent = arm
+    body.modifiers.new("Armature", "ARMATURE").object = arm
+    body.data.calc_loop_triangles()
+    total += len(body.data.loop_triangles)
+print(KIND, "Dreiecke", total)
 
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_yup=True, export_animations=False,
                           export_image_format="NONE", export_vertex_color="ACTIVE", export_all_vertex_colors=False)
 
 if PREVIEW:
+    for o in objects:
+        o.hide_render = o.name in (("Cap", "Vest") if PREVIEW.endswith("a.png") else ("Coat", "CoatTail", "Scarf", "Hat"))
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 24
+    scene.cycles.samples = 8
     scene.cycles.use_denoising = False
-    scene.render.resolution_x, scene.render.resolution_y = 420, 760
+    scene.render.resolution_x, scene.render.resolution_y = 300, 540
     world = bpy.data.worlds.new("W")
     scene.world = world
     world.use_nodes = True

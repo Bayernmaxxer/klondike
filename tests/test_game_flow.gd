@@ -50,7 +50,7 @@ func test_the_whole_loop() -> void:
 	assert_eq(state.stats["pans"], 1)
 	game._use(1)
 	assert_null(work.run)
-	var market := game._market
+	var market := Market.load_from("res://data/prices/trading_post.json")
 	assert_gt(market.sell_gold(state), 1800)
 	state.cents += 2000
 	assert_eq(market.buy(state, "shovel"), "")
@@ -74,7 +74,7 @@ func test_the_whole_loop() -> void:
 
 
 func test_windows_pause_and_resume_the_world() -> void:
-	game._open_shop()
+	game._open_shop("trading_post")
 	assert_eq(game.region.process_mode, Node.PROCESS_MODE_DISABLED)
 	game._window.close()
 	await wait_process_frames(2)
@@ -88,7 +88,7 @@ func test_trader_is_reachable_on_foot() -> void:
 	game.region.player.scripted_move = (post.global_basis * Vector3(0, 0, -1)).normalized()
 	await wait_physics_frames(110)
 	game.region.player.scripted_move = Vector3.ZERO
-	assert_eq(game._find_options()[0]["text"], "Mit dem Händler handeln")
+	assert_eq(game._find_options()[0]["text"], "Mit Ole sprechen")
 
 
 func test_camp_fire_tent_and_sleep() -> void:
@@ -147,3 +147,51 @@ func test_passing_out_costs_something_but_goes_on() -> void:
 	assert_almost_eq(state.gold, 8.0, 0.01)
 	assert_gt(state.vitals.health, 30.0)
 	assert_false(state.vitals.is_down())
+
+
+func test_talking_to_a_resident_in_dawson() -> void:
+	var state := game.state
+	state.clock.hours = 33.5
+	await wait_process_frames(3)
+	var martha: Resident = game.region.town.residents["martha"]
+	assert_eq(martha.spot_name, "work")
+	assert_true(martha.can_talk())
+	var spot := martha.global_position + Vector3(0, 0, 1.5)
+	game.region.travel_to_point(spot.x, spot.z)
+	await wait_physics_frames(4)
+	var options := game._find_options()
+	assert_eq(options[0]["text"], "Mit Martha Lindqvist sprechen")
+	options[0]["call"].call()
+	await wait_process_frames(4)
+	assert_not_null(game._conversation)
+	game._conversation.close()
+	await wait_process_frames(2)
+	assert_null(game._conversation)
+	assert_true(is_nan(game.region.player.work_facing))
+
+
+func test_residents_walk_to_their_next_place() -> void:
+	var state := game.state
+	var weber: Resident = game.region.town.residents["weber"]
+	state.clock.hours = 41.9
+	await wait_process_frames(2)
+	assert_eq(weber.spot_name, "work")
+	game.region.travel_to_point(135, 742)
+	await wait_physics_frames(3)
+	state.clock.hours = 42.01
+	await wait_process_frames(3)
+	assert_eq(weber.spot_name, "evening")
+	assert_true(weber.is_walking())
+	weber.snap(state.clock.hours)
+	assert_false(weber.is_walking())
+
+
+func test_hotel_night_costs_money_and_warms() -> void:
+	var state := game.state
+	state.cents = 500
+	state.vitals.warmth = 20.0
+	state.clock.hours = 46.0
+	game._sleep_in_hotel()
+	await wait_until(func() -> bool: return not game._resting, 5.0)
+	assert_eq(state.cents, 500 - Game.ROOM_CENTS)
+	assert_gt(state.vitals.warmth, 80.0)

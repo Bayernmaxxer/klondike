@@ -1,0 +1,28 @@
+~ start
+if talk.at("bread", 0) and talk.has("bread", 2)
+	Ole: Riecht das nach Brot? Sag nicht, Martha hat an mich gedacht!
+	do talk.take("bread", 2)
+	do talk.advance("bread")
+	Ole: Das erste frische Brot seit Wochen. Richte ihr meinen Dank aus.
+elif talk.first()
+	Ole: Ein neues Gesicht. Willkommen am Goldbach. Ich bin Ole, und das hier ist der einzige Laden weit und breit.
+else
+	Ole: {{talk.greeting()}} {{talk.name}}. Was brauchst du?
+=> menu
+
+~ menu
+- Zeig mir deine Waren.
+	do talk.open_shop("trading_post")
+	=> END
+- Wo finde ich hier Gold?
+	Ole: Such am Bach an der Innenseite der Biegungen. Dort wird das Wasser langsam und lässt das Gold liegen.
+	Ole: Hat eine Stelle nichts mehr, geh ein paar Schritte weiter. Und mit einer Schaufel kommst du an den schweren Kies darunter.
+	=> menu
+- Wie komme ich nach Dawson?
+	Ole: Folge dem Bach nach Süden, immer mit dem Wasser. Nach einer halben Stunde siehst du die Dächer.
+	Ole: August Weber zahlt dort etwas mehr für Gold als ich. Aber verrat ihm nicht, dass du das von mir weißt.
+	=> menu
+- Hast du einen Rat gegen die Kälte?
+	Ole: Bleib trocken, iss warm und hab immer drei Stück Holz im Rucksack. Wer im Sturm wandert, ist selber schuld.
+	=> menu
+- Bis bald. => END

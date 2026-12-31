@@ -1,0 +1,20 @@
+{
+	"gold_cents_per_ounce": 1600,
+	"sell_share": 0.5,
+	"goods": {
+		"bread": 50,
+		"beans": 30,
+		"bacon": 45,
+		"flour": 70,
+		"coat": 1100,
+		"mittens": 225,
+		"fur_cap": 350,
+		"lantern": 300,
+		"axe": 225,
+		"shovel": 425,
+		"tent": 850,
+		"sluice": 2600,
+		"gold_pan": 150,
+		"firewood": 12
+	}
+}

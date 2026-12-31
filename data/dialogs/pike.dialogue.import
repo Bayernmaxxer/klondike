@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://p6d5od71psly"
+path="res://.godot/imported/pike.dialogue-6eeb4e28b2ebaefb5bafc944223b1397.tres"
+
+[deps]
+
+source_file="res://data/dialogs/pike.dialogue"
+dest_files=["res://.godot/imported/pike.dialogue-6eeb4e28b2ebaefb5bafc944223b1397.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,31 @@
+~ start
+if talk.at("patrol", 1)
+	Pike: Zurück vom Eldorado? Was hast du gesehen?
+	- Niemanden. Nur ein kaltes Lagerfeuer und alte Spuren.
+		Pike: Gut. Lieber ein kaltes Feuer als ein kalter Mann. Hier ist dein Lohn.
+	do talk.finish("patrol")
+elif talk.first()
+	Pike: Constable Pike, North-West Mounted Police. Eine Regel vorweg: In Dawson trägt niemand einen Revolver. Dafür schläft hier jeder ruhig.
+elif talk.fame("police") >= 2
+	Pike: {{talk.name}}. Gut, dass es Leute wie dich gibt.
+else
+	Pike: {{talk.greeting()}} Alles ruhig, und so soll es bleiben.
+=> menu
+
+~ menu
+- Kann ich helfen? [if talk.is_open("patrol") /]
+	Pike: Tatsächlich. Am oberen Eldorado hat man Rauch gesehen, seither nichts mehr. Ich kann hier nicht weg.
+	- Ich sehe nach.
+		do talk.start("patrol")
+		Pike: Nordöstlich vom Goldbach, das Tal hinauf. Nimm Holz und Essen mit. Zwei Vermisste nützen mir nichts.
+	- Das ist mir zu weit.
+		Pike: Ehrliche Antwort. Das ist mir lieber als Heldenmut.
+	=> menu
+- Was macht die Polizei hier?
+	Pike: Zoll, Post, Streit schlichten, Verirrte suchen. Meistens Verirrte.
+	Pike: Wer sich verläuft, soll dem Wasser folgen. Jeder Bach hier führt am Ende zu Leuten.
+	=> menu
+- Wie wird das Wetter?
+	Pike: {{talk.forecast()}}
+	=> menu
+- Guten Tag noch. => END

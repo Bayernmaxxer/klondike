@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bswcx63lcq4hk"
+path="res://.godot/imported/samuel.dialogue-976c0b7e1a0ea1c22be6fa379b1b7a0b.tres"
+
+[deps]
+
+source_file="res://data/dialogs/samuel.dialogue"
+dest_files=["res://.godot/imported/samuel.dialogue-976c0b7e1a0ea1c22be6fa379b1b7a0b.tres"]
+
+[params]
+
+defaults=true

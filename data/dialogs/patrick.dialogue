@@ -1,0 +1,38 @@
+~ start
+if talk.ready("ring")
+	Patrick: Ist das für den Ring? Zeig her. Acht Gramm, auf den Punkt. Rosa wird Augen machen.
+	do talk.take_gold(8.0)
+	do talk.finish("ring")
+	Patrick: Kein Wort zu ihr, hörst du? Noch traue ich mich nicht.
+elif talk.first()
+	Patrick: O'Dwyer, Schmied. Wenn es aus Eisen ist, kann ich es biegen. Wenn nicht, geh zu Thomas.
+	if talk.origin == "Irland"
+		Patrick: Warte. Das ist doch ein irischer Mund, der da redet! Komm her, lass dich drücken.
+else
+	Patrick: {{talk.greeting()}} Stell dich ans Feuer, das kostet nichts.
+	do talk.warm_up()
+=> menu
+
+~ menu
+- Gibt es etwas zu tragen? [if talk.is_open("nails") /]
+	Patrick: Eine Kiste Nägel für Thomas im Sägewerk. Neun Kilo, schwerer als sie aussieht. Er zahlt bei Lieferung.
+	- Her damit.
+		if talk.start("nails")
+			Patrick: Gleich die Straße hinunter, das große Haus mit dem Holz davor.
+		else
+			Patrick: Mit dem vollen Rucksack? Leg erst etwas ab.
+	- Nein danke.
+		Patrick: Dein Rücken wird es dir danken.
+	=> menu
+- Du siehst aus, als hättest du ein Geheimnis. [if talk.is_done("nails") and talk.is_open("ring") /]
+	Patrick: Hm. Du kannst schweigen? Ich will Rosa einen Ring schmieden. Aber ich verdiene Geld, kein Gold. Acht Gramm bräuchte ich.
+	- Ich bringe dir das Gold.
+		do talk.start("ring")
+		Patrick: Zehn Dollar zahle ich. Und du bekommst das erste Stück Hochzeitskuchen.
+	- Das musst du selbst waschen.
+		Patrick: Mit diesen Händen? Ich würde die Pfanne zerdrücken.
+	=> menu
+- Was gibt es Neues?
+	Patrick: {{talk.rumor()}}
+	=> menu
+- Mach es gut. => END

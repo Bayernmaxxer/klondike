@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bgxxd01lma0tm"
+path="res://.godot/imported/ingrid.dialogue-9ff50f01a86f40ce9a155382679ae239.tres"
+
+[deps]
+
+source_file="res://data/dialogs/ingrid.dialogue"
+dest_files=["res://.godot/imported/ingrid.dialogue-9ff50f01a86f40ce9a155382679ae239.tres"]
+
+[params]
+
+defaults=true
