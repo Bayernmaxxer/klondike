@@ -137,7 +137,9 @@ func _play_film(shots: Array[Dictionary], done := Callable()) -> void:
 	player.controls = null
 	player.scripted_move = Vector3.ZERO
 	for shot: Dictionary in shots:
-		shot["start"] = func() -> void: life.film_hour = shot.get("hour", state.clock.hour())
+		shot["start"] = func() -> void:
+			life.film_clear = shot.has("hour")
+			life.film_hour = shot.get("hour", state.clock.hour())
 	cinema.play(shots, func() -> void:
 		life.film_hour = -1.0
 		player.controls = controls
@@ -157,18 +159,40 @@ func _arrive(index: int) -> void:
 		_place_fade.kill()
 	%Place.modulate.a = 0.0
 	score.play("vista")
-	var calm := wildlife.hunters() == 0 and not (_is_working() or horse.is_ridden or cinema.is_following or hunting.is_aiming)
-	if shows_films and calm:
+	if shows_films and _is_calm():
 		_play_film(Scenes.arrival(region, place))
 	else:
 		cinema.announce(place["name"], Scenes.WORDS.get(place["name"], ""), 5.5)
+
+
+## Ruhig genug für eine Kamerafahrt?
+func _is_calm() -> bool:
+	return wildlife.hunters() == 0 and not (_is_working() or horse.is_ridden or cinema.is_following or cinema.is_playing or cinema.is_announcing() or hunting.is_aiming)
+
+
+## Erstes Polarlicht, erster Sturm und so weiter, nur wenn die Kamera freie Sicht hat.
+func _notice_moment() -> void:
+	var id := Moments.current(state, life.weather_now())
+	if id.is_empty() or not _is_calm() or not region.player.is_on_floor():
+		return
+	var shots := Scenes.moment(region, id, Moments.data()[id])
+	var head := region.player.global_position + Vector3.UP * 1.6
+	if not (cinema.sees(shots[0]["from"], head) and cinema.sees(shots[0]["to"], head)) or region.vegetation.nearest_tree(head, 5.0).is_finite():
+		return
+	state.flags["moment_" + id] = "seen"
+	score.play("vista")
+	if shows_films:
+		_play_film(shots)
+	else:
+		cinema.announce(Moments.data()[id]["title"], "", 5.5)
+		hud.say(Moments.data()[id]["text"])
 
 
 ## Ein besonderer Ort in der Wildnis: Die Kamera umkreist ihn, dazu eine Zeile aus dem Tagebuch.
 func _discover(id: String, spot: Vector3) -> void:
 	var info: Dictionary = FindsWorld.data()[id]
 	score.play("vista")
-	if shows_films and wildlife.hunters() == 0 and not (_is_working() or horse.is_ridden or cinema.is_following or hunting.is_aiming):
+	if shows_films and _is_calm():
 		_play_film(Scenes.find(region, info, spot, finds.front(id)))
 	else:
 		cinema.announce(info["title"], "", 5.5)
@@ -582,6 +606,7 @@ func _explore(delta: float) -> void:
 	var place := region.data.place_at(here.x, here.z)
 	if place >= 0:
 		state.explored.visit(place)
+	_notice_moment()
 
 
 func _show_place(place_name: String) -> void:

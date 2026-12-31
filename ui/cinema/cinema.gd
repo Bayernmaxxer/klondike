@@ -243,7 +243,7 @@ func _follow(delta: float) -> void:
 	var tall := 1.9 if player.horse else 1.2
 	_view_left -= delta
 	var at := _view_place(here)
-	if _view_left <= 0.0 or not _sees(at, here + Vector3.UP * tall) or at.distance_to(here) > 34.0:
+	if _view_left <= 0.0 or not sees(at, here + Vector3.UP * tall) or at.distance_to(here) > 34.0:
 		_cut(here)
 		at = _view_place(here)
 	_view["age"] += delta
@@ -278,7 +278,7 @@ func _cut(here: Vector3) -> void:
 			continue
 		_view = views[i]
 		_view["age"] = 0.0
-		if _sees(_view_place(here), here + Vector3.UP * tall):
+		if sees(_view_place(here), here + Vector3.UP * tall):
 			_last_view = i
 			break
 	_view_left = randf_range(CUT_SECONDS.x, CUT_SECONDS.y)
@@ -292,7 +292,7 @@ func _view_place(here: Vector3) -> Vector3:
 	return here + (_view["offset"] as Vector3).rotated(Vector3.UP, _view.get("orbit", 0.0) * _view["age"])
 
 
-func _sees(from: Vector3, to: Vector3) -> bool:
+func sees(from: Vector3, to: Vector3) -> bool:
 	if not from.is_finite():
 		return false
 	from.y = maxf(from.y, _ground(from) + 0.55)

@@ -85,6 +85,29 @@ static func find(region: CreekRegion, info: Dictionary, spot: Vector3, front := 
 	return [{"from": from, "to": to, "look_from": look, "seconds": clampf(info["text"].length() * 0.055, 6.0, 9.0), "fov": 46.0, "fade": 0.5, "title": info["title"], "text": info["text"]}]
 
 
+## Augenblick: Figur im Vordergrund, dahinter Himmel, Sonne oder Schneetreiben.
+static func moment(region: CreekRegion, id: String, info: Dictionary) -> Array[Dictionary]:
+	var here := region.player.global_position
+	var way := -region.camera_rig.global_basis.z
+	if id in ["dawn", "dusk"]:
+		way = region.daylight.light.global_basis.z
+	way = Vector3(way.x, 0, way.z).normalized()
+	var side := way.cross(Vector3.UP)
+	var shot := {"seconds": 9.0, "fade": 0.6, "title": info["title"], "text": info["text"]}
+	match id:
+		"aurora":
+			shot.merge({"from": here - way * 4.6 + side * 1.4 + Vector3.UP * 1.0, "to": here - way * 5.4 + side * 0.6 + Vector3.UP * 0.8,
+				"look_from": here + way * 14.0 + Vector3.UP * 4.0, "look_to": here + way * 14.0 + Vector3.UP * 11.0, "fov": 68.0, "ease": true})
+		"dawn", "dusk":
+			shot.merge({"from": here - way * 3.4 + side * 1.9 + Vector3.UP * 1.3, "to": here - way * 5.6 + side * 2.4 + Vector3.UP * 1.9,
+				"look_from": here + way * 30.0 + Vector3.UP * 4.0})
+		_:
+			shot.merge({"from": here + way * 5.4 + side * 1.6 + Vector3.UP * 1.3, "to": here + way * 4.2 + side * 0.9 + Vector3.UP * 1.4,
+				"look_from": here + side * 0.9 + Vector3.UP * 1.55, "fov": 46.0})
+	shot.merge({"fov": 55.0})
+	return [shot]
+
+
 ## Punkt über dem Goldbach. `share` = Anteil der Strecke von der Quelle an.
 static func _stream(region: CreekRegion, share: float, height: float) -> Vector3:
 	var points: Array = region.data.waters[0]["points"]

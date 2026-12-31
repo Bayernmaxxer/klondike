@@ -20,6 +20,12 @@ func _init(state: GameState, quests: QuestLog, way: Callable) -> void:
 	if pages.is_empty():
 		pages.append("Noch nichts. Es heißt, Raben kreisen über allem, was der Schnee nicht ganz verdeckt hat.")
 	add_row("Entdeckungen: %d von %d" % [seen, FindsWorld.data().size()], "\n\n".join(pages), [])
+	var moments: Array[String] = []
+	for id: String in Moments.data():
+		if Moments.has_seen(state, id):
+			moments.append("%s\n%s" % [Moments.data()[id]["title"], Moments.data()[id]["text"]])
+	if moments.size() > 0:
+		add_row("Augenblicke: %d von %d" % [moments.size(), Moments.data().size()], "\n\n".join(moments), [])
 	var pieces := FindsWorld.map_pieces(state)
 	if pieces > 0 and not FindsWorld.is_done(state, "treasure"):
 		add_row("Die zerrissene Karte", "%d von %d Stücken. %s" % [pieces, FindsWorld.MAP_PIECES, "Der Ort ist auf deiner Karte angekreuzt. Nimm eine Schaufel mit." if pieces >= FindsWorld.MAP_PIECES else "Irgendwo da draußen liegt der Rest."], [])

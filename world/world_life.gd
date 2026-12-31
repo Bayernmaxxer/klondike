@@ -17,6 +17,8 @@ var temperature := 0.0
 
 ## Im Vorspann steht die Zeit still und das Licht zeigt diese Stunde.
 var film_hour := -1.0
+## Im Vorspann ist der Himmel immer klar, sonst gilt das echte Wetter.
+var film_clear := false
 
 var _now := {}
 var _sense := 0.0
@@ -41,6 +43,11 @@ func setup(new_region: CreekRegion, new_state: GameState, new_camp: Camp, new_so
 	region.player.model.add_child(_lantern)
 	_update_surroundings()
 	region.daylight.show_time(state.clock.hour(), state.clock.day(), _now, Settings.winter, 99.0)
+
+
+## Werte des Wetters gerade jetzt.
+func weather_now() -> Dictionary:
+	return _now
 
 
 func describe() -> String:
@@ -91,8 +98,9 @@ func _process(delta: float) -> void:
 	if state == null:
 		return
 	if film_hour >= 0.0:
-		region.daylight.show_time(film_hour, state.clock.day(), Weather.TABLE["clear"], Settings.winter, 99.0)
-		region.snow.set_weather(0.0, 0.3)
+		var sky: Dictionary = Weather.TABLE["clear"] if film_clear else _now
+		region.daylight.show_time(film_hour, state.clock.day(), sky, Settings.winter, delta, true)
+		region.snow.set_weather(0.0 if film_clear else sky["snow"], 0.3 if film_clear else sky["wind"])
 		_lantern.hide()
 		return
 	var hours := delta / GameClock.SECONDS_PER_HOUR

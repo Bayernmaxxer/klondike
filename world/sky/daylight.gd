@@ -70,11 +70,17 @@ func set_underground(value: bool) -> void:
 		environment.fog_sky_affect = 0.0
 
 
-func show_time(hour: float, day: int, weather: Dictionary, winter: bool, delta: float) -> void:
+## Stärke des Nordlichts, in etwa jeder zweiten klaren Nacht.
+static func aurora_at(hour: float, day: int, clouds: float) -> float:
+	var active := 1.0 if hash(day if hour > 12.0 else day - 1) % 100 < 55 else 0.15
+	return active * (1.0 - smoothstep(-0.16, 0.30, GameClock.sun_at(hour))) * (1.0 - smoothstep(0.2, 0.7, clouds))
+
+
+func show_time(hour: float, day: int, weather: Dictionary, winter: bool, delta: float, at_once := false) -> void:
 	_shift += Vector2(0.0009, 0.0004) * weather["wind"] * delta
 	_aurora_time += delta
 	_since += delta
-	if _since < SKY_STEP or _underground:
+	if (_since < SKY_STEP and not at_once) or _underground:
 		return
 	_since = 0.0
 	var height := GameClock.sun_at(hour)
@@ -115,8 +121,6 @@ func show_time(hour: float, day: int, weather: Dictionary, winter: bool, delta: 
 	_material.set_shader_parameter("cloud_shift", _shift)
 	_material.set_shader_parameter("night", 1.0 - bright)
 	_material.set_shader_parameter("moon_direction", Basis.from_euler(moon).z)
-	# Nordlicht in etwa jeder zweiten klaren Nacht.
-	var active := 1.0 if hash(day if hour > 12.0 else day - 1) % 100 < 55 else 0.15
-	_material.set_shader_parameter("aurora", active * (1.0 - bright) * (1.0 - smoothstep(0.2, 0.7, clouds)))
+	_material.set_shader_parameter("aurora", aurora_at(hour, day, clouds))
 	_material.set_shader_parameter("aurora_time", _aurora_time)
 	Props.set_window_glow(1.0 - smoothstep(-0.05, 0.35, height))

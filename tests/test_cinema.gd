@@ -173,3 +173,34 @@ func test_9_a_find_waits_until_the_other_film_is_over() -> void:
 	await wait_process_frames(2)
 	assert_true(game.cinema.is_playing, "danach kommt der Ort")
 	game.cinema.skip()
+
+
+func test_a_moments_come_once_and_fit_the_sky() -> void:
+	var state := GameState.new()
+	var clear: Dictionary = Weather.TABLE["clear"]
+	state.clock.hours = 24.0 + 13.0
+	assert_eq(Moments.current(state, clear), "", "mittags nichts Besonderes")
+	assert_eq(Moments.current(state, Weather.TABLE["storm"]), "storm")
+	assert_eq(Moments.current(state, Weather.TABLE["snow"]), "snowfall")
+	state.clock.hours = 24.0 + GameClock.SUNRISE + 0.4
+	assert_eq(Moments.current(state, clear), "dawn")
+	state.clock.hours = 24.0 + GameClock.SUNSET - 0.4
+	assert_eq(Moments.current(state, clear), "dusk")
+	state.flags["moment_dusk"] = "seen"
+	assert_eq(Moments.current(state, clear), "")
+	var nights := 0
+	for day in 20:
+		state.clock.hours = day * 24.0 + 23.0
+		nights += int(Moments.current(state, clear) == "aurora")
+	assert_between(nights, 5, 16)
+	assert_eq(Moments.current(state, Weather.TABLE["storm"]), "", "kein Polarlicht im Sturm")
+
+
+func test_b_films_keep_the_real_weather() -> void:
+	game.cinema.skip()
+	game.life.film_hour = -1.0
+	var shots := Scenes.moment(game.region, "aurora", Moments.data()["aurora"])
+	game._play_film(shots)
+	assert_false(game.life.film_clear)
+	game.cinema.skip()
+	assert_eq(game.life.film_hour, -1.0)

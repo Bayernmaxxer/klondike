@@ -44,16 +44,19 @@ void sky() {
 		if (aurora > 0.01 && EYEDIR.y > 0.05) {
 			// Vorhänge aus Licht: mehrere Höhenschichten einer gefalteten Kurve.
 			vec3 veil = vec3(0.0);
-			for (int i = 0; i < 9; i++) {
-				float h = 1.0 + float(i) * 0.085;
+			// Versatz je Bildpunkt löst die Schichten in weiche Strahlen auf.
+			float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+			for (int i = 0; i < 10; i++) {
+				float level = (float(i) + jitter) / 10.0;
+				float h = 1.0 + level * 0.62;
 				vec2 p = EYEDIR.xz / (EYEDIR.y + 0.12) * h * 0.16;
 				float fold = texture(clouds, p * 0.55 + vec2(aurora_time * 0.004, 0.0)).r;
 				float line = abs(fold - 0.50 + 0.05 * sin(aurora_time * 0.12 + p.x * 3.0));
 				float ray = texture(clouds, vec2(p.x * 3.5 + aurora_time * 0.012, 0.3)).r;
-				vec3 tone = mix(vec3(0.10, 0.85, 0.42), vec3(0.42, 0.20, 0.75), float(i) / 9.0);
-				veil += tone * smoothstep(0.055, 0.0, line) * (0.35 + ray) * (1.0 - float(i) / 10.0);
+				vec3 tone = mix(vec3(0.10, 0.85, 0.42), vec3(0.42, 0.20, 0.75), level);
+				veil += tone * smoothstep(0.075, 0.0, line) * (0.25 + ray * 1.2) * (1.0 - level) * (1.0 - level * 0.4);
 			}
-			lights += veil * 0.13 * aurora * smoothstep(0.05, 0.3, EYEDIR.y);
+			lights += veil * 0.24 * aurora * smoothstep(0.05, 0.3, EYEDIR.y);
 		}
 		color += (glow + lights) * night;
 	}
