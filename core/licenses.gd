@@ -5,6 +5,7 @@ extends RefCounted
 const ADDONS := {
 	"Dialogue Manager": "res://addons/dialogue_manager/LICENSE",
 	"GLoot": "res://addons/gloot/LICENSE",
+	"Schrift IM Fell English": "res://assets/fonts/OFL_IMFell.txt",
 }
 
 

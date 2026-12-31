@@ -22,6 +22,8 @@ var controls: ControlInput
 var is_built := false
 ## Im Stollen: Die Landschaft ist ausgeblendet.
 var underground := false
+## Bei Kamerafahrten: Diese Stelle statt der Figur bekommt feines Gelände und nahe Bäume.
+var focus := Vector3.INF
 
 var _winter_shown := -1
 var _water_material := ShaderMaterial.new()
@@ -74,8 +76,8 @@ func use_controls(input: ControlInput) -> void:
 
 func _process(_delta: float) -> void:
 	if is_built and not underground:
-		terrain.update_focus(player.global_position)
-		vegetation.update_focus(player.global_position)
+		terrain.update_focus(player.global_position, focus)
+		vegetation.update_focus(focus if focus.is_finite() else player.global_position)
 		_check_place()
 		if terrain.winter:
 			snow.update_focus(player.global_position, camera_rig.camera.global_position)

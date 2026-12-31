@@ -21,6 +21,9 @@ Jede fremde Datei steht hier mit Quelle und Lizenz, bevor sie ins Repository kom
 | `assets/nature/rock_07*`, `rock_09*` | Steine, verkleinert | https://polyhaven.com/a/rock_07, https://polyhaven.com/a/rock_09 | CC0 | Ja |
 | `assets/nature/spruce*` | Fichten, eigenes Modell mit `tools/blender/make_nature.py` | Zweige: https://polyhaven.com/a/fir_tree_01, Rinde: https://polyhaven.com/a/pine_bark | CC0 | Ja |
 | `assets/nature/grass.png` | Gras | https://polyhaven.com/a/grass_medium_02 | CC0 | Ja |
+| `assets/music/*.ogg` | Musik, komponiert und berechnet mit `tools/audio/make_music.py` | Eigene Arbeit | wie das Projekt | Ja |
+| `assets/title/title.jpg` | Titelbild, Aufnahme aus dem Spiel | Eigene Arbeit | wie das Projekt | Ja |
+| `assets/fonts/IMFe*.ttf` | IM Fell English von Igino Marini, [Google Fonts](https://github.com/google/fonts/tree/main/ofl/imfellenglish) | SIL OFL 1.1 | Text liegt bei | Ja |
 | `assets/animals/*.glb` | Pferd, Karibu, Wolf, Hase, eigene Modelle mit `tools/blender/make_animals.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/cave/*` | Stollen, eigenes Modell mit `tools/blender/make_cave.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/map/klondike.jpg` | Papierkarte, gezeichnet mit `tools/world/make_map.py` | Eigene Arbeit | wie das Projekt | Ja |

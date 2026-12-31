@@ -15,6 +15,9 @@ var weather: Weather
 ## Aktuelle Außentemperatur in Grad.
 var temperature := 0.0
 
+## Im Vorspann steht die Zeit still und das Licht zeigt diese Stunde.
+var film_hour := -1.0
+
 var _now := {}
 var _sense := 0.0
 var _creek_volume := 0.0
@@ -86,6 +89,11 @@ func sleep_through(hours: float, indoors := false) -> void:
 
 func _process(delta: float) -> void:
 	if state == null:
+		return
+	if film_hour >= 0.0:
+		region.daylight.show_time(film_hour, state.clock.day(), Weather.TABLE["clear"], Settings.winter, 99.0)
+		region.snow.set_weather(0.0, 0.3)
+		_lantern.hide()
 		return
 	var hours := delta / GameClock.SECONDS_PER_HOUR
 	state.clock.advance(delta)

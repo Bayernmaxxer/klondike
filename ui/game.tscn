@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/game.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/title/title.jpg" id="2"]
+[ext_resource type="FontFile" path="res://assets/fonts/IMFeENsc28P.ttf" id="3"]
+[ext_resource type="FontFile" path="res://assets/fonts/IMFeENit28P.ttf" id="4"]
 
 [node name="Game" type="Node"]
 script = ExtResource("1")
@@ -50,7 +53,8 @@ offset_top = 84.0
 offset_bottom = 140.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 36
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 
 [node name="MenuButton" type="Button" parent="Layer/Hud"]
@@ -82,7 +86,7 @@ layout_mode = 2
 [node name="Box" type="VBoxContainer" parent="Layer/Hud/Menu/Panel"]
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="Layer/Hud/Menu/Panel/Box"]
 layout_mode = 2
@@ -103,7 +107,7 @@ text = "Grafik"
 
 [node name="QualityChoice" type="OptionButton" parent="Layer/Hud/Menu/Panel/Box"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 
 [node name="VolumeLabel" type="Label" parent="Layer/Hud/Menu/Panel/Box"]
@@ -111,6 +115,17 @@ layout_mode = 2
 text = "Lautstärke"
 
 [node name="Volume" type="HSlider" parent="Layer/Hud/Menu/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+
+[node name="MusicLabel" type="Label" parent="Layer/Hud/Menu/Panel/Box"]
+layout_mode = 2
+text = "Musik"
+
+[node name="Music" type="HSlider" parent="Layer/Hud/Menu/Panel/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
@@ -127,23 +142,29 @@ layout_mode = 2
 
 [node name="StatsToggle" type="CheckButton" parent="Layer/Hud/Menu/Panel/Box"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 text = "Messwerte anzeigen"
 
+[node name="FilmToggle" type="CheckButton" parent="Layer/Hud/Menu/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Kinobild"
+
 [node name="WinterToggle" type="CheckButton" parent="Layer/Hud/Menu/Panel/Box"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 text = "Winter"
 
 [node name="TravelLabel" type="Label" parent="Layer/Hud/Menu/Panel/Box"]
 layout_mode = 2
-text = "Zu einem Ort springen (nur zum Testen)"
+text = "Zu einem Ort springen (zum Testen)"
 
 [node name="TravelChoice" type="OptionButton" parent="Layer/Hud/Menu/Panel/Box"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 
 [node name="Quit" type="Button" parent="Layer/Hud/Menu/Panel/Box"]
@@ -158,29 +179,45 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.085, 0.08, 0.075, 1)
+color = Color(0.03, 0.03, 0.035, 1)
 
-[node name="Center" type="CenterContainer" parent="Layer/Hud/Loading"]
+[node name="Picture" type="TextureRect" parent="Layer/Hud/Loading"]
+modulate = Color(0.5, 0.5, 0.55, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Box" type="VBoxContainer" parent="Layer/Hud/Loading/Center"]
-custom_minimum_size = Vector2(420, 0)
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Text" type="Label" parent="Layer/Hud/Loading/Center/Box"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Das Tal wird aufgebaut …"
-horizontal_alignment = 1
-
-[node name="Bar" type="ProgressBar" parent="Layer/Hud/Loading/Center/Box"]
+[node name="LoadingText" type="Label" parent="Layer/Hud/Loading"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -200.0
+offset_bottom = -90.0
+theme_override_colors/font_color = Color(0.96, 0.92, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_constants/shadow_outline_size = 5
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Layer/Hud/Loading"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.3
+anchor_top = 1.0
+anchor_right = 0.7
+anchor_bottom = 1.0
+offset_top = -58.0
+offset_bottom = -52.0
 max_value = 1.0
 step = 0.001
 show_percentage = false

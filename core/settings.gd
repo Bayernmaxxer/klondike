@@ -11,6 +11,9 @@ var show_stats := true
 var winter := true
 var last_slot := 1
 var volume := 0.8
+var music := 0.7
+## Dunkle Ränder, Filmkorn und kräftigere Farben.
+var film := true
 
 
 func _ready() -> void:
@@ -24,6 +27,8 @@ func _ready() -> void:
 		show_stats = file.get_value("graphics", "show_stats", show_stats)
 		winter = file.get_value("world", "winter", winter)
 		volume = clampf(file.get_value("sound", "volume", volume), 0.0, 1.0)
+		music = clampf(file.get_value("sound", "music", music), 0.0, 1.0)
+		film = file.get_value("graphics", "film", film)
 		last_slot = clampi(file.get_value("game", "last_slot", last_slot), 1, 3)
 	apply_volume()
 
@@ -50,6 +55,16 @@ func apply_volume() -> void:
 	AudioServer.set_bus_mute(0, volume < 0.01)
 
 
+func set_music(value: float) -> void:
+	music = value
+	save()
+
+
+func set_film(value: bool) -> void:
+	film = value
+	save()
+
+
 func set_winter(value: bool) -> void:
 	winter = value
 	save()
@@ -62,6 +77,8 @@ func save() -> void:
 	file.set_value("graphics", "show_stats", show_stats)
 	file.set_value("world", "winter", winter)
 	file.set_value("sound", "volume", volume)
+	file.set_value("sound", "music", music)
+	file.set_value("graphics", "film", film)
 	file.set_value("game", "last_slot", last_slot)
 	file.save(PATH)
 	changed.emit()
@@ -71,7 +88,7 @@ func _register_actions() -> void:
 	var keys := {
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN], "move_left": [KEY_A, KEY_LEFT],
 		"move_right": [KEY_D, KEY_RIGHT], "run": [KEY_SHIFT], "menu": [KEY_ESCAPE, KEY_P],
-		"use": [KEY_E], "use_second": [KEY_F], "inventory": [KEY_TAB, KEY_I], "journal": [KEY_J], "map": [KEY_M], "whistle": [KEY_H], "steady": [KEY_SPACE],
+		"use": [KEY_E], "use_second": [KEY_F], "inventory": [KEY_TAB, KEY_I], "journal": [KEY_J], "map": [KEY_M], "whistle": [KEY_H], "cinema": [KEY_C], "steady": [KEY_SPACE],
 	}
 	var buttons := {"aim": MOUSE_BUTTON_RIGHT, "shoot": MOUSE_BUTTON_LEFT}
 	for action: String in buttons:

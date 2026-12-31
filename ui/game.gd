@@ -6,6 +6,12 @@ const START_SCREEN := "res://ui/start_screen.tscn"
 const SAMPLE_SECONDS := 5.0
 const AUTOSAVE_SECONDS := 60.0
 const ROOM_CENTS := 200
+const LOADING_TEXTS: Array[String] = [
+	"„Wer dem Wasser folgt, findet Leute.“\nConstable Pike",
+	"„Gold wird nicht schlecht. Menschen schon.“\nAugust Weber",
+	"„Jeder Berg sieht aus, als läge dahinter noch einer.“\naus deinem Tagebuch",
+	"„Im Winter hörst du deine Schritte. Und die der anderen.“\naus deinem Tagebuch",
+]
 const KEYS: Array[String] = ["use", "use_second"]
 
 @onready var _loading: Control = %Loading
@@ -31,6 +37,11 @@ var wildlife := Wildlife.new()
 var hunting := Hunting.new()
 var cave := Cave.new()
 var claims := ClaimsWorld.new()
+var cinema := Cinema.new()
+var score := Score.new()
+## Vorspann und Ankunftsfahrten. Das Startbild schaltet sie ein, Tests laufen ohne.
+static var shows_films := false
+static var is_fresh := false
 
 var _sample_time := -4.0
 var _sample_frames := 0
@@ -59,6 +70,9 @@ func _ready() -> void:
 	if SaveManager.state == null:
 		SaveManager.start_new(Settings.last_slot)
 	state = SaveManager.state
+	add_child(score)
+	add_child(cinema)
+	%LoadingText.text = LOADING_TEXTS.pick_random()
 	_setup_menu()
 	controls.hide()
 	region = preload("res://world/regions/creek/creek_region.tscn").instantiate()
@@ -81,10 +95,70 @@ func _start() -> void:
 	%MenuButton.show()
 	_hint.text = (
 		"Links ziehen: laufen, ganz nach außen: rennen\nRechts wischen: umsehen" if DisplayServer.is_touchscreen_available()
-		else "Klicken, um dich umzusehen\nWASD: laufen, Umschalt: rennen, E: benutzen\nTab: Rucksack, M: Karte, J: Tagebuch, Esc: Menü")
+		else "Klicken, um dich umzusehen\nWASD: laufen, Umschalt: rennen, E: benutzen\nTab: Rucksack, M: Karte, J: Tagebuch, C: Kinokamera, Esc: Menü")
+	_start_films()
+	print("KLONDIKE_WORLD_READY")
+
+
+func _start_films() -> void:
+	cinema.setup(region)
+	cinema.started.connect(func() -> void:
+		hud.hide()
+		_hint.hide()
+		_options.clear()
+		%MenuButton.hide()
+		_stats.modulate.a = 0.0
+		%Place.modulate.a = 0.0)
+	cinema.ended.connect(func() -> void:
+		hud.show()
+		%MenuButton.show()
+		_stats.modulate.a = 1.0)
+	hunting.hurt.connect(cinema.stop_following)
+	if shows_films and is_fresh:
+		state.explored.visit(0)
+	state.explored.place_found.connect(_arrive)
+	if shows_films and is_fresh:
+		is_fresh = false
+		score.play("title")
+		_play_film(Scenes.intro(region, state.player_name), _show_hint)
+	else:
+		_show_hint()
+
+
+func _show_hint() -> void:
 	_hint.show()
 	get_tree().create_timer(9.0).timeout.connect(_hint.hide)
-	print("KLONDIKE_WORLD_READY")
+
+
+## Kamerafahrt: Die Figur bleibt stehen und die Zeit hält an.
+func _play_film(shots: Array[Dictionary], done := Callable()) -> void:
+	var player := region.player
+	player.controls = null
+	player.scripted_move = Vector3.ZERO
+	for shot: Dictionary in shots:
+		shot["start"] = func() -> void: life.film_hour = shot.get("hour", state.clock.hour())
+	cinema.play(shots, func() -> void:
+		life.film_hour = -1.0
+		player.controls = controls
+		controls.release_all()
+		if done.is_valid():
+			done.call())
+
+
+## Ein Ort wurde zum ersten Mal erreicht.
+func _arrive(index: int) -> void:
+	if cinema.is_playing:
+		return
+	var place: Dictionary = region.data.places[index]
+	if _place_fade:
+		_place_fade.kill()
+	%Place.modulate.a = 0.0
+	score.play("vista")
+	var calm := wildlife.hunters() == 0 and not (_is_working() or horse.is_ridden or cinema.is_following or hunting.is_aiming)
+	if shows_films and calm:
+		_play_film(Scenes.arrival(region, place))
+	else:
+		cinema.announce(place["name"], Scenes.WORDS.get(place["name"], ""), 5.5)
 
 
 func _start_work() -> void:
@@ -196,6 +270,7 @@ func _dress_player() -> void:
 
 ## Gespräch: Die Welt läuft weiter, aber die Figur bleibt stehen und die Kamera zeigt das Gegenüber.
 func _start_talk(id: String, speaker: String, who: Node3D, at_work: bool) -> void:
+	cinema.stop_following()
 	talk.begin(id, at_work)
 	_talking = who
 	_talk_eye = Vector3.INF
@@ -303,6 +378,7 @@ func _notification(what: int) -> void:
 
 
 func open_window(window: GameWindow) -> void:
+	cinema.stop_following()
 	_pause()
 	_window = window
 	%Hud.add_child(window)
@@ -351,6 +427,7 @@ func _way_to(quest: String) -> String:
 func _sleep(indoors := false) -> void:
 	if _resting:
 		return
+	cinema.stop_following()
 	_resting = true
 	hud.fade_through(func() -> void:
 		var hours := state.clock.sleep_hours()
@@ -367,6 +444,7 @@ func _pass_out() -> void:
 		return
 	_resting = true
 	state.vitals.health = 1.0
+	cinema.stop_following()
 	gold_work.stop_panning()
 	hud.fade_through(func() -> void:
 		horse.dismount()
@@ -434,6 +512,7 @@ func _use(index: int) -> void:
 func _offer_tour() -> void:
 	if OS.is_debug_build() and OS.has_feature("web"):
 		_tour = JavaScriptBridge.create_callback(func(arguments: Array) -> void:
+			cinema.skip()
 			region.travel_to_point(float(arguments[0]), float(arguments[1])))
 		JavaScriptBridge.get_interface("window").set("klondikeTravel", _tour)
 
@@ -478,6 +557,11 @@ func _explore(delta: float) -> void:
 
 
 func _show_place(place_name: String) -> void:
+	if cinema.is_playing or cinema.is_announcing():
+		return
+	for index in region.data.places.size():
+		if region.data.places[index]["name"] == place_name and not state.explored.places.has(index):
+			return
 	%Place.text = place_name
 	if _place_fade:
 		_place_fade.kill()
@@ -493,13 +577,18 @@ func _process(delta: float) -> void:
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	# Esc gibt im Browser zuerst nur die Maus frei. Dann soll das Menü erscheinen.
 	if _was_captured and not captured and not _menu.visible and _window == null and _conversation == null:
+		if cinema.is_playing:
+			cinema.skip()
 		_open_menu()
 	_was_captured = captured
 	_stats.visible = Settings.show_stats
 	if Settings.show_stats:
 		_stats.text = _stats_text()
 	_watch_speed(delta)
-	if _menu.visible or _window or _conversation:
+	cinema.visible = not (_menu.visible or _window or _conversation)
+	if not _resting:
+		score.wander(state.clock.is_night(), delta)
+	if not cinema.visible or cinema.is_playing:
 		return
 	state.played += delta
 	_since_save += delta
@@ -517,7 +606,7 @@ func _process(delta: float) -> void:
 		hud.set_pan_text(_pan_text())
 	else:
 		_options.clear()
-		if not _is_working() and not hunting.is_aiming:
+		if not _is_working() and not hunting.is_aiming and not cinema.is_following:
 			_options = _find_options()
 		if _options.size() > 0:
 			_hint.hide()
@@ -526,6 +615,19 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if region == null or not region.is_built or _menu.visible or _window or _conversation:
+		return
+	if cinema.is_playing:
+		if event.is_action_pressed("steady") or event.is_action_pressed("use") or event.is_action_pressed("menu") or event.is_action_pressed("ui_accept"):
+			cinema.skip()
+		return
+	if event.is_action_pressed("cinema") and not _is_working() and not region.underground:
+		if cinema.is_following:
+			cinema.stop_following()
+		else:
+			cinema.start_following()
+		return
+	if cinema.is_following and (event.is_action_pressed("use") or event.is_action_pressed("aim") or event.is_action_pressed("menu")):
+		cinema.stop_following()
 		return
 	if event.is_action_pressed("menu"):
 		_open_menu()
@@ -605,6 +707,10 @@ func _setup_menu() -> void:
 		%DifficultyChoice.add_item(level)
 	%DifficultyChoice.select(state.difficulty)
 	%DifficultyChoice.item_selected.connect(func(index: int) -> void: state.difficulty = index)
+	%Music.value = Settings.music
+	%Music.value_changed.connect(Settings.set_music)
+	%FilmToggle.button_pressed = Settings.film
+	%FilmToggle.toggled.connect(Settings.set_film)
 	%WinterToggle.button_pressed = Settings.winter
 	%WinterToggle.toggled.connect(Settings.set_winter)
 	%TravelChoice.item_selected.connect(func(index: int) -> void:

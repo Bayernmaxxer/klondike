@@ -9,6 +9,8 @@ const PROBE_PATH := "user://storage_probe.txt"
 @onready var _license_text: TextEdit = %LicenseText
 
 var _facts := ""
+var _score := Score.new()
+var _time := 0.0
 
 
 func _ready() -> void:
@@ -25,11 +27,58 @@ func _ready() -> void:
 	%SavesButton.pressed.connect(_show_saves)
 	%LicenseButton.pressed.connect(_show_licenses)
 	%LicenseClose.pressed.connect(_license_panel.hide)
+	_set_scene()
 	print("KLONDIKE_READY")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_refresh()
+	# Langsame Fahrt ins Bild.
+	_time += delta
+	%Background.pivot_offset = size * Vector2(0.62, 0.55)
+	%Background.scale = Vector2.ONE * (1.0 + 0.09 * (0.5 - 0.5 * cos(_time * 0.045)))
+	_place_snow()
+
+
+## Bild abdunkeln, wo die Schrift steht, Schneetreiben und Musik.
+func _set_scene() -> void:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	gradient.colors = PackedColorArray([Color(0.02, 0.025, 0.04, 0.72), Color(0.02, 0.025, 0.04, 0.12), Color(0, 0, 0, 0.0)])
+	var shade := GradientTexture2D.new()
+	shade.gradient = gradient
+	shade.width = 256
+	shade.height = 4
+	%Shade.texture = shade
+	var flake := GradientTexture2D.new()
+	flake.width = 16
+	flake.height = 16
+	flake.fill = GradientTexture2D.FILL_RADIAL
+	flake.fill_from = Vector2(0.5, 0.5)
+	flake.fill_to = Vector2(0.5, 0.0)
+	flake.gradient = Gradient.new()
+	flake.gradient.colors = PackedColorArray([Color(1, 1, 1, 0.85), Color(1, 1, 1, 0)])
+	var snow: CPUParticles2D = %Snow
+	snow.texture = flake
+	snow.amount = 170
+	snow.lifetime = 11.0
+	snow.preprocess = 11.0
+	snow.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	snow.direction = Vector2(0.55, 1.0)
+	snow.spread = 14.0
+	snow.gravity = Vector2(4, 3)
+	snow.initial_velocity_min = 45.0
+	snow.initial_velocity_max = 130.0
+	snow.scale_amount_min = 0.14
+	snow.scale_amount_max = 0.62
+	_place_snow()
+	add_child(_score)
+	_score.play("title", 0.9)
+
+
+func _place_snow() -> void:
+	%Snow.position = Vector2(size.x * 0.4, size.y * 0.3)
+	%Snow.emission_rect_extents = Vector2(size.x * 0.75, size.y * 0.7)
 
 
 func _play(slot: int, fresh: bool) -> void:
@@ -48,11 +97,13 @@ func _create_character(slot: int) -> void:
 	window.ready_to_play.connect(func(chosen: String, origin: String, look: Dictionary) -> void:
 		SaveManager.start_new(slot)
 		SaveManager.state.introduce(chosen, origin, look)
-		_enter(slot))
+		_enter(slot, true))
 	add_child(window)
 
 
-func _enter(slot: int) -> void:
+func _enter(slot: int, fresh := false) -> void:
+	Game.shows_films = true
+	Game.is_fresh = fresh
 	Settings.last_slot = slot
 	Settings.save()
 	get_tree().change_scene_to_file("res://ui/game.tscn")

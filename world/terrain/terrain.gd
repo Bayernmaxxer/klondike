@@ -32,8 +32,9 @@ func build(region_data: RegionData) -> void:
 	add_child(body)
 
 
-func update_focus(focus: Vector3) -> void:
-	clipmap.update_focus(focus)
+## Fester Boden entsteht um `focus`, feines Gelände um `view` (bei Kamerafahrten eine andere Stelle).
+func update_focus(focus: Vector3, view := Vector3.INF) -> void:
+	clipmap.update_focus(view if view.is_finite() else focus)
 	var here := Vector2(focus.x, focus.z)
 	if _patch_center.is_finite() and maxf(absf(here.x - _patch_center.x), absf(here.y - _patch_center.y)) < PATCH_SLACK:
 		return

@@ -37,9 +37,23 @@ func _ready() -> void:
 	environment.fog_enabled = true
 	environment.fog_sun_scatter = 0.18
 	environment.fog_sky_affect = 0.0
+	_apply_look()
+	Settings.changed.connect(_apply_look)
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
+
+
+## Kinolook: etwas mehr Kontrast und Farbe, helles Licht strahlt aus.
+func _apply_look() -> void:
+	var film: bool = Settings.film and Settings.quality > Quality.Level.LOW
+	environment.adjustment_enabled = film
+	environment.adjustment_contrast = 1.07
+	environment.adjustment_saturation = 1.12
+	environment.glow_enabled = film
+	environment.glow_intensity = 0.55
+	environment.glow_bloom = 0.03
+	environment.glow_hdr_threshold = 1.05
 
 
 func set_underground(value: bool) -> void:
