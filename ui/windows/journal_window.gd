@@ -12,6 +12,17 @@ func _init(state: GameState, quests: QuestLog, way: Callable) -> void:
 		content.add_child(text_line("Keine offenen Aufträge. Frag die Leute in Dawson nach Arbeit.", 18, true))
 	for id in active:
 		add_row(QuestLog.data()[id]["title"], "%s\n%s" % [quests.current(id)["text"], way.call(id)], [])
+	var seen := FindsWorld.seen_count(state)
+	var pages: Array[String] = []
+	for id: String in FindsWorld.data():
+		if FindsWorld.has_seen(state, id):
+			pages.append("%s\n%s" % [FindsWorld.data()[id]["title"], FindsWorld.data()[id]["text"]])
+	if pages.is_empty():
+		pages.append("Noch nichts. Es heißt, Raben kreisen über allem, was der Schnee nicht ganz verdeckt hat.")
+	add_row("Entdeckungen: %d von %d" % [seen, FindsWorld.data().size()], "\n\n".join(pages), [])
+	var pieces := FindsWorld.map_pieces(state)
+	if pieces > 0 and not FindsWorld.is_done(state, "treasure"):
+		add_row("Die zerrissene Karte", "%d von %d Stücken. %s" % [pieces, FindsWorld.MAP_PIECES, "Der Ort ist auf deiner Karte angekreuzt. Nimm eine Schaufel mit." if pieces >= FindsWorld.MAP_PIECES else "Irgendwo da draußen liegt der Rest."], [])
 	var book := state.claims
 	if book.staked():
 		add_row("Claim " + book.staked().name, "Abgesteckt. Lass ihn bei Constable Pike in Dawson eintragen (%s)." % Market.money(ClaimBook.FEE), [])

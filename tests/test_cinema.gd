@@ -104,3 +104,72 @@ func test_4_music_leaves_room_for_silence() -> void:
 func test_5_every_place_has_words() -> void:
 	for place: Dictionary in game.region.data.places:
 		assert_true(Scenes.WORDS.has(place["name"]), place["name"])
+
+
+func test_6_finds_lie_on_free_ground() -> void:
+	assert_eq(game.finds.spots.size(), FindsWorld.data().size())
+	for id: String in game.finds.spots:
+		var spot: Vector3 = game.finds.spots[id]
+		assert_eq(game.region.data.water_depth_at(spot.x, spot.z), 0.0, id)
+		assert_lt(maxf(absf(spot.x), absf(spot.z)), RegionData.PLAY_RADIUS - 20.0, id)
+		assert_false(game.region.vegetation.nearest_tree(spot, 2.0).is_finite(), id + ": Baum im Weg")
+		var info: Dictionary = FindsWorld.data()[id]
+		if info.has("item"):
+			assert_true(Backpack.exists(info["item"]), id)
+
+
+func test_7_ravens_lead_to_a_find_and_map_pieces_to_the_treasure() -> void:
+	var state := game.state
+	var finds := game.finds
+	state.clock.hours = 36.0
+	state.vitals.load_state({"warmth": 90.0, "food": 90.0, "health": 100.0, "wet": 0.0})
+	var sled: Vector3 = finds.spots["sled"]
+	game.region.travel_to_point(sled.x + 60.0, sled.z)
+	finds._look(game.region.player.global_position)
+	assert_eq(finds.ravens.goal, sled)
+	assert_eq(finds._options("treasure").size(), 0, "ohne Karte unsichtbar")
+	game.region.travel_to_point(sled.x + 4.0, sled.z)
+	finds._look(game.region.player.global_position)
+	assert_true(FindsWorld.has_seen(state, "sled"))
+	assert_true(game.cinema.is_playing)
+	game.cinema.skip()
+	state.backpack.add("shovel")
+	for id: String in ["sled", "boat", "camp"]:
+		assert_false(finds.is_open("treasure"))
+		finds.search(id)
+		assert_true(FindsWorld.is_done(state, id))
+		assert_eq(finds._options(id).size(), 0, "nur einmal")
+	assert_true(finds.is_open("treasure"))
+	var gold := state.gold
+	finds.search("treasure")
+	assert_almost_eq(state.gold, gold + 62.0, 0.01)
+	var copy := SaveManager.parse(JSON.stringify(state.to_dictionary()))
+	assert_true(FindsWorld.is_done(copy, "treasure"))
+	assert_eq(FindsWorld.map_pieces(copy), 3)
+
+
+func test_8_ravens_sleep_at_night() -> void:
+	game.state.clock.hours = 48.0
+	game.finds._look(game.region.player.global_position)
+	assert_false(game.finds.ravens.goal.is_finite())
+
+
+func test_9_a_find_waits_until_the_other_film_is_over() -> void:
+	game.state.clock.hours = 36.0
+	var tree: Vector3 = game.finds.spots["tree"]
+	game.region.travel_to_point(tree.x + 6.0, tree.z)
+	game.finds.is_waiting = true
+	game.finds._look(game.region.player.global_position)
+	assert_false(FindsWorld.has_seen(game.state, "tree"))
+	game.finds.is_waiting = false
+	game.finds._look(game.region.player.global_position)
+	assert_true(FindsWorld.has_seen(game.state, "tree"))
+	assert_true(game.cinema.is_playing)
+	assert_true(game.finds.is_waiting)
+	var film := game.cinema.shot()
+	game._arrive(0)
+	assert_eq(game.cinema.shot(), film, "der laufende Film bleibt")
+	game.cinema.skip()
+	await wait_process_frames(2)
+	assert_true(game.cinema.is_playing, "danach kommt der Ort")
+	game.cinema.skip()

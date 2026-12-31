@@ -68,6 +68,9 @@ func _init() -> void:
 	_letter(_subtitle, TEXT_FONT, 30, Color(0.95, 0.90, 0.80), TITLE_HEIGHT)
 	_subtitle.offset_top = 112.0
 	_letter(_narration, TEXT_FONT, 34, Color(0.97, 0.94, 0.88), 0.72)
+	_narration.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_narration.offset_left = 150.0
+	_narration.offset_right = -150.0
 	_letter(_skip, TEXT_FONT, 20, Color(0.8, 0.78, 0.72), 0.945)
 	_skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_skip.offset_right = -36.0

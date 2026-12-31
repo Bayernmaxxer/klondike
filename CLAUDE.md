@@ -35,6 +35,7 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Stollen: `region.set_underground(true)` blendet die Landschaft aus. Alles, was Höhe, Schnee oder Wasser an x/z abfragt, muss `region.underground` beachten.
 - Papierkarte nach Änderungen an Landschaft oder Stadt neu zeichnen: `tools/world/make_map.py`.
 - Kino: `ui/cinema/` – `Cinema` spielt Einstellungen (`Scenes` ist das Drehbuch), zeigt Titel und führt die Kinokamera (C). `Score` spielt Musik aus `tools/audio/make_music.py`. Vorspann und Fahrten laufen nur, wenn `Game.shows_films` gesetzt ist (Tests ohne).
+- Fundorte: `data/finds/finds.json` (Text, Modell, Belohnung), Stand in `state.flags["find_<id>"]`, Aufbau in `FindsWorld`. Raben kreisen über dem nächsten unentdeckten Ort.
 - Claims: Regeln in `Claim`/`ClaimBook` (reine Zeitrechnung in Stunden, auch über Schlaf hinweg), Aussehen in `ClaimSite`. Preise schwanken über `Demand`; `Market` ohne `demand` hat feste Preise.
 - Alles Benutzbare in der Welt ist ein `Interactable` mit Handlungen auf E und F.
 - Schneedecke auf Gebäuden steuert die globale Shader-Variable `snow_cover`.

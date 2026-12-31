@@ -167,3 +167,16 @@ drip = ring([1250, 1890], 0.6, 16) * 0.8
 k = int(0.13 * RATE)
 drip[k:] += drip[:-k] * 0.4
 save("drip", drip, 0.3)
+# Rabe: drei raue Rufe.
+raven = np.zeros(int(1.7 * RATE))
+for start, length, f in ((0.0, 0.34, 560), (0.52, 0.30, 540), (0.98, 0.40, 505)):
+    t = np.arange(int(length * RATE)) / RATE
+    pitch = f * (1 + 0.10 * np.sin(np.pi * t / length)) * (1 + 0.05 * band(noise(length + 0.01), 0, 90)[:len(t)] * 6)
+    rough = np.sign(np.sin(2 * np.pi * np.cumsum(pitch) / RATE)) * (0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 74 * t)))
+    call = band(rough + noise(length + 0.01)[:len(t)] * 0.5, 850, 2100) * np.sin(np.pi * np.clip(t / length, 0, 1)) ** 0.5
+    a = int(start * RATE)
+    raven[a:a + len(call)] += call
+for delay, g in ((0.31, 0.22), (0.66, 0.12)):
+    k = int(delay * RATE)
+    raven[k:] += band(raven, 0, 1400)[:-k] * g
+save("raven", raven, 0.4)

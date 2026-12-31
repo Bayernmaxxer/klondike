@@ -20,7 +20,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # Größe einer Bildkachel in Metern.
 TILE = {"Planks": 1.6, "Grey": 1.5, "Wood": 1.0, "Bark": 0.9, "Metal": 1.2, "Canvas": 0.8, "Snow": 2.0, "Glass": 1.0,
-        "Stone": 0.8, "Paint": 1.5, "Rope": 0.2, "Trim": 1.5, "Sign": 1.5, "Embers": 0.6, "Leather": 0.5, "Gravel": 1.2, "Dark": 1.0, "Quartz": 0.5, "Nugget": 0.3}
+        "Stone": 0.8, "Paint": 1.5, "Rope": 0.2, "Trim": 1.5, "Sign": 1.5, "Embers": 0.6, "Leather": 0.5, "Gravel": 1.2, "Dark": 1.0, "Quartz": 0.5, "Bone": 0.6, "Char": 0.9, "Nugget": 0.3}
 for source, name, tint in (("weathered_planks", "planks", 1.25), ("wood_planks_grey", "grey", 1.45), ("rough_wood", "wood", 1.0),
                            ("metal_plate_02", "metal", 1.0), ("pine_bark", "bark", 0.8), ("rock_face_03", "stone", 0.9), ("ganges_river_pebbles", "gravel", 1.0)):
     image = Image.open(os.path.join(SRC, source, "diff.jpg")).convert("RGB").resize((512, 512), Image.LANCZOS)

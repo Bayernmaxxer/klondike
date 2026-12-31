@@ -37,6 +37,7 @@ var wildlife := Wildlife.new()
 var hunting := Hunting.new()
 var cave := Cave.new()
 var claims := ClaimsWorld.new()
+var finds := FindsWorld.new()
 var cinema := Cinema.new()
 var score := Score.new()
 ## Vorspann und Ankunftsfahrten. Das Startbild schaltet sie ein, Tests laufen ohne.
@@ -148,6 +149,8 @@ func _play_film(shots: Array[Dictionary], done := Callable()) -> void:
 ## Ein Ort wurde zum ersten Mal erreicht.
 func _arrive(index: int) -> void:
 	if cinema.is_playing:
+		# Erst den laufenden Film zu Ende sehen.
+		cinema.ended.connect(func() -> void: _arrive(index), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 		return
 	var place: Dictionary = region.data.places[index]
 	if _place_fade:
@@ -159,6 +162,17 @@ func _arrive(index: int) -> void:
 		_play_film(Scenes.arrival(region, place))
 	else:
 		cinema.announce(place["name"], Scenes.WORDS.get(place["name"], ""), 5.5)
+
+
+## Ein besonderer Ort in der Wildnis: Die Kamera umkreist ihn, dazu eine Zeile aus dem Tagebuch.
+func _discover(id: String, spot: Vector3) -> void:
+	var info: Dictionary = FindsWorld.data()[id]
+	score.play("vista")
+	if shows_films and wildlife.hunters() == 0 and not (_is_working() or horse.is_ridden or cinema.is_following or hunting.is_aiming):
+		_play_film(Scenes.find(region, info, spot, finds.front(id)))
+	else:
+		cinema.announce(info["title"], "", 5.5)
+		hud.say(info["text"])
 
 
 func _start_work() -> void:
@@ -247,6 +261,17 @@ func _start_wild() -> void:
 	cave.dripped.connect(func() -> void: sounds.play("drip", randf_range(0.08, 0.3), 0.2))
 	cave.gold_struck.connect(func(_grams: float) -> void: sounds.play("gold", 0.8))
 	cave.progress_worth_saving.connect(save)
+	region.add_child(finds)
+	finds.setup(region, state)
+	finds.message.connect(hud.say)
+	cinema.started.connect(func() -> void: finds.is_waiting = true)
+	cinema.ended.connect(func() -> void: finds.is_waiting = false)
+	finds.discovered.connect(_discover)
+	finds.rest_requested.connect(_sleep.bind(true))
+	finds.picked.connect(sounds.play.bind("dig", 0.5))
+	finds.gold_found.connect(func(_grams: float) -> void: sounds.play("gold", 0.9))
+	finds.progress_worth_saving.connect(save)
+	finds.ravens.called.connect(func(distance: float) -> void: sounds.play("raven", 0.5 * (1.0 - smoothstep(30.0, 420.0, distance)), 0.12))
 	region.add_child(claims)
 	claims.setup(region, state)
 	claims.message.connect(hud.say)
@@ -477,7 +502,7 @@ func _find_options() -> Array[Dictionary]:
 	var here := region.player.global_position
 	var best: Interactable = null
 	var nearest := INF
-	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + quest_world.interactables + cave.interactables + claims.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
+	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + quest_world.interactables + cave.interactables + claims.interactables + finds.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
 		var distance := entry.position.distance_to(here)
 		if distance < entry.radius and distance < nearest and not (entry.options.call() as Array).is_empty():
 			nearest = distance
@@ -524,6 +549,9 @@ func _open_map() -> void:
 	for site in claims.sites:
 		if site.claim.status != "none":
 			marks.append({"x": site.global_position.x, "z": site.global_position.z, "kind": "claim"})
+	for id: String in finds.spots:
+		if FindsWorld.has_seen(state, id) or (id == "treasure" and finds.is_open(id)):
+			marks.append({"x": finds.spots[id].x, "z": finds.spots[id].z, "kind": "goal" if id == "treasure" and not FindsWorld.is_done(state, id) else "find"})
 	if horse.is_owned():
 		marks.append({"x": horse.global_position.x, "z": horse.global_position.z, "kind": "horse"})
 	for id in quests.active():

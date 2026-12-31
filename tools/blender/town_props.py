@@ -310,3 +310,132 @@ for k in range(10):
     a, b = k * 0.628, (k + 1) * 0.628
     p.box([0.06 + math.cos(a) * 0.15, 0.48, 0.08 + math.sin(a) * 0.15], [0.10, 0.28, 0.022], "Planks", rot("y", math.pi / 2 - a), along=1)
 p.build()
+
+# --- Fundorte in der Wildnis ---
+random.seed(1896)
+
+
+def boulder(p, x, y, z, size, flat=0.55):
+    """Unregelmäßiger Stein aus gestauchten Ringen."""
+    ring, rows = 9, 6
+    dents = [[random.uniform(0.82, 1.14) for _ in range(ring)] for _ in range(rows + 1)]
+    turn = random.uniform(0, 6)
+    points = []
+    for i in range(rows + 1):
+        a = math.pi * i / rows
+        row = []
+        for j in range(ring + 1):
+            r = size * dents[i][j % ring] if 0 < i < rows else size
+            b = turn - 2 * math.pi * (j % ring) / ring
+            row.append([x + math.sin(a) * math.cos(b) * r, y - math.cos(a) * r * flat, z + math.sin(a) * math.sin(b) * r])
+        points.append(row)
+    p.sheet(points, "Stone")
+
+
+p = Prop("cairn")
+for layer in range(10):
+    size = 0.60 - layer * 0.043
+    y = 0.05 + layer * 0.155
+    boulder(p, random.uniform(-0.03, 0.03), y, random.uniform(-0.03, 0.03), size * 0.95, 0.24 / size * 0.6)
+    for k in range(5 if layer < 7 else 0):
+        a = k * 6.28 / 5 + layer * 0.9
+        boulder(p, math.cos(a) * size * 0.62, y, math.sin(a) * size * 0.62, size * random.uniform(0.44, 0.56), random.uniform(0.38, 0.5))
+boulder(p, 0, 1.66, 0, 0.13, 1.5)
+p.build()
+
+
+def curve(p, points, radii, mat, sides=9):
+    for i in range(len(points) - 1):
+        # Etwas Überstand schließt die Naht im Knick.
+        a, b = points[i], points[i + 1]
+        over = 0.0 if i == len(points) - 2 else min(0.3, 0.35 * radii[i + 1] / max(0.01, math.dist(a, b)))
+        p.log(a, [b[k] + (b[k] - a[k]) * over for k in range(3)], radii[i], mat, sides, mat if i in (0, len(points) - 2) else None, radii[i + 1])
+
+
+p = Prop("mammoth")
+for sign in (-1, 1):
+    line, thick = [], []
+    for i in range(15):
+        t = i / 14
+        a = -0.75 + t * 2.7
+        line.append([sign * (0.42 + 0.62 * math.sin(t * 2.6)), -0.15 + 1.05 * (1 - math.cos(a * 0.92)) - 0.25 + t * 0.6, -0.2 + 1.45 * math.sin(a * 0.75) + t * 0.35])
+        thick.append(0.125 * (1 - t) ** 0.6 + 0.016)
+    curve(p, line, thick, "Bone")
+for k in range(9):
+    a = k * 0.7
+    boulder(p, math.cos(a) * random.uniform(0.7, 1.5), 0.05, math.sin(a) * random.uniform(0.5, 1.0) - 0.7, random.uniform(0.18, 0.42))
+boulder(p, 0, 0.1, -0.75, 0.62, 0.8)
+p.build()
+
+p = Prop("grave")
+p.box([0, 0.62, 0], [0.13, 1.55, 0.045], "Grey", rot("z", 0.06), along=1)
+p.box([0.02, 0.95, 0.04], [0.74, 0.13, 0.04], "Grey", rot("z", 0.02), along=0)
+for k in range(16):
+    a = k * 6.28 / 16
+    boulder(p, math.cos(a) * 0.55, 0.06, 1.0 + math.sin(a) * 1.05, random.uniform(0.13, 0.21))
+p.build()
+
+p = Prop("boat")
+rows = []
+for side in range(-4, 5):
+    t = side / 4
+    row = []
+    for i in range(13):
+        z = -2.7 + i * 0.45
+        full = max(0.02, 1 - abs(z / 2.75) ** 2.6)
+        row.append([t * 0.82 * full, 0.08 + 0.62 * abs(t) ** 1.9 + 0.22 * abs(z / 2.7) ** 3, z])
+    rows.append(row)
+p.sheet(rows, "Grey", True, True)
+for sign in (-1, 1):
+    edge = [[sign * 0.84 * max(0.02, 1 - abs((-2.7 + i * 0.45) / 2.75) ** 2.6), 0.71 + 0.22 * abs((-2.7 + i * 0.45) / 2.7) ** 3, -2.7 + i * 0.45] for i in range(13)]
+    curve(p, edge, [0.035] * 13, "Wood", 6)
+for z in (-1.3, 0.1, 1.4):
+    p.box([0, 0.52, z], [1.35, 0.05, 0.26], "Planks", along=0)
+p.log([0.3, 0.6, -1.6], [1.25, 0.42, 1.2], 0.026, "Wood", 6)
+p.box([1.33, 0.40, 1.45], [0.17, 0.03, 0.6], "Wood", rot("y", 0.33), along=2)
+p.build()
+
+p = Prop("burnt_tree")
+trunk = [[0, -0.4, 0], [0.05, 1.3, 0.02], [0.0, 2.7, 0.05], [0.12, 4.0, 0.0]]
+curve(p, trunk, [0.52, 0.40, 0.34, 0.27], "Char", 11)
+curve(p, [[0.12, 4.0, 0], [0.75, 5.3, 0.1], [1.0, 6.9, 0.2], [1.5, 8.2, 0.15]], [0.22, 0.15, 0.09, 0.015], "Char", 8)
+curve(p, [[0.1, 3.9, 0], [-0.55, 5.0, -0.1], [-0.7, 6.2, -0.35], [-1.3, 7.1, -0.4]], [0.20, 0.13, 0.07, 0.012], "Char", 8)
+for x, y, z, dx, dy, dz in ((0.0, 2.6, 0.1, 1.5, 0.9, 0.7), (0.0, 3.2, 0.0, -1.4, 0.7, 0.9), (0.8, 5.5, 0.1, 1.1, 0.6, -0.7), (-0.6, 5.4, -0.2, -0.9, 0.9, 0.6), (0.95, 6.6, 0.2, -0.5, 0.9, 0.7), (0.05, 2.0, 0.0, -0.8, 0.35, -1.1)):
+    curve(p, [[x, y, z], [x + dx * 0.55, y + dy * 0.45, z + dz * 0.5], [x + dx, y + dy, z + dz]], [0.075, 0.045, 0.008], "Char", 6)
+p.build()
+
+p = Prop("antlers")
+for k in range(7):
+    a = k * 0.9 + random.uniform(-0.2, 0.2)
+    away = 0.0 if k == 0 else random.uniform(0.9, 2.3)
+    ox, oz = math.cos(a) * away, math.sin(a) * away
+    yaw = random.uniform(0, 6.28)
+    big = random.uniform(0.8, 1.15)
+    for sign in (-1, 1):
+        def at(x, y, z):
+            x, y, z = x * sign * big, y * big, z * big
+            return [ox + x * math.cos(yaw) + z * math.sin(yaw), y - 0.05, oz - x * math.sin(yaw) + z * math.cos(yaw)]
+        beam = [at(0.06, 0.05, 0), at(0.28, 0.35, -0.22), at(0.48, 0.72, -0.25), at(0.46, 1.05, -0.02), at(0.34, 1.25, 0.25)]
+        curve(p, beam, [0.030, 0.027, 0.022, 0.017, 0.008], "Bone", 6)
+        for i, tip in ((1, at(0.22, 0.48, 0.12)), (2, at(0.62, 0.90, -0.42)), (3, at(0.60, 1.25, 0.05)), (3, at(0.38, 1.22, -0.15))):
+            p.log(beam[i], tip, 0.017, "Bone", 5, None, 0.004)
+    p.log(at(0, 0.02, 0.0), at(0, -0.02, 0.42), 0.085 * big, "Bone", 8, "Bone", 0.045 * big)
+p.build()
+
+p = Prop("treasure")
+for k in range(5):
+    a = k * 6.28 / 5
+    boulder(p, math.cos(a) * 1.25, 0.10, math.sin(a) * 1.25, random.uniform(0.28, 0.40), 0.7)
+boulder(p, 0, 0.12, 0, 0.34, 0.45)
+boulder(p, 0.03, 0.42, 0, 0.21, 0.6)
+p.build()
+
+p = Prop("chest")
+p.box([0, 0.24, 0], [0.86, 0.42, 0.50], "Planks", along=0)
+p.box([0, 0.56, -0.23], [0.86, 0.10, 0.50], "Planks", rot("x", -1.1), along=0)
+for x in (-0.3, 0.3):
+    p.box([x, 0.24, 0.0], [0.06, 0.44, 0.53], "Metal")
+p.box([0, 0.38, 0], [0.76, 0.10, 0.40], "Leather")
+for k in range(26):
+    p.box([random.uniform(-0.33, 0.33), 0.44, random.uniform(-0.15, 0.15)], [0.05, 0.035, 0.045], "Nugget", rot("y", random.uniform(0, 3)))
+p.build()

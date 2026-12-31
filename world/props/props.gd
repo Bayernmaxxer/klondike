@@ -130,8 +130,20 @@ static func material(name: String) -> Material:
 				made.set_shader_parameter("roughness", 0.3)
 				made.set_shader_parameter("metallic", 0.55)
 				made.set_shader_parameter("snow_share", 0.0)
+			"Bone":
+				made.set_shader_parameter("albedo", preload("res://assets/player/shirt.jpg"))
+				made.set_shader_parameter("tint", Color(0.86, 0.76, 0.58))
+				made.set_shader_parameter("roughness", 0.55)
+				made.set_shader_parameter("snow_share", 0.5)
+			"Char":
+				made.set_shader_parameter("albedo", load(FOLDER + "bark.jpg"))
+				made.set_shader_parameter("tint", Color(0.50, 0.47, 0.46))
+				made.set_shader_parameter("snow_share", 0.6)
 			"Leather":
 				made.set_shader_parameter("albedo", preload("res://assets/player/leather.jpg"))
+			"Stone":
+				made.set_shader_parameter("albedo", load(FOLDER + "stone.jpg"))
+				made.set_shader_parameter("tint", Color(0.62, 0.76, 0.92))
 			"Rope":
 				made.set_shader_parameter("albedo", load(FOLDER + "wood.jpg"))
 				made.set_shader_parameter("tint", Color(0.9, 0.75, 0.5))

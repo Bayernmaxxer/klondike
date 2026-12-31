@@ -27,6 +27,8 @@ const ORIGINS := {
 	"Deutschland": "Deutschland", "Irland": "Irland", "Schweden": "Schweden", "Italien": "Italien",
 	"Österreich": "Österreich"}
 const RUMORS: Array[String] = [
+	"Wo Raben kreisen, liegt etwas. Meistens nichts Gutes, manchmal etwas Wertvolles.",
+	"Ein Mann ist im Herbst mit einer Kiste den Goldbach hinauf und ohne Kiste zurück. Dann kam er gar nicht mehr.",
 	"Am Zusammenfluss von Goldbach und Eldorado soll das Gold gröber sein als sonst wo.",
 	"In der Westschlucht hat einer sein Pferd verloren. Und danach den Verstand.",
 	"Im Frühjahr kommen die ersten Schiffe. Dann wird das Mehl billiger und der Schlamm tiefer.",

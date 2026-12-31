@@ -52,6 +52,39 @@ static func arrival(region: CreekRegion, place: Dictionary) -> Array[Dictionary]
 		"title": place["name"], "subtitle": WORDS.get(place["name"], "")}]
 
 
+## Langsamer Bogen um einen Fundort mit einer Zeile aus dem Tagebuch.
+static func find(region: CreekRegion, info: Dictionary, spot: Vector3, front := Vector3.ZERO) -> Array[Dictionary]:
+	var here := region.player.global_position
+	var back := Vector3(here.x - spot.x, 0, here.z - spot.z).normalized()
+	# Häuser und Zelte zeigen ihre Vorderseite.
+	if front.length() > 0.5:
+		back = front
+	if back.length() < 0.5:
+		back = Vector3.BACK
+	var wide: float = 7.0 + float(info.get("size", 0.0)) * 1.1
+	if info["prop"] == "burnt_tree":
+		wide = 14.0
+	var look := spot + Vector3.UP * (2.8 if info["prop"] == "burnt_tree" else 0.25)
+	# Die Richtung mit der freiesten Sicht gewinnt.
+	var from := Vector3.ZERO
+	var to := Vector3.ZERO
+	var most := -1.0
+	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8] if front == Vector3.ZERO else [0.0, -0.8]:
+		var a := spot + back.rotated(Vector3.UP, turn + 0.75) * wide + Vector3.UP * 1.6
+		var b := spot + back.rotated(Vector3.UP, turn + 0.05) * wide * 0.72 + Vector3.UP * 2.0
+		var room := 99.0
+		for i in 5:
+			var at := a.lerp(b, i / 4.0)
+			var tree := region.vegetation.nearest_tree(Vector3(at.x, spot.y, at.z), 7.0)
+			if tree.is_finite():
+				room = minf(room, Vector2(tree.x - at.x, tree.z - at.z).length())
+		if room > most + 0.5:
+			most = room
+			from = a
+			to = b
+	return [{"from": from, "to": to, "look_from": look, "seconds": clampf(info["text"].length() * 0.055, 6.0, 9.0), "fov": 46.0, "fade": 0.5, "title": info["title"], "text": info["text"]}]
+
+
 ## Punkt über dem Goldbach. `share` = Anteil der Strecke von der Quelle an.
 static func _stream(region: CreekRegion, share: float, height: float) -> Vector3:
 	var points: Array = region.data.waters[0]["points"]

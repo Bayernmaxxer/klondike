@@ -1,7 +1,7 @@
 {
 	"gold_cents_per_ounce": 1600,
 	"sell_share": 0.5,
-	"wanted": {"hide": 380, "wolf_pelt": 550, "hare_fur": 45, "meat": 30},
+	"wanted": {"hide": 380, "wolf_pelt": 550, "hare_fur": 45, "meat": 30, "ivory": 420, "antler": 350},
 	"goods": {
 		"bread": 50,
 		"beans": 30,
