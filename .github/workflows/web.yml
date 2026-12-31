@@ -1,0 +1,64 @@
+name: Web
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.local/bin/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ hashFiles('tools/setup_godot.sh') }}
+      - name: Godot einrichten
+        run: |
+          tools/setup_godot.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Tests
+        run: tools/test.sh
+      - name: Web-Version bauen
+        run: tools/build_web.sh
+      - name: Im Browser starten
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          node tools/smoke_test.cjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: web
+          path: build/
+          if-no-files-found: ignore
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && vars.PAGES_ENABLED == 'true'
+        with:
+          path: build/web
+
+  # Veröffentlicht erst, wenn die Repository-Variable PAGES_ENABLED auf "true" steht.
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && vars.PAGES_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
