@@ -19,6 +19,8 @@ Stand: freigegeben am 31.12.2026. Zahlen ohne Quelle sind Zielwerte, die wir ab 
 
 **B im Detail:** Höhen- und Materialkarte werden aus Terrain3D exportiert. Daraus entstehen Kacheln von 64 × 64 m in drei Detailstufen, mit einem Shader für vier Bodenarten plus Schnee und einer `HeightMapShape3D` für die Kollision. Terrain3D wird vom Web-Export ausgeschlossen.
 
+**Schnee (`world/snow/`):** Rund um die Figur liegt ein feines Gitter, das der Shader nach Bodenhöhe, Schneetiefe und Spurenbild verformt. Das Spurenbild wandert mit; ältere Abdrücke bleiben gespeichert, solange das Spiel läuft. Weiter weg trägt das Gelände den Schnee selbst. Tiefer Schnee bremst, ausgetretene Wege weniger. Einzelne Flocken werden nicht physikalisch berechnet, sonst wäre es für das iPad zu viel.
+
 **Prüfung in M1:** Weg B wird auf deinem Rechner und, falls vorhanden, deinem iPad gemessen. Einen kurzen Vergleich mit Weg A mache ich nur, wenn B optisch nicht reicht.
 
 ## 3. Leistungsziele

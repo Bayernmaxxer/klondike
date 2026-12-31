@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Baut die Browser-Version nach build/web und prüft die Downloadgröße.
+# Mit dem Zusatz "debug" entsteht eine Version mit genauen Fehlermeldungen.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 LIMIT_MB=40
@@ -9,8 +10,9 @@ touch build/.gdignore
 godot --headless --import >/dev/null 2>&1 || true
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
-godot --headless --export-release Web build/web/index.html 2>&1 | tee "$log"
-if grep -qE "^(SCRIPT )?ERROR" "$log"; then
+godot --headless --export-${1:-release} Web build/web/index.html 2>&1 | tee "$log"
+# Dialogue Manager gibt beim Beenden des Editors sein Symbol nicht frei. Nur diese Meldungen sind harmlos.
+if grep -E "^(SCRIPT )?ERROR" "$log" | grep -vE "(still in use at exit|were leaked at exit)"; then
   echo "FEHLER: Fehler beim Export"
   exit 1
 fi

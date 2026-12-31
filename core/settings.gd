@@ -1,0 +1,64 @@
+extends Node
+## Autoload "Settings": gespeicherte Einstellungen.
+
+signal changed
+
+const PATH := "user://settings.cfg"
+
+var quality: Quality.Level = Quality.Level.MEDIUM
+var auto_quality := true
+var show_stats := true
+var winter := true
+
+
+func _ready() -> void:
+	_register_actions()
+	if DisplayServer.is_touchscreen_available():
+		quality = Quality.Level.LOW
+	var file := ConfigFile.new()
+	if file.load(PATH) == OK:
+		quality = clampi(file.get_value("graphics", "quality", quality), 0, 2) as Quality.Level
+		auto_quality = file.get_value("graphics", "auto", auto_quality)
+		show_stats = file.get_value("graphics", "show_stats", show_stats)
+		winter = file.get_value("world", "winter", winter)
+
+
+func set_quality(level: Quality.Level, automatic := false) -> void:
+	quality = level
+	auto_quality = automatic
+	save()
+
+
+func set_show_stats(value: bool) -> void:
+	show_stats = value
+	save()
+
+
+func set_winter(value: bool) -> void:
+	winter = value
+	save()
+
+
+func save() -> void:
+	var file := ConfigFile.new()
+	file.set_value("graphics", "quality", quality)
+	file.set_value("graphics", "auto", auto_quality)
+	file.set_value("graphics", "show_stats", show_stats)
+	file.set_value("world", "winter", winter)
+	file.save(PATH)
+	changed.emit()
+
+
+func _register_actions() -> void:
+	var keys := {
+		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN], "move_left": [KEY_A, KEY_LEFT],
+		"move_right": [KEY_D, KEY_RIGHT], "run": [KEY_SHIFT], "menu": [KEY_ESCAPE, KEY_P],
+	}
+	for action: String in keys:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action)
+		for key: Key in keys[action]:
+			var event := InputEventKey.new()
+			event.physical_keycode = key
+			InputMap.action_add_event(action, event)

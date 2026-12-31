@@ -26,16 +26,28 @@ async function main() {
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const problems = [];
-    let ready;
-    const started = new Promise((done) => (ready = done));
+    const seen = [];
+    const until = async (word, seconds) => {
+      for (let i = 0; i < seconds * 5; i++) {
+        if (seen.some((t) => t.includes(word))) return;
+        await page.waitForTimeout(200);
+      }
+      problems.push(`${word} kam nicht innerhalb von ${seconds} s`);
+    };
     page.on("pageerror", (e) => problems.push(String(e)));
     page.on("console", (m) => {
-      if (m.text().includes("KLONDIKE_READY")) ready(true);
+      seen.push(m.text());
       if (m.type() === "error") problems.push(m.text());
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
-    const ok = await Promise.race([started, new Promise((r) => setTimeout(() => r(false), 60000))]);
-    await page.waitForTimeout(1500);
+    await until("KLONDIKE_READY", 60);
+    await page.waitForTimeout(1000);
+    // Mitte des Bildes: Knopf „Spielen“.
+    await page.mouse.click(640, 360);
+    await until("KLONDIKE_WORLD_READY", 90);
+    await page.keyboard.down("w");
+    await page.waitForTimeout(4000);
+    await page.keyboard.up("w");
     const png = await page.screenshot({ path: SHOT });
     const colors = await page.evaluate(async (b64) => {
       const img = new Image();
@@ -51,8 +63,7 @@ async function main() {
       for (let i = 0; i < d.length; i += 4) seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
       return seen.size;
     }, png.toString("base64"));
-    if (!ok) problems.push("Spiel hat sich nicht innerhalb von 60 s gemeldet");
-    if (colors < 10) problems.push(`Bild wirkt leer (${colors} Farben)`);
+    if (colors < 1000) problems.push(`Bild wirkt leer (${colors} Farben)`);
     if (problems.length) throw new Error(problems.join("\n"));
     console.log(`Browser-Start in Ordnung (${colors} Farben, Bild: ${SHOT})`);
   } finally {

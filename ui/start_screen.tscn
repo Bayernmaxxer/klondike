@@ -40,10 +40,19 @@ theme_override_font_sizes/font_size = 72
 text = "Klondike"
 horizontal_alignment = 1
 
+[node name="PlayButton" type="Button" parent="Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "Spielen"
+
 [node name="Status" type="Label" parent="Center/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.65, 0.7, 0.76, 1)
+theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 
 [node name="LicenseButton" type="Button" parent="."]

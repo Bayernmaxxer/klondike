@@ -2,6 +2,11 @@ class_name Licenses
 extends RefCounted
 ## Stellt die Lizenztexte der Engine und ihrer Bestandteile zusammen.
 
+const ADDONS := {
+	"Dialogue Manager": "res://addons/dialogue_manager/LICENSE",
+	"GLoot": "res://addons/gloot/LICENSE",
+}
+
 
 static func build_text() -> String:
 	var parts := PackedStringArray([
@@ -19,4 +24,6 @@ static func build_text() -> String:
 	var texts := Engine.get_license_info()
 	for license_name: String in texts:
 		parts.append("%s\n\n%s" % [license_name, texts[license_name]])
+	for addon: String in ADDONS:
+		parts.append("%s\n\n%s" % [addon, FileAccess.get_file_as_string(ADDONS[addon])])
 	return "\n\n".join(parts)

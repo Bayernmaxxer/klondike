@@ -1,6 +1,6 @@
 class_name StartScreen
 extends Control
-## Startbild von M0: zeigt, ob Engine, Renderer und Speicher im Browser laufen.
+## Startbild mit Spielstart, Technik-Angaben und Lizenzen.
 
 const PROBE_PATH := "user://storage_probe.txt"
 
@@ -18,6 +18,7 @@ func _ready() -> void:
 		"funktioniert" if can_store(PROBE_PATH) else "nicht möglich",
 	]
 	_refresh()
+	%PlayButton.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://ui/game.tscn"))
 	%LicenseButton.pressed.connect(_show_licenses)
 	%LicenseClose.pressed.connect(_license_panel.hide)
 	print("KLONDIKE_READY")

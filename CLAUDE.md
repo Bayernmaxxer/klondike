@@ -7,7 +7,8 @@
 - `tools/setup_godot.sh`: Godot und Web-Vorlagen installieren (großer Download, etwa 1,4 GB)
 - `tools/test.sh`: alle Tests
 - `tools/build_web.sh`: Web-Version nach `build/web`, prüft die Downloadgröße (höchstens 40 MB)
-- `node tools/smoke_test.cjs`: Web-Version in Chromium starten, Bild in `build/smoke.png` ansehen
+- `tools/build_web.sh debug`: Web-Version mit genauen Fehlermeldungen
+- `node tools/smoke_test.cjs`: Web-Version in Chromium starten, in die Welt gehen und laufen, Bild in `build/smoke.png` ansehen
 
 Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committet ist und der Nutzer weiß, was er ausprobieren soll.
 
@@ -15,6 +16,9 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 
 - Freigegebene Vorgaben: `docs/GDD.md`, `docs/ARCHITEKTUR.md`, `docs/ROADMAP.md`. Änderungen daran mit dem Nutzer absprechen.
 - Nur Compatibility-Renderer. Web-Export ohne Threads und ohne Erweiterungen, sonst läuft er nicht auf GitHub Pages.
+- Schnee: `world/snow/`. Alles, worauf Schnee liegt, bindet `snow_common.gdshaderinc` ein. Spuren und Bremsen rechnet `SnowTracks`.
+- Modelle entstehen mit den Skripten in `tools/blender/` (Blender als Python-Modul). Nicht von Hand ändern.
+- Erweiterungen: Dialogue Manager (Gespräche), GLoot (Inventar), Sky3D (Himmel, bis M3 vom Export ausgeschlossen). Unverändert lassen, nur solche ohne GDExtension.
 - Terrain3D nur als Editor, nie im Web-Export.
 - Spielregeln als reine Klassen ohne Szene in `systems/`, mit Tests. Inhalte als Ressourcen in `data/`.
 - Systeme reden über Signale, nicht direkt miteinander.

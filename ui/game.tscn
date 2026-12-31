@@ -1,0 +1,157 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/game.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="Dark"]
+content_margin_left = 36.0
+content_margin_top = 28.0
+content_margin_right = 36.0
+content_margin_bottom = 28.0
+bg_color = Color(0.07, 0.085, 0.11, 0.94)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Game" type="Node"]
+script = ExtResource("1")
+
+[node name="Layer" type="CanvasLayer" parent="."]
+
+[node name="Hud" type="Control" parent="Layer"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Stats" type="Label" parent="Layer/Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+offset_left = 20.0
+offset_top = 14.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.75)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 17
+
+[node name="Hint" type="Label" parent="Layer/Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -110.0
+offset_bottom = -30.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.75)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="MenuButton" type="Button" parent="Layer/Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 64.0
+focus_mode = 0
+text = "Menü"
+
+[node name="Menu" type="CenterContainer" parent="Layer/Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Panel" type="PanelContainer" parent="Layer/Hud/Menu"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Dark")
+
+[node name="Box" type="VBoxContainer" parent="Layer/Hud/Menu/Panel"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Layer/Hud/Menu/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.66, 0.23, 1)
+theme_override_font_sizes/font_size = 34
+text = "Pause"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Layer/Hud/Menu/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Weiterspielen"
+
+[node name="QualityLabel" type="Label" parent="Layer/Hud/Menu/Panel/Box"]
+layout_mode = 2
+text = "Grafik"
+
+[node name="QualityChoice" type="OptionButton" parent="Layer/Hud/Menu/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="StatsToggle" type="CheckButton" parent="Layer/Hud/Menu/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Messwerte anzeigen"
+
+[node name="WinterToggle" type="CheckButton" parent="Layer/Hud/Menu/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Winter"
+
+[node name="Quit" type="Button" parent="Layer/Hud/Menu/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Zum Startbild"
+
+[node name="Loading" type="ColorRect" parent="Layer/Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.09, 0.11, 0.14, 1)
+
+[node name="Center" type="CenterContainer" parent="Layer/Hud/Loading"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Box" type="VBoxContainer" parent="Layer/Hud/Loading/Center"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Text" type="Label" parent="Layer/Hud/Loading/Center/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Das Tal wird aufgebaut …"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Layer/Hud/Loading/Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false
