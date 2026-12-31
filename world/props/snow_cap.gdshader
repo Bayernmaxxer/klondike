@@ -17,5 +17,4 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 0.5;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.25;
-	EMISSION = vec3(0.10, 0.14, 0.20) * 0.10;
 }

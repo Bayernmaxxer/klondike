@@ -73,6 +73,22 @@ func update_focus(focus: Vector3) -> void:
 		_update_near_trees(focus)
 
 
+## Nächster Baum in Reichweite als Ort, sonst Vector3.INF.
+func nearest_tree(focus: Vector3, reach: float) -> Vector3:
+	var best := Vector3.INF
+	var nearest := reach
+	for dz: float in [-reach, reach]:
+		for dx: float in [-reach, reach]:
+			var span: Vector2i = _buckets.get(Vector2i(floori((focus.x + dx) / BUCKET), floori((focus.z + dz) / BUCKET)), Vector2i.ZERO)
+			for i in range(span.x, span.y):
+				var origin := Vector3(_data.trees[i * 6], _data.trees[i * 6 + 1], _data.trees[i * 6 + 2])
+				var distance := origin.distance_to(focus)
+				if distance < nearest:
+					nearest = distance
+					best = origin
+	return best
+
+
 func _exit_tree() -> void:
 	for rid in _bodies + _shapes:
 		PhysicsServer3D.free_rid(rid)

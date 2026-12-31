@@ -10,6 +10,7 @@ var auto_quality := true
 var show_stats := true
 var winter := true
 var last_slot := 1
+var volume := 0.8
 
 
 func _ready() -> void:
@@ -22,7 +23,9 @@ func _ready() -> void:
 		auto_quality = file.get_value("graphics", "auto", auto_quality)
 		show_stats = file.get_value("graphics", "show_stats", show_stats)
 		winter = file.get_value("world", "winter", winter)
+		volume = clampf(file.get_value("sound", "volume", volume), 0.0, 1.0)
 		last_slot = clampi(file.get_value("game", "last_slot", last_slot), 1, 3)
+	apply_volume()
 
 
 func set_quality(level: Quality.Level, automatic := false) -> void:
@@ -36,6 +39,17 @@ func set_show_stats(value: bool) -> void:
 	save()
 
 
+func set_volume(value: float) -> void:
+	volume = value
+	apply_volume()
+	save()
+
+
+func apply_volume() -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
+	AudioServer.set_bus_mute(0, volume < 0.01)
+
+
 func set_winter(value: bool) -> void:
 	winter = value
 	save()
@@ -47,6 +61,7 @@ func save() -> void:
 	file.set_value("graphics", "auto", auto_quality)
 	file.set_value("graphics", "show_stats", show_stats)
 	file.set_value("world", "winter", winter)
+	file.set_value("sound", "volume", volume)
 	file.set_value("game", "last_slot", last_slot)
 	file.save(PATH)
 	changed.emit()

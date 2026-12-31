@@ -19,6 +19,9 @@ var controls := ControlInput.new()
 var state: GameState
 var gold_work := GoldWork.new()
 var hud := PlayHud.new()
+var camp := Camp.new()
+var life := WorldLife.new()
+var sounds := Sounds.new()
 
 var _sample_time := -4.0
 var _sample_frames := 0
@@ -28,6 +31,7 @@ var _tour: JavaScriptObject
 var _window: GameWindow
 var _options: Array[Dictionary] = []
 var _since_save := 0.0
+var _resting := false
 var _market := Market.load_from("res://data/prices/trading_post.json")
 
 
@@ -40,8 +44,8 @@ func _ready() -> void:
 	if SaveManager.state == null:
 		SaveManager.start_new(Settings.last_slot)
 	state = SaveManager.state
-	controls.hide()
 	_setup_menu()
+	controls.hide()
 	region = preload("res://world/regions/creek/creek_region.tscn").instantiate()
 	region.progress_changed.connect(func(value: float) -> void: _bar.value = value)
 	region.built.connect(_start)
@@ -75,6 +79,21 @@ func _start_work() -> void:
 	gold_work.pan_started.connect(hud.show_pan)
 	gold_work.pan_ended.connect(hud.show_pan.bind(null))
 	gold_work.progress_worth_saving.connect(save)
+	gold_work.gold_found.connect(func(grams: float) -> void: sounds.play("gold", clampf(0.35 + grams * 0.1, 0.35, 0.9), 0.0))
+	gold_work.shoveled.connect(sounds.play.bind("dig", 0.7))
+	add_child(sounds)
+	region.add_child(camp)
+	camp.setup(region, state)
+	camp.message.connect(hud.say)
+	camp.chopped.connect(sounds.play.bind("chop", 0.7))
+	camp.progress_worth_saving.connect(save)
+	camp.cook_requested.connect(_open_meal)
+	camp.sleep_requested.connect(_sleep)
+	region.add_child(life)
+	life.setup(region, state, camp, sounds)
+	life.message.connect(hud.say)
+	life.passed_out.connect(_pass_out)
+	region.player.stepped.connect(_step_sound)
 	region.post.interactable.options = func() -> Array[Dictionary]:
 		return [{"text": "Mit dem Händler handeln", "call": _open_shop}]
 	state.changed.connect(func() -> void: hud.show_purse(state))
@@ -113,20 +132,79 @@ func open_window(window: GameWindow) -> void:
 func _open_shop() -> void:
 	var shop := ShopWindow.new(state, _market)
 	shop.traded.connect(save)
+	shop.traded.connect(sounds.play.bind("coins", 0.6))
 	open_window(shop)
+
+
+func _open_backpack() -> void:
+	var window := BackpackWindow.new(state)
+	window.place_requested.connect(camp.place)
+	window.eaten.connect(sounds.play.bind("eat", 0.6))
+	open_window(window)
+
+
+func _open_meal() -> void:
+	var window := MealWindow.new(state)
+	window.eaten.connect(sounds.play.bind("eat", 0.6))
+	open_window(window)
+
+
+func _sleep() -> void:
+	if _resting:
+		return
+	_resting = true
+	hud.fade_through(func() -> void:
+		var hours := state.clock.sleep_hours()
+		life.sleep_through(hours)
+		save()
+		_resting = false
+		hud.say("Du hast %d Stunden geschlafen. %s" % [roundi(hours), state.clock.text()]))
+
+
+## Bewusstlos: Jemand bringt die Figur zum Handelsposten. Das kostet Zeit und etwas Besitz.
+func _pass_out() -> void:
+	if _resting:
+		return
+	_resting = true
+	state.vitals.health = 1.0
+	gold_work.stop_panning()
+	hud.fade_through(func() -> void:
+		state.clock.hours += 10.0
+		state.vitals.load_state({"warmth": 70.0, "food": 45.0, "health": 45.0, "wet": 0.0})
+		var lost_gold := state.gold * 0.2
+		var lost_money := state.cents / 5
+		state.gold -= lost_gold
+		state.cents -= lost_money
+		state.changed.emit()
+		var spot := region.post.to_global(Vector3(0, 0, 6.2))
+		region.travel_to_point(spot.x, spot.z)
+		_resting = false
+		save()
+		hud.say("Jemand hat dich halb erfroren gefunden und hergebracht. Es fehlen %s und %s Gold." % [Market.money(lost_money), Market.weight(lost_gold)]))
+
+
+func _step_sound(_side: String, foot: Vector3, _direction: Vector3, speed: float) -> void:
+	var kind := "ground"
+	if region.data.water_depth_at(foot.x, foot.z) > 0.08:
+		kind = "water"
+	elif region.terrain.snow_depth_at(foot.x, foot.z) > 0.03:
+		kind = "snow"
+	sounds.play("step_%s_%d" % [kind, randi() % 4], clampf(0.16 + speed * 0.06, 0.16, 0.5))
 
 
 func _find_options() -> Array[Dictionary]:
 	var here := region.player.global_position
 	var best: Interactable = null
 	var nearest := INF
-	for entry: Interactable in gold_work.interactables + [region.post.interactable]:
+	for entry: Interactable in gold_work.interactables + camp.interactables + [region.post.interactable]:
 		var distance := entry.position.distance_to(here)
 		if distance < entry.radius and distance < nearest:
 			nearest = distance
 			best = entry
 	var found: Array[Dictionary] = []
 	found.assign(best.options.call() if best else gold_work.ground_options())
+	if found.is_empty():
+		found.assign(camp.wood_options())
 	return found
 
 
@@ -140,7 +218,7 @@ func _use(index: int) -> void:
 			gold_work.stop_panning()
 			save()
 		return
-	if gold_work.is_busy() or index >= _options.size():
+	if _resting or gold_work.is_busy() or camp.is_busy() or index >= _options.size():
 		return
 	if _options[index].get("enabled", true):
 		(_options[index]["call"] as Callable).call()
@@ -182,13 +260,16 @@ func _process(delta: float) -> void:
 	_since_save += delta
 	if _since_save > AUTOSAVE_SECONDS and not gold_work.is_busy():
 		save()
+	hud.show_day(life.describe())
+	hud.show_vitals(state.vitals)
+	sounds.loop("pan", 0.5 * clampf(gold_work.run.speed / 1.5, 0.0, 1.0) if gold_work.run and not gold_work.run.is_done() else 0.0, delta)
 	if gold_work.run:
 		_hint.hide()
 		%Place.modulate.a = 0.0
 		hud.set_pan_text(_pan_text())
 	else:
 		_options.clear()
-		if not gold_work.is_busy():
+		if not (gold_work.is_busy() or camp.is_busy() or _resting):
 			_options = _find_options()
 		if _options.size() > 0:
 			_hint.hide()
@@ -200,8 +281,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("menu"):
 		_open_menu()
-	elif event.is_action_pressed("inventory") and not gold_work.is_busy():
-		open_window(BackpackWindow.new(state))
+	elif event.is_action_pressed("inventory") and not gold_work.is_busy() and not camp.is_busy() and not _resting:
+		_open_backpack()
 	else:
 		for i in KEYS.size():
 			if event.is_action_pressed(KEYS[i]):
@@ -255,6 +336,12 @@ func _setup_menu() -> void:
 			Settings.set_quality((index - 1) as Quality.Level))
 	%StatsToggle.button_pressed = Settings.show_stats
 	%StatsToggle.toggled.connect(Settings.set_show_stats)
+	%Volume.value = Settings.volume
+	%Volume.value_changed.connect(Settings.set_volume)
+	for level in Vitals.DIFFICULTIES:
+		%DifficultyChoice.add_item(level)
+	%DifficultyChoice.select(state.difficulty)
+	%DifficultyChoice.item_selected.connect(func(index: int) -> void: state.difficulty = index)
 	%WinterToggle.button_pressed = Settings.winter
 	%WinterToggle.toggled.connect(Settings.set_winter)
 	%TravelChoice.item_selected.connect(func(index: int) -> void:

@@ -4,5 +4,10 @@
 	"sluice": {"name": "Waschrinne (Bausatz)", "weight": 16.0, "text": "Am Bach aufstellen und Kies hineinschaufeln. Wäscht von allein weiter."},
 	"beans": {"name": "Bohnen", "weight": 0.5, "max_stack_size": 20, "text": "Dose Bohnen. Kalt essbar, warm besser.", "food": 28},
 	"bacon": {"name": "Speck", "weight": 0.45, "max_stack_size": 20, "text": "Ein Pfund. Macht lange satt.", "food": 34},
-	"flour": {"name": "Mehl", "weight": 2.3, "max_stack_size": 10, "text": "Fünf Pfund. Für Pfannenbrot am Feuer."}
+	"flour": {"name": "Mehl", "weight": 2.3, "max_stack_size": 10, "text": "Fünf Pfund. Am Feuer wird Pfannenbrot daraus.", "cook": true, "food": 70},
+	"axe": {"name": "Axt", "weight": 1.8, "text": "Macht aus einem Baum mehr Feuerholz als bloßes Aufsammeln."},
+	"firewood": {"name": "Feuerholz", "weight": 1.0, "max_stack_size": 30, "text": "Drei Stück ergeben ein Lagerfeuer. Jedes Stück brennt etwa eine Stunde."},
+	"tent": {"name": "Zelt", "weight": 7.0, "text": "Segeltuch mit Stangen. Schützt vor Wind und Schnee, und du kannst darin schlafen."},
+	"coat": {"name": "Wollmantel", "weight": 2.5, "text": "Dicker Mackinaw-Stoff. Hält auch nachts warm.", "warmth": 22},
+	"mittens": {"name": "Fäustlinge", "weight": 0.3, "text": "Aus Elchleder, gefüttert. Halten die Hände warm.", "warmth": 7}
 }

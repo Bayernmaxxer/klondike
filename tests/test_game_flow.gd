@@ -89,3 +89,61 @@ func test_trader_is_reachable_on_foot() -> void:
 	await wait_physics_frames(110)
 	game.region.player.scripted_move = Vector3.ZERO
 	assert_eq(game._find_options()[0]["text"], "Mit dem Händler handeln")
+
+
+func test_camp_fire_tent_and_sleep() -> void:
+	var state := game.state
+	var player := game.region.player
+	player.scripted_move = Vector3.ZERO
+	# Eben und trocken: der Bauplatz von Dawson.
+	game.region.travel_to(1)
+	await wait_physics_frames(5)
+	state.backpack.remove("sluice")
+	state.backpack.add("firewood", 6)
+	assert_true(state.backpack.add("tent"))
+	state.clock.hours = 22.0
+	game.camp.place("fire")
+	assert_eq(state.camp.size(), 1)
+	player.model.rotation.y += PI
+	game.camp.place("tent")
+	assert_eq(state.camp.size(), 2)
+	assert_gt(game.camp.fire_near(player.global_position), 0.9)
+	var before := state.clock.hours
+	game._sleep()
+	await wait_until(func() -> bool: return not game._resting and state.clock.hours > before + 5.0, 5.0)
+	assert_almost_eq(state.clock.hour(), GameClock.WAKE_UP, 0.1)
+	assert_eq(game.camp.interactables.size(), 1, "Das Feuer ist über Nacht niedergebrannt")
+	var saved := SaveManager.read(1)
+	assert_eq(saved.camp.size(), 1)
+	assert_eq(saved.camp[0]["kind"], "tent")
+	game.camp._pack_tent(state.camp[0])
+	assert_eq(state.camp.size(), 0)
+
+
+func test_wood_from_trees() -> void:
+	var state := game.state
+	var trees := game.region.data.trees
+	var i := 0
+	while maxf(absf(trees[i]), absf(trees[i + 2])) > 800.0:
+		i += RegionData.STRIDE
+	game.region.travel_to_point(trees[i] + 0.9, trees[i + 2] + 0.9)
+	await wait_physics_frames(3)
+	var options := game.camp.wood_options()
+	assert_eq(options.size(), 1)
+	var before := state.backpack.count("firewood")
+	options[0]["call"].call()
+	await wait_until(func() -> bool: return not game.camp.is_busy(), 5.0)
+	assert_gt(state.backpack.count("firewood"), before)
+
+
+func test_passing_out_costs_something_but_goes_on() -> void:
+	var state := game.state
+	state.cents = 1000
+	state.gold = 10.0
+	state.vitals.health = 0.0
+	game._pass_out()
+	await wait_until(func() -> bool: return not game._resting, 5.0)
+	assert_eq(state.cents, 800)
+	assert_almost_eq(state.gold, 8.0, 0.01)
+	assert_gt(state.vitals.health, 30.0)
+	assert_false(state.vitals.is_down())

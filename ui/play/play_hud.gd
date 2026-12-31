@@ -10,11 +10,20 @@ var _message := Label.new()
 var _message_fade: Tween
 var _meter := PanMeter.new()
 var _pan_text := Label.new()
+var _day := Label.new()
+var _vitals := VitalsView.new()
+var _frost := ColorRect.new()
+var _frost_material := ShaderMaterial.new()
+var _curtain := ColorRect.new()
 
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frost_material.shader = preload("res://ui/play/frost.gdshader")
+	_frost_material.set_shader_parameter("detail", preload("res://assets/nature/snow_n.png"))
+	_frost.material = _frost_material
+	_place(_frost, Vector4(0, 0, 1, 1), Rect2())
 	_style(_purse, 22)
 	_purse.add_theme_color_override("font_color", Color(0.97, 0.80, 0.42))
 	_purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -29,6 +38,10 @@ func _init() -> void:
 		_style(line, 22)
 		_lines.append(line)
 		_prompt.add_child(line)
+	_style(_day, 18)
+	_day.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_place(_day, Vector4(1, 0, 1, 0), Rect2(-560, 56, 420, 28))
+	_place(_vitals, Vector4(0, 1, 0, 1), Rect2(22, -104, 210, 84))
 	_style(_message, 24)
 	_message.modulate.a = 0.0
 	_place(_message, Vector4(0, 0.22, 1, 0.22), Rect2(0, 0, 0, 40))
@@ -37,10 +50,31 @@ func _init() -> void:
 	_place(_pan_text, Vector4(0, 1, 1, 1), Rect2(0, -84, 0, 60))
 	_meter.hide()
 	_pan_text.hide()
+	_curtain.color = Color(0, 0, 0, 0)
+	_place(_curtain, Vector4(0, 0, 1, 1), Rect2())
+	_curtain.z_index = 5
 
 
 func show_purse(state: GameState) -> void:
 	_purse.text = "%s   ·   %s Gold" % [Market.money(state.cents), Market.weight(state.gold)]
+
+
+func show_day(text: String) -> void:
+	_day.text = text
+
+
+func show_vitals(vitals: Vitals) -> void:
+	_vitals.vitals = vitals
+	_frost_material.set_shader_parameter("amount", smoothstep(38.0, 6.0, vitals.warmth))
+
+
+## Blendet ins Schwarze, führt `middle` aus und blendet wieder auf.
+func fade_through(middle: Callable) -> void:
+	var fade := create_tween()
+	fade.tween_property(_curtain, "color:a", 1.0, 0.7)
+	fade.tween_callback(middle)
+	fade.tween_interval(0.5)
+	fade.tween_property(_curtain, "color:a", 0.0, 1.0)
 
 
 ## Handlungen in Reichweite. Die erste liegt auf E, die zweite auf F.

@@ -7,7 +7,7 @@ Jede fremde Datei steht hier mit Quelle und Lizenz, bevor sie ins Repository kom
 | `addons/gut/` | Testrahmen GUT 9.7.1 | https://github.com/bitwes/Gut | MIT, siehe `addons/gut/LICENSE.md` | Nein |
 | `addons/dialogue_manager/` | Dialogue Manager 4.3.0, Gespräche (ab M4) | https://github.com/nathanhoad/godot_dialogue_manager | MIT, siehe `LICENSE` im Ordner | Ja |
 | `addons/gloot/` | GLoot 3.0.2, Inventar (ab M2) | https://github.com/peter-kish/gloot | MIT, siehe `LICENSE` im Ordner | Ja |
-| `addons/sky_3d/` | Sky3D 2.1.0, Tag und Nacht (ab M3) | https://github.com/TokisanGames/Sky3D | MIT; Milchstraße: ESO/S. Brunier, CC BY 4.0 (Nennung im Spiel nötig); Mond: GPoSM, MIT | Noch nicht |
+| `addons/sky_3d/` | Sky3D 2.1.0, Reserve für Tag und Nacht; das Spiel nutzt einen eigenen, leichteren Himmel mit Nordlicht | https://github.com/TokisanGames/Sky3D | MIT; Milchstraße: ESO/S. Brunier, CC BY 4.0 (Nennung im Spiel nötig); Mond: GPoSM, MIT | Noch nicht |
 | `assets/player/player.glb` | Figur, eigene Kleidung und Bearbeitung mit `tools/blender/make_player.py` | Grundkörper: https://github.com/makehumancommunity/makehuman | CC0 | Ja |
 | `assets/player/shirt.jpg` | Leinen | https://polyhaven.com/a/rough_linen | CC0 | Ja |
 | `assets/player/vest.jpg` | Wollstoff | https://polyhaven.com/a/poly_wool_herringbone | CC0 | Ja |
@@ -27,6 +27,7 @@ Jede fremde Datei steht hier mit Quelle und Lizenz, bevor sie ins Repository kom
 | `assets/props/barrel*`, `crate_a*`, `crate_b*`, `lantern*` | Fass, Kisten, Laterne, verkleinert | https://polyhaven.com/a/wine_barrel_01, https://polyhaven.com/a/wooden_crate_01, https://polyhaven.com/a/wooden_crate_02, https://polyhaven.com/a/wooden_lantern_01 | CC0 | Ja |
 | `assets/props/axe*`, `bucket*`, `stove*`, `pot*` | Axt, Eimer, Ofen, Topf, verkleinert | https://polyhaven.com/a/wooden_axe_03, https://polyhaven.com/a/wooden_bucket_01, https://polyhaven.com/a/barrel_stove, https://polyhaven.com/a/pot_enamel_01 | CC0 | Ja |
 | `assets/props/table*`, `stool*`, `stump*` | Tisch, Hocker, Baumstumpf, verkleinert | https://polyhaven.com/a/wooden_table_02, https://polyhaven.com/a/wooden_stool_01, https://polyhaven.com/a/tree_stump_01 | CC0 | Ja |
+| `assets/sounds/` | Alle Geräusche, rein rechnerisch erzeugt mit `tools/audio/make_sounds.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `world/regions/creek/data/` | Landschaft, berechnet mit `tools/world/make_region.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `icon.svg` | Symbol | Eigene Arbeit | wie das Projekt | Ja |
 

@@ -6,6 +6,8 @@ signal message(text: String)
 signal pan_started(run: PanRun)
 signal pan_ended
 signal progress_worth_saving
+signal gold_found(grams: float)
+signal shoveled
 
 ## So nah muss Wasser zum Waschen sein.
 const WATER_REACH := 2.0
@@ -66,6 +68,7 @@ func start_panning() -> void:
 	var dug := field.dig(here.x, here.z, SHOVEL_BONUS if state.backpack.has("shovel") else 1.0, _random)
 	state.gold_taken = field.save_state()["taken"]
 	run = PanRun.new(dug)
+	run.shaking = state.vitals.shaking()
 	_finished_for = -1.0
 	_cursor = Vector2.ZERO
 	player.work_facing = _water_direction(here)
@@ -166,6 +169,7 @@ func _pan(delta: float) -> void:
 			_grams = run.result()
 			state.stats["pans"] += 1
 			state.add_gold(_grams)
+			gold_found.emit(_grams)
 		_finished_for += delta
 
 
@@ -207,6 +211,7 @@ func _start_shovel(sluice: SluiceRun) -> void:
 	if _shovel_left > 0.0 or not sluice.can_load():
 		return
 	_shovel_target = sluice
+	shoveled.emit()
 	_shovel_left = SHOVEL_SECONDS
 	var player := region.player
 	player.work_facing = atan2(sluice.x - player.global_position.x, sluice.z - player.global_position.z)
@@ -231,6 +236,7 @@ func _shovel(delta: float) -> void:
 	state.gold_taken = field.save_state()["taken"]
 	if Input.is_action_pressed("use") and _shovel_target.can_load():
 		_shovel_left = SHOVEL_SECONDS
+		shoveled.emit()
 		return
 	model.hand_sway = Vector2.ZERO
 	model.set_pose("stand")
@@ -242,6 +248,7 @@ func _shovel(delta: float) -> void:
 func _collect(sluice: SluiceRun) -> void:
 	var grams := sluice.collect()
 	state.add_gold(grams)
+	gold_found.emit(grams)
 	message.emit("%s Gold aus der Rinne geholt." % Market.weight(grams))
 	progress_worth_saving.emit()
 

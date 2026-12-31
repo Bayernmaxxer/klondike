@@ -1,0 +1,134 @@
+class_name WorldLife
+extends Node
+## Lässt die Zeit laufen: Tageslicht, Wetter, Wärme und Hunger der Figur, Feuer und Umgebungsgeräusche.
+
+signal message(text: String)
+signal passed_out
+
+const NAP_STEP := 0.25
+
+var state: GameState
+var region: CreekRegion
+var camp: Camp
+var sounds: Sounds
+var weather: Weather
+## Aktuelle Außentemperatur in Grad.
+var temperature := 0.0
+
+var _now := {}
+var _sense := 0.0
+var _creek_volume := 0.0
+var _last_warning := ""
+var _warn_wait := 0.0
+var _fill := 0.0
+var _wolf_wait := 60.0
+
+
+func setup(new_region: CreekRegion, new_state: GameState, new_camp: Camp, new_sounds: Sounds) -> void:
+	region = new_region
+	state = new_state
+	camp = new_camp
+	sounds = new_sounds
+	weather = Weather.new(state.gold_seed)
+	_update_surroundings()
+	region.daylight.show_time(state.clock.hour(), state.clock.day(), _now, Settings.winter, 99.0)
+
+
+func describe() -> String:
+	var kind := weather.kind_at(state.clock.hours)
+	var word: String = Weather.NAMES[kind]
+	if not Settings.winter:
+		word = {"snow": "Regenwolken", "storm": "Sturm"}.get(kind, word)
+	return "%s  ·  %d °C, %s" % [state.clock.text(), roundi(temperature), word]
+
+
+## Umgebung der Figur für die Berechnung von Wärme und Hunger.
+func surroundings() -> Dictionary:
+	var here := region.player.global_position
+	return {
+		"temperature": temperature, "wind": _now["wind"], "water": region.player.water_depth(),
+		"fire": camp.fire_near(here), "shelter": camp.shelter_near(here), "clothing": state.clothing(),
+		"running": region.player.ground_speed() > 3.5,
+	}
+
+
+## Schlafen: Zeit überspringen und in kleinen Schritten nachrechnen.
+func sleep_through(hours: float) -> void:
+	var around := surroundings()
+	var left := hours
+	while left > 0.0:
+		var step := minf(NAP_STEP, left)
+		left -= step
+		state.clock.hours += step
+		_update_surroundings()
+		around["temperature"] = temperature
+		around["wind"] = _now["wind"]
+		around["fire"] = camp.fire_near(region.player.global_position)
+		around["resting"] = true
+		state.vitals.update(step, around, state.difficulty)
+		camp.burn(step)
+		for sluice in state.sluices:
+			sluice.update(step * GameClock.SECONDS_PER_HOUR)
+		if region.terrain.winter and _now["snow"] > 0.1:
+			region.snow.tracks.fallen += step * _now["snow"] * 0.8
+	region.daylight.show_time(state.clock.hour(), state.clock.day(), _now, Settings.winter, 99.0)
+
+
+func _process(delta: float) -> void:
+	if state == null:
+		return
+	var hours := delta / GameClock.SECONDS_PER_HOUR
+	state.clock.advance(delta)
+	_update_surroundings()
+	region.daylight.show_time(state.clock.hour(), state.clock.day(), _now, Settings.winter, delta)
+	camp.burn(hours)
+	state.vitals.update(hours, surroundings(), state.difficulty)
+	region.player.strength = state.vitals.speed_factor()
+	region.snow.set_weather(_now["snow"], _now["wind"])
+	_fill += hours * _now["snow"] * 0.8
+	if _fill > 0.002 and region.terrain.winter:
+		region.snow.tracks.snow_on(_fill)
+		_fill = 0.0
+	_warn(delta)
+	_listen(delta)
+	if state.vitals.is_down():
+		passed_out.emit()
+
+
+func _update_surroundings() -> void:
+	_now = weather.at(state.clock.hours)
+	temperature = weather.temperature(state.clock.hours, Settings.winter)
+
+
+func _warn(delta: float) -> void:
+	_warn_wait -= delta
+	var text := state.vitals.warning()
+	if text != _last_warning or (text and _warn_wait <= 0.0):
+		_last_warning = text
+		_warn_wait = 75.0
+		if text:
+			message.emit(text)
+
+
+func _listen(delta: float) -> void:
+	_sense -= delta
+	var here := region.player.global_position
+	if _sense <= 0.0:
+		_sense = 0.4
+		_creek_volume = 0.0
+		for ring: float in [1.0, 6.0, 14.0, 26.0]:
+			for i in 8:
+				var spot := Vector2.from_angle(TAU * i / 8.0) * ring
+				if region.data.water_depth_at(here.x + spot.x, here.z + spot.y) > 0.1:
+					_creek_volume = maxf(_creek_volume, 0.42 * (1.0 - ring / 34.0))
+	var storm := smoothstep(1.6, 4.0, _now["wind"])
+	sounds.loop("creek", _creek_volume, delta)
+	sounds.loop("wind", (0.10 + 0.12 * _now["wind"]) * (1.0 - 0.7 * storm), delta)
+	sounds.loop("storm", 0.55 * storm, delta)
+	sounds.loop("fire", 0.55 * camp.fire_near(here), delta)
+	# Nachts heulen in der Ferne manchmal Wölfe.
+	if state.clock.is_night():
+		_wolf_wait -= delta
+		if _wolf_wait <= 0.0:
+			_wolf_wait = randf_range(70.0, 200.0)
+			sounds.play("wolf", randf_range(0.10, 0.25), 0.1)

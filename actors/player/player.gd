@@ -16,6 +16,8 @@ var region: CreekRegion
 ## Nur für Tests: feste Laufrichtung in Weltkoordinaten.
 var scripted_move := Vector3.ZERO
 
+## Faktor auf das Lauftempo, sinkt bei Kälte und Hunger.
+var strength := 1.0
 ## Während einer Arbeit bleibt die Figur stehen und blickt in diese Richtung (NAN = frei).
 var work_facing := NAN
 
@@ -40,7 +42,7 @@ func _physics_process(delta: float) -> void:
 		model.rotation.y = lerp_angle(model.rotation.y, work_facing, 1.0 - exp(-6.0 * delta))
 	var speed := (Gait.RUN_SPEED if run else Gait.WALK_SPEED) * minf(direction.length(), 1.0)
 	speed *= lerpf(1.0, 0.45, clampf(water_depth() / 0.7, 0.0, 1.0))
-	speed *= _snow_factor()
+	speed *= _snow_factor() * strength
 	var target := direction.normalized() * speed
 	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(target, ACCELERATION * delta)
 	flat = _keep_out_of_deep_water(flat)

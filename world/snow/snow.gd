@@ -18,6 +18,8 @@ var _puffs: Array[CPUParticles3D] = []
 var _next_puff := 0
 var _breath: CPUParticles3D
 var _last_step := {}
+var _flake_limit := 1600
+var _snowfall := 0.0
 
 
 func build(region: CreekRegion) -> void:
@@ -79,7 +81,7 @@ func apply_quality(profile: Dictionary) -> void:
 	for node: MeshInstance3D in [_inner, _outer]:
 		node.custom_aabb = AABB(Vector3(-radius, -80, -radius), Vector3(radius * 2, 260, radius * 2))
 	_region.terrain.material.set_shader_parameter("patch_radius", radius)
-	_flakes.multimesh.visible_instance_count = profile["flakes"]
+	_flake_limit = profile["flakes"]
 
 
 func update_focus(focus: Vector3, camera: Vector3) -> void:
@@ -92,6 +94,13 @@ func update_focus(focus: Vector3, camera: Vector3) -> void:
 		tracks.dirty = false
 		_texture.update(tracks.image)
 	_flake_material.set_shader_parameter("center", camera)
+
+
+## `amount` = Stärke des Schneefalls (0 bis 1).
+func set_weather(amount: float, wind: float) -> void:
+	_snowfall = lerpf(_snowfall, amount, 0.02)
+	_flakes.multimesh.visible_instance_count = int(_flake_limit * _snowfall)
+	_flake_material.set_shader_parameter("wind", Vector3(0.55 * wind, -1.0 - 0.25 * wind, 0.28 * wind))
 
 
 ## Ein Fuß setzt auf: Abdruck, Schleifspur vom letzten Schritt desselben Fußes und Schneestaub.
