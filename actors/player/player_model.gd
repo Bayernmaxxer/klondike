@@ -16,6 +16,8 @@ const POSES := {
 	"warm": {"lean": 0.35, "hip": 1.80, "knee": 2.20, "arm": 0.80, "elbow": 1.47, "inward": 0.22},
 	"talk": {"lean": 0.03, "hip": 0.0, "knee": 0.0, "arm": 0.30, "elbow": 1.10, "inward": 0.12},
 	"sit": {"lean": -0.04, "hip": 1.45, "knee": 1.45, "arm": 0.45, "elbow": 0.75, "inward": 0.16},
+	"ride": {"lean": 0.04, "hip": 1.15, "knee": 1.15, "arm": 0.30, "elbow": 0.95, "inward": 0.20, "spread": 0.42},
+	"aim": {"lean": 0.02, "hip": 0.0, "knee": 0.0, "arm": 1.02, "elbow": 0.42, "inward": 0.40},
 	"counter": {"lean": 0.06, "hip": 0.0, "knee": 0.0, "arm": 0.42, "elbow": 1.47, "inward": 0.10},
 }
 
@@ -34,7 +36,7 @@ var _speed := 0.0
 var _time := 0.0
 var _hips_rest := Vector3.ZERO
 var _leg := Vector2.ZERO
-var _pose := {"lean": 0.0, "hip": 0.0, "knee": 0.0, "arm": 0.0, "elbow": 0.0, "inward": 0.0}
+var _pose := {"lean": 0.0, "hip": 0.0, "knee": 0.0, "arm": 0.0, "elbow": 0.0, "inward": 0.0, "spread": 0.0}
 var _pose_name := "stand"
 ## Zusätzliche Bewegung der Hände (x seitlich, y vor und zurück), etwa beim Schwenken.
 var hand_sway := Vector2.ZERO
@@ -82,8 +84,8 @@ func bone_transform(bone: String) -> Transform3D:
 
 func advance(speed: float, delta: float) -> void:
 	var goal: Dictionary = POSES[_pose_name]
-	for key: String in goal:
-		_pose[key] = lerpf(_pose[key], goal[key], 1.0 - exp(-5.0 * delta))
+	for key: String in _pose:
+		_pose[key] = lerpf(_pose[key], goal.get(key, 0.0), 1.0 - exp(-5.0 * delta))
 	_time += delta
 	_speed = lerpf(_speed, speed, 1.0 - exp(-10.0 * delta))
 	if _speed < 0.05:
@@ -116,7 +118,7 @@ func _apply() -> void:
 	for side: String in ["L", "R"]:
 		var s := side.to_lower()
 		var out := 1.0 if side == "L" else -1.0
-		_turn("UpperLeg_" + side, Quaternion(Vector3.RIGHT, -p["hip_" + s] - hip) * Quaternion(Vector3.FORWARD, 0.05 * out))
+		_turn("UpperLeg_" + side, Quaternion(Vector3.RIGHT, -p["hip_" + s] - hip) * Quaternion(Vector3.FORWARD, (0.05 - _pose["spread"]) * out))
 		_turn("LowerLeg_" + side, Quaternion(Vector3.RIGHT, p["knee_" + s] + knee))
 		_turn("Foot_" + side, Quaternion(Vector3.RIGHT, -p["foot_" + s] - knee + hip))
 		var drop := Quaternion(Vector3.FORWARD, _ARM_DROP * out)

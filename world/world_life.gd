@@ -51,10 +51,12 @@ func describe() -> String:
 ## Umgebung der Figur für die Berechnung von Wärme und Hunger.
 func surroundings() -> Dictionary:
 	var here := region.player.global_position
+	if region.underground:
+		return {"temperature": -4.0, "wind": 0.0, "water": 0.0, "fire": 0.0, "shelter": 0.0, "clothing": state.clothing(), "running": region.player.ground_speed() > 3.5}
 	return {
 		"temperature": temperature, "wind": _now["wind"], "water": region.player.water_depth(),
 		"fire": camp.fire_near(here), "shelter": camp.shelter_near(here), "clothing": state.clothing(),
-		"running": region.player.ground_speed() > 3.5,
+		"running": region.player.ground_speed() > 3.5 and region.player.horse == null,
 	}
 
 
@@ -91,8 +93,11 @@ func _process(delta: float) -> void:
 	region.daylight.show_time(state.clock.hour(), state.clock.day(), _now, Settings.winter, delta)
 	var dusk := 1.0 - smoothstep(0.0, 0.22, state.clock.sun())
 	region.town.set_dusk(dusk)
+	if region.underground:
+		dusk = 1.0
 	_lantern.visible = dusk > 0.05 and state.backpack.has("lantern")
-	_lantern.light_energy = 1.5 * dusk
+	_lantern.light_energy = (3.2 if region.underground else 1.5) * dusk
+	_lantern.omni_range = 19.0 if region.underground else 13.0
 	camp.burn(hours)
 	state.vitals.update(hours, surroundings(), state.difficulty)
 	region.player.strength = state.vitals.speed_factor()
@@ -128,12 +133,17 @@ func _listen(delta: float) -> void:
 	if _sense <= 0.0:
 		_sense = 0.4
 		_creek_volume = 0.0
-		for ring: float in [1.0, 6.0, 14.0, 26.0]:
+		for ring: float in [] if region.underground else [1.0, 6.0, 14.0, 26.0]:
 			for i in 8:
 				var spot := Vector2.from_angle(TAU * i / 8.0) * ring
 				if region.data.water_depth_at(here.x + spot.x, here.z + spot.y) > 0.1:
 					_creek_volume = maxf(_creek_volume, 0.42 * (1.0 - ring / 34.0))
 	var storm := smoothstep(1.6, 4.0, _now["wind"])
+	if region.underground:
+		sounds.loop("creek", 0.0, delta)
+		sounds.loop("wind", 0.05, delta)
+		sounds.loop("storm", 0.0, delta)
+		return
 	sounds.loop("creek", _creek_volume, delta)
 	sounds.loop("wind", (0.10 + 0.12 * _now["wind"]) * (1.0 - 0.7 * storm), delta)
 	sounds.loop("storm", 0.55 * storm, delta)

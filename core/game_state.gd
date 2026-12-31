@@ -4,7 +4,7 @@ extends RefCounted
 
 signal changed
 
-const VERSION := 3
+const VERSION := 4
 
 var player_name := "Johann"
 var origin := "Deutschland"
@@ -31,6 +31,9 @@ var position: Array = []
 var clock := GameClock.new()
 var vitals := Vitals.new()
 var difficulty := 1
+## Ort des eigenen Pferdes {"x", "z", "turn"}, leer = noch keines.
+var horse := {}
+var explored := Explored.new()
 ## Zelte und Feuer: {"kind", "x", "z", "turn", "fuel"}.
 var camp: Array[Dictionary] = []
 var stats := {"pans": 0, "gold": 0.0, "earned": 0, "best": 0.0}
@@ -92,6 +95,7 @@ func to_dictionary() -> Dictionary:
 		"sluices": sluices.map(func(run: SluiceRun) -> Dictionary: return run.save_state()),
 		"played": roundi(played), "position": position, "stats": stats,
 		"hours": snappedf(clock.hours, 0.001), "vitals": vitals.save_state(), "difficulty": difficulty, "camp": camp,
+		"horse": horse, "explored": explored.save_state(),
 	}
 
 
@@ -121,6 +125,8 @@ static func from_dictionary(data: Variant) -> GameState:
 	state.vitals.load_state(data.get("vitals", {}))
 	state.difficulty = clampi(int(data.get("difficulty", 1)), 0, 2)
 	state.camp.assign(data.get("camp", []))
+	state.horse = data.get("horse", {})
+	state.explored.load_state(data.get("explored", {}))
 	for run: Dictionary in data.get("sluices", []):
 		state.sluices.append(SluiceRun.from_state(run))
 	return state

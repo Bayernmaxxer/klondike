@@ -1,10 +1,12 @@
 {
 	"gold_cents_per_ounce": 1600,
 	"sell_share": 0.5,
+	"wanted": {"hide": 320, "wolf_pelt": 480, "hare_fur": 40, "meat": 35},
 	"goods": {
 		"shovel": 450,
 		"sluice": 2400,
 		"axe": 250,
+		"cartridges": 55,
 		"tent": 900,
 		"coat": 1200,
 		"mittens": 250,

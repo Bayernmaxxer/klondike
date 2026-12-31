@@ -6,6 +6,7 @@ extends RefCounted
 var afterwards := Callable()
 var shop_requested := Callable()
 var ride_requested := Callable()
+var horse_bought := Callable()
 ## Kurze Rückmeldung für den Spieler ("+2,50 $").
 var notice := Callable()
 
@@ -239,6 +240,21 @@ func open_shop(prices: String) -> void:
 func ride(cents: int) -> void:
 	if pay(cents):
 		afterwards = ride_requested
+
+
+func has_horse() -> bool:
+	return not state.horse.is_empty()
+
+
+func horse_price() -> String:
+	return Market.money(Horse.PRICE)
+
+
+func buy_horse() -> void:
+	if not has_horse() and pay(Horse.PRICE):
+		if horse_bought.is_valid():
+			horse_bought.call()
+		_tell("Du hast jetzt ein Pferd. Mit H rufst du es.")
 
 
 func _counter(cents_per_ounce: int) -> Market:

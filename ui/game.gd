@@ -26,6 +26,10 @@ var sounds := Sounds.new()
 var quests: QuestLog
 var quest_world := QuestWorld.new()
 var talk: Talk
+var horse := Horse.new()
+var wildlife := Wildlife.new()
+var hunting := Hunting.new()
+var cave := Cave.new()
 
 var _sample_time := -4.0
 var _sample_frames := 0
@@ -36,6 +40,7 @@ var _window: GameWindow
 var _options: Array[Dictionary] = []
 var _since_save := 0.0
 var _resting := false
+var _look_around := 0.0
 var _talking: Node3D
 ## Kameraort beim Gespräch, relativ zum Gesicht.
 var _talk_eye := Vector3.INF
@@ -75,7 +80,7 @@ func _start() -> void:
 	%MenuButton.show()
 	_hint.text = (
 		"Links ziehen: laufen, ganz nach außen: rennen\nRechts wischen: umsehen" if DisplayServer.is_touchscreen_available()
-		else "Klicken, um dich umzusehen\nWASD: laufen, Umschalt: rennen, E: benutzen\nTab: Rucksack, J: Tagebuch, Esc: Menü")
+		else "Klicken, um dich umzusehen\nWASD: laufen, Umschalt: rennen, E: benutzen\nTab: Rucksack, M: Karte, J: Tagebuch, Esc: Menü")
 	_hint.show()
 	get_tree().create_timer(9.0).timeout.connect(_hint.hide)
 	print("KLONDIKE_WORLD_READY")
@@ -123,7 +128,12 @@ func _start_town() -> void:
 	talk = Talk.new(state, quests, life.weather)
 	talk.shop_requested = _open_shop
 	talk.ride_requested = _ride_to_creek
+	talk.horse_bought = horse.buy
 	region.town.populate(state)
+	region.add_child(horse)
+	horse.setup(region, state)
+	horse.message.connect(hud.say)
+	region.player.stepped_on_hoof.connect(func(foot: Vector3, speed: float) -> void: _step_sound("", foot, Vector3.ZERO, speed + 1.5))
 	region.town.talk_requested.connect(func(resident: Resident) -> void:
 		resident.partner = region.player
 		_start_talk(resident.id, resident.info["name"], resident, resident.spot_name == "work"))
@@ -135,6 +145,38 @@ func _start_town() -> void:
 	quest_world.setup(region, state, quests)
 	quest_world.message.connect(hud.say)
 	quests.changed.connect(save)
+	_start_wild()
+
+
+func _start_wild() -> void:
+	region.add_child(wildlife)
+	wildlife.setup(region, state, camp)
+	wildlife.message.connect(hud.say)
+	wildlife.howled.connect(sounds.play.bind("wolf", 0.55, 0.05))
+	region.add_child(hunting)
+	hunting.setup(region, state, wildlife)
+	hunting.is_free = func() -> bool:
+		return not (_menu.visible or _window or _conversation or _is_working() or horse.is_ridden)
+	hunting.message.connect(hud.say)
+	hunting.shot.connect(sounds.play.bind("shot", 0.9, 0.03))
+	hunting.reloaded.connect(sounds.play.bind("reload", 0.5))
+	hunting.struck.connect(sounds.play.bind("chop", 0.4))
+	hunting.hurt.connect(hud.flash_wound)
+	hunting.hurt.connect(sounds.play.bind("growl", 0.8))
+	hunting.progress_worth_saving.connect(save)
+	region.add_child(cave)
+	cave.setup(region, state, quests)
+	cave.fade = hud.fade_through
+	cave.message.connect(hud.say)
+	cave.picked.connect(sounds.play.bind("hammer", 0.6))
+	cave.dripped.connect(func() -> void: sounds.play("drip", randf_range(0.08, 0.3), 0.2))
+	cave.gold_struck.connect(func(_grams: float) -> void: sounds.play("gold", 0.8))
+	cave.progress_worth_saving.connect(save)
+
+
+## Die Figur ist mit etwas beschäftigt, das nicht unterbrochen werden soll.
+func _is_working() -> bool:
+	return _resting or gold_work.is_busy() or camp.is_busy() or hunting.is_busy() or cave.is_busy()
 
 
 func _dress_player() -> void:
@@ -223,6 +265,7 @@ func _ride_to_creek() -> void:
 	_resting = true
 	hud.fade_through(func() -> void:
 		life.sleep_through(1.0)
+		horse.dismount()
 		region.travel_to(0)
 		_resting = false
 		save()
@@ -233,6 +276,10 @@ func save() -> void:
 	if not region.is_built:
 		return
 	var here := region.player.global_position
+	if region.underground:
+		here = cave.outside()
+	if horse.is_ridden:
+		state.horse = {"x": snappedf(here.x, 0.01), "z": snappedf(here.z, 0.01), "turn": snappedf(region.player.heading, 0.01)}
 	state.position = [snappedf(here.x, 0.01), snappedf(here.z, 0.01), snappedf(region.camera_rig.yaw, 0.01)]
 	_since_save = 0.0
 	if not SaveManager.save():
@@ -263,7 +310,11 @@ func _open_shop(prices: String) -> void:
 
 func _open_backpack() -> void:
 	var window := BackpackWindow.new(state)
-	window.place_requested.connect(camp.place)
+	window.place_requested.connect(func(kind: String) -> void:
+		if region.underground:
+			hud.say("Nicht hier unten. Der Rauch zieht nicht ab.")
+		else:
+			camp.place(kind))
 	window.eaten.connect(sounds.play.bind("eat", 0.6))
 	open_window(window)
 
@@ -289,6 +340,7 @@ func _sleep(indoors := false) -> void:
 	_resting = true
 	hud.fade_through(func() -> void:
 		var hours := state.clock.sleep_hours()
+		wildlife.clear()
 		life.sleep_through(hours, indoors)
 		save()
 		_resting = false
@@ -303,6 +355,9 @@ func _pass_out() -> void:
 	state.vitals.health = 1.0
 	gold_work.stop_panning()
 	hud.fade_through(func() -> void:
+		horse.dismount()
+		cave.leave()
+		wildlife.clear()
 		state.clock.hours += 10.0
 		state.vitals.load_state({"warmth": 70.0, "food": 45.0, "health": 45.0, "wet": 0.0})
 		var lost_gold := state.gold * 0.2
@@ -314,7 +369,7 @@ func _pass_out() -> void:
 		region.travel_to_point(spot.x, spot.z)
 		_resting = false
 		save()
-		hud.say("Jemand hat dich halb erfroren gefunden und hergebracht. Es fehlen %s und %s Gold." % [Market.money(lost_money), Market.weight(lost_gold)]))
+		hud.say("Jemand hat dich %s gefunden und hergebracht. Es fehlen %s und %s Gold." % ["verletzt im Schnee" if hunting.since_bite < 60.0 else "halb erfroren", Market.money(lost_money), Market.weight(lost_gold)]))
 
 
 func _step_sound(_side: String, foot: Vector3, _direction: Vector3, speed: float) -> void:
@@ -330,14 +385,17 @@ func _find_options() -> Array[Dictionary]:
 	var here := region.player.global_position
 	var best: Interactable = null
 	var nearest := INF
-	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + quest_world.interactables + [region.post.interactable]:
+	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + quest_world.interactables + cave.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
 		var distance := entry.position.distance_to(here)
 		if distance < entry.radius and distance < nearest and not (entry.options.call() as Array).is_empty():
 			nearest = distance
 			best = entry
 	var found: Array[Dictionary] = []
-	found.assign(best.options.call() if best else gold_work.ground_options())
-	if found.is_empty():
+	if horse.is_ridden:
+		return horse.interactable.options.call()
+	if best or not region.underground:
+		found.assign(best.options.call() if best else gold_work.ground_options())
+	if found.is_empty() and not region.underground:
 		found.assign(camp.wood_options())
 	return found
 
@@ -352,7 +410,7 @@ func _use(index: int) -> void:
 			gold_work.stop_panning()
 			save()
 		return
-	if _resting or gold_work.is_busy() or camp.is_busy() or index >= _options.size():
+	if _is_working() or index >= _options.size():
 		return
 	if _options[index].get("enabled", true):
 		(_options[index]["call"] as Callable).call()
@@ -364,6 +422,42 @@ func _offer_tour() -> void:
 		_tour = JavaScriptBridge.create_callback(func(arguments: Array) -> void:
 			region.travel_to_point(float(arguments[0]), float(arguments[1])))
 		JavaScriptBridge.get_interface("window").set("klondikeTravel", _tour)
+
+
+func _open_map() -> void:
+	var marks: Array[Dictionary] = []
+	for item in state.camp:
+		marks.append({"x": item["x"], "z": item["z"], "kind": "camp"})
+	if horse.is_owned():
+		marks.append({"x": horse.global_position.x, "z": horse.global_position.z, "kind": "horse"})
+	for id in quests.active():
+		var goal := quest_world.target(id)
+		if goal.is_finite():
+			marks.append({"x": goal.x, "z": goal.z, "kind": "goal"})
+	var here := region.player.global_position
+	if region.underground:
+		here = cave.outside()
+	marks.append({"x": here.x, "z": here.z, "kind": "player", "turn": region.player.model.global_rotation.y})
+	var names: Array[Dictionary] = []
+	for index: int in state.explored.places:
+		names.append(region.data.places[index])
+	names.append({"name": "Handelsposten", "x": region.post.global_position.x, "z": region.post.global_position.z, "below": true})
+	open_window(MapWindow.new(state.explored, marks, names))
+
+
+## Deckt die Karte rund um die Figur auf und merkt sich gefundene Orte.
+func _explore(delta: float) -> void:
+	_look_around -= delta
+	if _look_around > 0.0:
+		return
+	_look_around = 0.7
+	if region.underground:
+		return
+	var here := region.player.global_position
+	state.explored.reveal(here.x, here.z, Explored.sight(here.y - 25.0))
+	var place := region.data.place_at(here.x, here.z)
+	if place >= 0:
+		state.explored.visit(place)
 
 
 func _show_place(place_name: String) -> void:
@@ -394,9 +488,11 @@ func _process(delta: float) -> void:
 	_since_save += delta
 	if _since_save > AUTOSAVE_SECONDS and not gold_work.is_busy():
 		save()
+	_explore(delta)
 	hud.show_day(life.describe())
 	hud.show_vitals(state.vitals)
 	hud.show_quest(_quest_line())
+	hud.show_sight(hunting.reload_share() if hunting.is_aiming else -1.0, state.backpack.count("cartridges"))
 	sounds.loop("pan", 0.5 * clampf(gold_work.run.speed / 1.5, 0.0, 1.0) if gold_work.run and not gold_work.run.is_done() else 0.0, delta)
 	if gold_work.run:
 		_hint.hide()
@@ -404,7 +500,7 @@ func _process(delta: float) -> void:
 		hud.set_pan_text(_pan_text())
 	else:
 		_options.clear()
-		if not (gold_work.is_busy() or camp.is_busy() or _resting):
+		if not _is_working() and not hunting.is_aiming:
 			_options = _find_options()
 		if _options.size() > 0:
 			_hint.hide()
@@ -416,10 +512,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("menu"):
 		_open_menu()
-	elif event.is_action_pressed("inventory") and not gold_work.is_busy() and not camp.is_busy() and not _resting:
+	elif event.is_action_pressed("inventory") and not _is_working():
 		_open_backpack()
-	elif event.is_action_pressed("journal") and not gold_work.is_busy() and not camp.is_busy() and not _resting:
+	elif event.is_action_pressed("journal") and not _is_working():
 		_open_journal()
+	elif event.is_action_pressed("map") and not _is_working():
+		_open_map()
+	elif event.is_action_pressed("whistle") and horse.is_owned() and not horse.is_ridden and not region.underground and not _resting:
+		sounds.play("whistle", 0.5, 0.03)
+		horse.whistle()
 	else:
 		for i in KEYS.size():
 			if event.is_action_pressed(KEYS[i]):
@@ -491,6 +592,7 @@ func _setup_menu() -> void:
 	%WinterToggle.toggled.connect(Settings.set_winter)
 	%TravelChoice.item_selected.connect(func(index: int) -> void:
 		_close_menu()
+		cave.leave()
 		region.travel_to(index)
 		%TravelChoice.select(-1))
 	%MenuButton.pressed.connect(_open_menu)

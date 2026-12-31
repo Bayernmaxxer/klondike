@@ -10,6 +10,18 @@ else
 => menu
 
 ~ menu
+- Suchst du jemanden für Arbeit? [if talk.is_open("stew") /]
+	Rosa: Ich brauche Fleisch! Die Leute können keine Bohnen mehr sehen. Vier gute Stücke, und ich zahle dir 5,50 $.
+	- Abgemacht.
+		do talk.start("stew")
+		Rosa: Caldwell verkauft Gewehre. Schleich dich an, wer rennt, sieht nur Hinterteile.
+		=> menu
+	- Heute nicht. => menu
+- Hier ist dein Fleisch. [if talk.ready("stew") /]
+	do talk.take("meat", 4)
+	do talk.finish("stew")
+	Rosa: Bravissimo! Heute gibt es Eintopf, und dein Name steht auf der Tafel.
+	=> menu
 - Ein warmes Essen. (1,50 $) [if talk.can_pay(150) /]
 	do talk.meal(150)
 	Rosa: Bohnen, Speck und Kaffee. Kein Festmahl, aber es hält dich am Leben.

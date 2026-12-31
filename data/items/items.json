@@ -14,5 +14,12 @@
 	"fur_cap": {"name": "Pelzmütze", "weight": 0.4, "text": "Hält Kopf und Ohren warm.", "warmth": 6},
 	"lantern": {"name": "Laterne", "weight": 1.4, "text": "Leuchtet von allein, sobald es dunkel wird."},
 	"doctor_bag": {"name": "Arzttasche", "weight": 3.0, "text": "Gehört Dr. Hale in Dawson. Das Leder ist steif gefroren."},
-	"nails": {"name": "Kiste Nägel", "weight": 9.0, "text": "Für Thomas im Sägewerk."}
+	"nails": {"name": "Kiste Nägel", "weight": 9.0, "text": "Für Thomas im Sägewerk."},
+	"rifle": {"name": "Gewehr", "weight": 3.9, "text": "Unterhebelrepetierer. Rechte Maustaste zielt, linke schießt."},
+	"cartridges": {"name": "Patronen", "weight": 0.03, "max_stack_size": 200, "bundle": 10, "text": "Schachtel mit zehn Schuss."},
+	"pickaxe": {"name": "Spitzhacke", "weight": 3.2, "text": "Bricht Quarz und gefrorenen Boden auf."},
+	"meat": {"name": "Wildfleisch", "weight": 1.0, "max_stack_size": 20, "text": "Frisch erlegt. Nur gebraten genießbar.", "cook": true, "food": 40},
+	"hide": {"name": "Karibufell", "weight": 3.0, "max_stack_size": 10, "text": "Dicht und warm. Händler zahlen gut dafür."},
+	"hare_fur": {"name": "Hasenfell", "weight": 0.2, "max_stack_size": 20, "text": "Weiß und weich, gut für Mützen."},
+	"wolf_pelt": {"name": "Wolfspelz", "weight": 2.0, "max_stack_size": 10, "text": "Schwer zu bekommen, leicht zu verkaufen."}
 }

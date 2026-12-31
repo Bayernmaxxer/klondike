@@ -115,6 +115,21 @@ static func material(name: String) -> Material:
 			"Sign":
 				made.set_shader_parameter("albedo", load(FOLDER + "grey.jpg"))
 				made.set_shader_parameter("tint", Color(0.16, 0.13, 0.11))
+			"Dark":
+				made.set_shader_parameter("albedo", load(FOLDER + "grey.jpg"))
+				made.set_shader_parameter("tint", Color(0.02, 0.02, 0.02))
+				made.set_shader_parameter("snow_share", 0.0)
+			"Quartz":
+				made.set_shader_parameter("albedo", preload("res://assets/player/shirt.jpg"))
+				made.set_shader_parameter("tint", Color(1.0, 0.98, 0.95))
+				made.set_shader_parameter("roughness", 0.25)
+				made.set_shader_parameter("snow_share", 0.0)
+			"Nugget":
+				made.set_shader_parameter("albedo", preload("res://assets/player/shirt.jpg"))
+				made.set_shader_parameter("tint", Color(1.0, 0.72, 0.22))
+				made.set_shader_parameter("roughness", 0.3)
+				made.set_shader_parameter("metallic", 0.55)
+				made.set_shader_parameter("snow_share", 0.0)
 			"Leather":
 				made.set_shader_parameter("albedo", preload("res://assets/player/leather.jpg"))
 			"Rope":

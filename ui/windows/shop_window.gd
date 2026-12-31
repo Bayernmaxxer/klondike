@@ -24,6 +24,11 @@ func _refresh() -> void:
 	var value := _market.gold_value(_state.gold)
 	add_row("Goldstaub verkaufen", "Er zahlt %s für die Unze (31,1 g)." % Market.money(int(_market.gold_cents_per_ounce)),
 		[button("Alles verkaufen: %s" % Market.money(value), _sell_gold, value > 0)])
+	for id: String in _market.wanted:
+		var amount := _state.backpack.count(id)
+		if amount > 0:
+			add_row("%s (du hast %d)" % [Backpack.info(id)["name"], amount], Backpack.info(id)["text"],
+				[button("Verkaufen: %s" % Market.money(_market.offer(id)), _sell.bind(id)), button("Alle", _sell_all.bind(id), amount > 1)])
 	for id: String in _market.goods:
 		var info := Backpack.info(id)
 		var owned := _state.backpack.count(id)
@@ -47,8 +52,17 @@ func _buy(id: String) -> void:
 	_refresh()
 
 
+func _sell_all(id: String) -> void:
+	var paid := 0
+	while _state.backpack.has(id):
+		paid += _market.sell(_state, id)
+	_answer = "Alles zusammen: %s." % Market.money(paid)
+	traded.emit()
+	_refresh()
+
+
 func _sell(id: String) -> void:
 	var paid := _market.sell(_state, id)
-	_answer = "Gebraucht ist gebraucht. Mehr als %s ist nicht drin." % Market.money(paid)
+	_answer = "Gute Ware. %s dafür." % Market.money(paid) if _market.wanted.has(id) else "Gebraucht ist gebraucht. Mehr als %s ist nicht drin." % Market.money(paid)
 	traded.emit()
 	_refresh()

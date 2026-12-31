@@ -16,6 +16,10 @@ var _vitals := VitalsView.new()
 var _frost := ColorRect.new()
 var _frost_material := ShaderMaterial.new()
 var _curtain := ColorRect.new()
+var _wound := ColorRect.new()
+var _sight := Control.new()
+var _reload := 0.0
+var _rounds := 0
 
 
 func _init() -> void:
@@ -55,6 +59,11 @@ func _init() -> void:
 	_place(_pan_text, Vector4(0, 1, 1, 1), Rect2(0, -84, 0, 60))
 	_meter.hide()
 	_pan_text.hide()
+	_wound.color = Color(0.45, 0.02, 0.0, 0.0)
+	_place(_wound, Vector4(0, 0, 1, 1), Rect2())
+	_place(_sight, Vector4(0.5, 0.5, 0.5, 0.5), Rect2(-60, -60, 120, 120))
+	_sight.draw.connect(_draw_sight)
+	_sight.hide()
 	_curtain.color = Color(0, 0, 0, 0)
 	_place(_curtain, Vector4(0, 0, 1, 1), Rect2())
 	_curtain.z_index = 5
@@ -97,6 +106,32 @@ func show_options(options: Array[Dictionary]) -> void:
 			if _note.text.is_empty():
 				_note.text = options[i].get("note", "")
 	_note.visible = not _note.text.is_empty()
+
+
+## Fadenkreuz mit Nachladering und Patronenzahl. Negativ = nicht zielen.
+func show_sight(reload: float, rounds: int) -> void:
+	_sight.visible = reload >= 0.0
+	if _sight.visible and (reload != _reload or rounds != _rounds):
+		_sight.queue_redraw()
+	_reload = reload
+	_rounds = rounds
+
+
+func _draw_sight() -> void:
+	var middle := Vector2(60, 60)
+	var color := Color(1, 1, 1, 0.9 if _reload <= 0.0 else 0.35)
+	for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		_sight.draw_line(middle + way * 6.0, middle + way * 13.0, Color(0, 0, 0, 0.5), 4.0)
+		_sight.draw_line(middle + way * 6.0, middle + way * 13.0, color, 2.0)
+	if _reload > 0.0:
+		_sight.draw_arc(middle, 20.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - _reload), 32, Color(1, 1, 1, 0.8), 2.5, true)
+	_sight.draw_string(get_theme_default_font(), middle + Vector2(20, 34), str(_rounds), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, color)
+
+
+## Kurz rot, wenn die Figur verletzt wird.
+func flash_wound() -> void:
+	_wound.color.a = 0.45
+	create_tween().tween_property(_wound, "color:a", 0.0, 0.9)
 
 
 func say(text: String) -> void:

@@ -7,6 +7,8 @@ const GRAMS_PER_OUNCE := 31.1035
 var gold_cents_per_ounce := 1600.0
 var sell_share := 0.5
 var goods := {}
+## Dinge, die der Händler nur ankauft, mit festem Preis.
+var wanted := {}
 
 
 static func load_from(path: String) -> Market:
@@ -15,6 +17,7 @@ static func load_from(path: String) -> Market:
 	market.gold_cents_per_ounce = data["gold_cents_per_ounce"]
 	market.sell_share = data["sell_share"]
 	market.goods = data["goods"]
+	market.wanted = data.get("wanted", {})
 	return market
 
 
@@ -28,13 +31,20 @@ func price(id: String) -> int:
 
 ## Was der Händler für ein gebrauchtes Ding zahlt.
 func offer(id: String) -> int:
-	return floori(price(id) * sell_share) if goods.has(id) else 0
+	if wanted.has(id):
+		return int(wanted[id])
+	return floori(price(id) * sell_share / bundle(id)) if goods.has(id) else 0
+
+
+## So viele Stück gibt es für einen Kaufpreis.
+static func bundle(id: String) -> int:
+	return int(Backpack.info(id).get("bundle", 1))
 
 
 func buy(state: GameState, id: String) -> String:
 	if state.cents < price(id):
 		return "Dafür reicht dein Geld nicht."
-	if not state.backpack.add(id):
+	if not state.backpack.add(id, bundle(id)):
 		return "Das ist zu schwer für deinen Rucksack."
 	state.cents -= price(id)
 	state.changed.emit()

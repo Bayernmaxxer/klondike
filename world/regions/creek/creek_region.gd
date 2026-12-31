@@ -20,6 +20,8 @@ var player: Player
 var camera_rig := CameraRig.new()
 var controls: ControlInput
 var is_built := false
+## Im Stollen: Die Landschaft ist ausgeblendet.
+var underground := false
 
 var _winter_shown := -1
 var _water_material := ShaderMaterial.new()
@@ -71,7 +73,7 @@ func use_controls(input: ControlInput) -> void:
 
 
 func _process(_delta: float) -> void:
-	if is_built:
+	if is_built and not underground:
 		terrain.update_focus(player.global_position)
 		vegetation.update_focus(player.global_position)
 		_check_place()
@@ -95,6 +97,14 @@ func travel_to_point(x: float, z: float) -> void:
 	terrain.update_focus(player.global_position)
 	camera_rig.snap()
 	_place = -1
+
+
+func set_underground(value: bool) -> void:
+	underground = value
+	daylight.set_underground(value)
+	for part: Node3D in [terrain, vegetation, water, post, town]:
+		part.visible = not value
+	snow.visible = not value and Settings.winter
 
 
 func _check_place() -> void:
@@ -123,7 +133,7 @@ func _add_player() -> void:
 	terrain.update_focus(player.position)
 	camera_rig.yaw = 0.55
 	add_child(camera_rig)
-	camera_rig.ground_height = terrain.top_at
+	camera_rig.ground_height = func(x: float, z: float) -> float: return -INF if underground else terrain.top_at(x, z)
 	camera_rig.attach(player)
 	player.camera_rig = camera_rig
 	player.get_node("Model").rotation.y = camera_rig.yaw + PI
@@ -151,5 +161,5 @@ func _apply_season() -> void:
 	terrain.set_winter(winter)
 	vegetation.set_winter(winter)
 	_water_material.set_shader_parameter("winter", 1.0 if winter else 0.0)
-	snow.visible = winter
+	snow.visible = winter and not underground
 	RenderingServer.global_shader_parameter_set("snow_cover", 1.0 if winter else 0.0)

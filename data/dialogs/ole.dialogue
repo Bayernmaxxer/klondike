@@ -22,6 +22,10 @@ else
 	Ole: Folge dem Bach nach Süden, immer mit dem Wasser. Nach einer halben Stunde siehst du die Dächer.
 	Ole: August Weber zahlt dort etwas mehr für Gold als ich. Aber verrat ihm nicht, dass du das von mir weißt.
 	=> menu
+- Kaufst du auch Felle?
+	Ole: Karibu, Wolf, Hase, alles. Fleisch auch, wenn es frisch ist. Mit einem Gewehr verdient mancher mehr als mit der Pfanne.
+	Ole: Nachts gibt es Wölfe. Sie fürchten Feuer, und einen Schuss mögen sie auch nicht.
+	=> menu
 - Hast du einen Rat gegen die Kälte?
 	Ole: Bleib trocken, iss warm und hab immer drei Stück Holz im Rucksack. Wer im Sturm wandert, ist selber schuld.
 	=> menu

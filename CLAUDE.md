@@ -31,6 +31,9 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Geräusche: `tools/audio/make_sounds.py assets/sounds`, abspielen über `Sounds`.
 - Stadt: `data/town/dawson.json` (Häuser, Dinge, Laternen), `data/npcs/residents.json` (Aussehen, Orte, Tagesablauf), `data/dialogs/*.dialogue`, `data/quests/quests.json`. Dialoge sprechen nur über `talk.` (`systems/people/talk.gd`) mit dem Spiel. `Props.merge` fasst feste Teile je Material zusammen.
 - Figuren: `tools/blender/make_player.py … <art>`, Kleidung und Farben über `Outfit`. Teile im Modell dürfen nicht wie Gelenke heißen.
+- Tiere: `tools/blender/make_animals.py` (Kugelketten, eigene Gelenke), `AnimalGait` rechnet Schritt, Trab und Galopp. Werte je Art in `Animal.KINDS`, Auftauchen in `Wildlife`. Beim Reiten bewegt `Player` sich selbst, das Pferd folgt.
+- Stollen: `region.set_underground(true)` blendet die Landschaft aus. Alles, was Höhe, Schnee oder Wasser an x/z abfragt, muss `region.underground` beachten.
+- Papierkarte nach Änderungen an Landschaft oder Stadt neu zeichnen: `tools/world/make_map.py`.
 - Alles Benutzbare in der Welt ist ein `Interactable` mit Handlungen auf E und F.
 - Schneedecke auf Gebäuden steuert die globale Shader-Variable `snow_cover`.
 - Systeme reden über Signale, nicht direkt miteinander.

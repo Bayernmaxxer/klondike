@@ -14,6 +14,16 @@ else
 	Samuel: Spring auf. Halt dich fest und lass die Füße nicht hängen.
 	do talk.ride(100)
 	=> END
+- Ist das Pferd da drüben zu haben? [if not talk.has_horse() /]
+	Samuel: Der Braune? Ein gutes Tier, geht auch im tiefen Schnee. {{talk.horse_price()}}, mit Sattel.
+	- Abgemacht. Hier ist das Geld. [if talk.can_pay(4000) /]
+		do talk.buy_horse()
+		Samuel: Dann gehört er dir. Pfeif nach ihm, er hört gut. Und mute ihm nicht zu viel tiefes Wasser zu.
+		=> menu
+	- So viel habe ich nicht. => menu
+- Wie geht man mit einem Pferd um? [if talk.has_horse() /]
+	Samuel: Reite in der Spur, wenn es weit ist. Im Galopp wendet er wie ein Dampfer, also lass ihm Platz.
+	=> menu
 - Woher kommst du?
 	Samuel: Aus Missouri. Dort sagt man mir, was ich nicht darf. Hier fragt jeder nur, ob die Fracht pünktlich ist. Sie ist es.
 	=> menu

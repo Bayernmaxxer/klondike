@@ -225,3 +225,62 @@ p.log([0.09, 0.29, 0], [0.06, 0.38, 0], 0.012, "Leather", 5)
 p.log([-0.06, 0.38, 0], [0.06, 0.38, 0], 0.012, "Leather", 5)
 p.box([0, 0.2, 0.105], [0.05, 0.05, 0.02], "Metal")
 p.build()
+
+# --- Jagd und Stollen ---
+p = Prop("rifle")
+p.log([0, 0.0, 0.02], [0, 0.012, 0.72], 0.011, "Metal", 7, "Metal", 0.009)
+p.log([0, -0.022, 0.05], [0, -0.012, 0.60], 0.010, "Metal", 6, "Metal")
+p.box([0, -0.012, 0.22], [0.034, 0.036, 0.30], "Wood", along=2)
+p.box([0, -0.012, -0.03], [0.034, 0.066, 0.20], "Metal", along=2)
+p.box([0, -0.045, -0.20], [0.030, 0.050, 0.20], "Wood", rot("x", -0.22), along=2)
+p.box([0, -0.085, -0.38], [0.036, 0.105, 0.22], "Wood", rot("x", -0.14), along=2)
+p.box([0, -0.085, -0.02], [0.012, 0.012, 0.14], "Metal", along=2)
+p.box([0, 0.030, 0.70], [0.005, 0.022, 0.012], "Metal")
+p.build()
+
+p = Prop("pickaxe")
+p.log([0, 0, 0], [0, 0.86, 0], 0.017, "Wood", 7)
+for sign in (-1, 1):
+    p.log([0, 0.82, 0], [0, 0.80, sign * 0.17], 0.020, "Metal", 6, None, 0.017)
+    p.log([0, 0.80, sign * 0.17], [0, 0.73, sign * 0.33], 0.017, "Metal", 6, None, 0.004)
+p.build()
+
+p = Prop("adit")
+for sign in (-1, 1):
+    p.log([sign * 1.12, -0.6, 0.12], [sign * 0.98, 2.30, 0.12], 0.15, "Bark", 9)
+    p.log([sign * 1.12, -0.6, -1.0], [sign * 0.98, 2.30, -1.0], 0.14, "Bark", 9)
+    for i in range(9):
+        p.box([sign * (1.24 - i * 0.012), 0.06 + i * 0.27, -1.4], [0.07, 0.25, 3.2], "Grey", along=2)
+    for i in range(6):
+        size = random.uniform(0.35, 0.75)
+        p.log([sign * (1.45 + random.random() * 0.7), -0.4, random.uniform(-0.5, 0.5)], [sign * (1.45 + random.random() * 0.5), size * 0.9, random.uniform(-0.8, 0.1)], size * 0.6, "Stone", 7, "Stone", size * 0.35)
+p.log([-1.45, 2.42, 0.12], [1.45, 2.42, 0.12], 0.17, "Bark", 9)
+p.log([-1.35, 2.42, -1.0], [1.35, 2.42, -1.0], 0.15, "Bark", 9)
+for i in range(11):
+    p.box([-1.25 + i * 0.25, 2.60, -1.35], [0.23, 0.06, 3.3], "Grey", along=2)
+p.sheet([[[x / 5 * 1.5, 2.68 + (0.13 if 0 < t < 3 else 0.0) + 0.03 * math.sin(x * 1.7), 0.32 - t * 0.9] for x in range(-5, 6)] for t in range(4)], "Snow")
+p.box([0, 1.2, -0.28], [2.2, 2.8, 0.06], "Dark")
+p.box([0, -0.03, -1.2], [2.3, 0.06, 2.9], "Gravel")
+p.box([0.35, 1.25, 0.30], [2.3, 0.16, 0.05], "Grey", rot("z", 0.42), along=0)
+p.box([0.0, 2.05, 0.31], [0.95, 0.24, 0.04], "Sign", along=0)
+p.build()
+
+p = Prop("mine_frame")
+for sign in (-1, 1):
+    p.log([sign * 1.22, -0.2, 0], [sign * 1.05, 2.15, 0], 0.11, "Wood", 8)
+p.log([-1.35, 2.24, 0], [1.35, 2.24, 0], 0.13, "Wood", 8)
+p.build()
+
+p = Prop("quartz")
+random.seed(77)
+for i in range(16):
+    a, r = random.uniform(0, 6.28), random.uniform(0.0, 0.42)
+    base_at = [math.cos(a) * r, math.sin(a) * r * 1.3, -0.12]
+    size = random.uniform(0.05, 0.12)
+    tip = [base_at[0] * 1.35 + random.uniform(-0.05, 0.05), base_at[1] * 1.35 + random.uniform(-0.05, 0.05), random.uniform(0.08, 0.30)]
+    p.log(base_at, tip, size, "Quartz", 5, "Quartz", size * 0.35)
+for i in range(14):
+    a, r = random.uniform(0, 6.28), random.uniform(0.05, 0.40)
+    x, y = math.cos(a) * r, math.sin(a) * r * 1.3
+    p.box([x, y, random.uniform(0.02, 0.12)], [0.035, 0.025, 0.03], "Nugget", rot("z", a))
+p.build()

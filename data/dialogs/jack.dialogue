@@ -17,6 +17,11 @@ if talk.at("debt", 0)
 		do talk.change_fame("miners", 1)
 		do talk.advance("debt")
 		Jack: Du bist in Ordnung. Das sage ich nicht oft.
+elif talk.at("mine", 1)
+	Jack: Ein Zettel, sagst du? „Für Jack, wenn er wiederkommt.“ Das ist Emils Schrift.
+	Jack: Wir haben den Stollen zusammen gegraben, bis die Decke kam. Daher das Bein. Ich dachte, er hätte alles mitgenommen.
+	do talk.finish("mine")
+	Jack: Behalt das Gold. Du hast mir etwas Besseres gebracht.
 elif talk.first()
 	Jack: Setz dich, Junge. Ich war schon hier, als Dawson noch ein Elchsumpf war. Jack Morrow. Das Bein? Lange Geschichte.
 else
@@ -40,5 +45,11 @@ else
 	do talk.set_flag("jack_fed", "yes")
 	do talk.change_fame("miners", 1)
 	Jack: Für mich? Gott segne dich. Komm, ich verrate dir was: Beim Zusammenfluss am Eldorado liegt das grobe Gold.
+	=> menu
+- Du hast vom Bein erzählt. Was ist passiert? [if talk.flag("jack_fed") and talk.is_open("mine") /]
+	Jack: Ein Stollen, unten in der Westschlucht. Mein Partner Emil und ich. Quarz bis unter die Decke, und in jedem dritten Brocken Gold.
+	Jack: Unser Lager liegt ganz hinten, links hinunter. Ich komme da nie wieder hin. Aber du hast zwei gesunde Beine.
+	do talk.start("mine")
+	Jack: Nimm eine Laterne mit. Und eine Spitzhacke, falls du klug bist.
 	=> menu
 - Mach es gut, Jack. => END

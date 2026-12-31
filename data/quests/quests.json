@@ -47,5 +47,16 @@
 				"found": "Was für ein Blick! Davon wird Ingrid schreiben wollen."},
 			{"text": "Erzähl Ingrid beim Dawson-Boten, was du gesehen hast.", "npc": "ingrid"}
 		]
+	},
+	"stew": {
+		"title": "Fleisch für das Nordlicht", "giver": "rosa", "cents": 550, "fame": {"traders": 1},
+		"steps": [{"text": "Bring Rosa vier Stück Wildfleisch. Hasen gibt es überall, Karibus auf den Hochflächen.", "npc": "rosa", "bring": "meat", "count": 4}]
+	},
+	"mine": {
+		"title": "Der alte Stollen", "giver": "jack", "cents": 0, "fame": {"miners": 2},
+		"steps": [
+			{"text": "Such im Stollen am unteren Ende der Westschlucht nach Jacks altem Lager. Nimm eine Laterne mit.", "x": -278.0, "z": 262.0},
+			{"text": "Erzähl Jack Morrow von dem Zettel.", "npc": "jack"}
+		]
 	}
 }

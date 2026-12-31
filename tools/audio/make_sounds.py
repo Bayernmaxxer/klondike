@@ -142,3 +142,28 @@ for delay, g in ((0.23, 0.35), (0.47, 0.2)):
     k = int(delay * RATE)
     howl[k:] += howl[:-k] * g
 save("wolf", band(howl, 200, 1500), 0.4)
+# Pfiff nach dem Pferd: kurz hoch, dann ein langer Bogen.
+t = np.arange(int(1.1 * RATE)) / RATE
+curve = np.where(t < 0.28, 1500 + 2200 * (t / 0.28), np.where(t < 0.36, 1750, 1750 + 900 * np.sin(np.clip((t - 0.36) / 0.7, 0, 1) * np.pi)))
+whistle = np.sin(2 * np.pi * np.cumsum(curve) / RATE) * (np.clip(t / 0.03, 0, 1) * np.clip((0.29 - t) / 0.03, 0, 1) + np.clip((t - 0.36) / 0.05, 0, 1) * np.clip((1.06 - t) / 0.25, 0, 1))
+save("whistle", whistle + band(noise(1.1), 1500, 5000) * 0.02 * np.abs(whistle), 0.4)
+# Schuss: Knall mit tiefem Druck und Nachhall aus dem Tal.
+t = np.arange(int(2.6 * RATE)) / RATE
+shot = band(noise(2.6), 0, 7000) * np.exp(-t * 45) * 2.2 + np.sin(2 * np.pi * (95 * t - 40 * t * t)) * np.exp(-t * 16) * 1.4
+for delay, g, d in ((0.19, 0.16, 7), (0.42, 0.13, 5), (0.80, 0.09, 4), (1.25, 0.05, 3)):
+    k = int(delay * RATE)
+    shot[k:] += band(noise(2.6), 0, 900)[:len(shot) - k] * np.exp(-t[:len(shot) - k] * d) * g * 6
+save("shot", shot, 0.9)
+click = np.zeros(int(0.5 * RATE))
+for start, f, g in ((0.0, 2100, 0.8), (0.17, 1500, 1.0), (0.30, 2500, 0.7)):
+    hit = ring([f, f * 1.7, f * 2.6], 0.15, 60) * g
+    a = int(start * RATE)
+    click[a:a + len(hit)] += hit
+save("reload", click, 0.4)
+t = np.arange(int(0.9 * RATE)) / RATE
+growl = np.sign(np.sin(2 * np.pi * np.cumsum(62 + 14 * np.sin(2 * np.pi * 1.4 * t)) / RATE)) * np.sin(np.clip(t / 0.9, 0, 1) * np.pi)
+save("growl", band(growl + noise(0.9) * 0.4 * np.sin(np.clip(t / 0.9, 0, 1) * np.pi), 90, 900), 0.5)
+drip = ring([1250, 1890], 0.6, 16) * 0.8
+k = int(0.13 * RATE)
+drip[k:] += drip[:-k] * 0.4
+save("drip", drip, 0.3)

@@ -12,6 +12,7 @@ var _material := ShaderMaterial.new()
 var _since := 99.0
 var _shift := Vector2.ZERO
 var _aurora_time := 0.0
+var _underground := false
 
 
 func _ready() -> void:
@@ -41,11 +42,25 @@ func _ready() -> void:
 	add_child(world)
 
 
+func set_underground(value: bool) -> void:
+	_underground = value
+	light.visible = not value
+	_since = SKY_STEP
+	environment.background_mode = Environment.BG_COLOR if value else Environment.BG_SKY
+	environment.background_color = Color(0.01, 0.01, 0.015)
+	if value:
+		environment.ambient_light_color = Color(0.40, 0.48, 0.60)
+		environment.ambient_light_energy = 0.26
+		environment.fog_light_color = Color(0.015, 0.018, 0.025)
+		environment.fog_density = 0.022
+		environment.fog_sky_affect = 0.0
+
+
 func show_time(hour: float, day: int, weather: Dictionary, winter: bool, delta: float) -> void:
 	_shift += Vector2(0.0009, 0.0004) * weather["wind"] * delta
 	_aurora_time += delta
 	_since += delta
-	if _since < SKY_STEP:
+	if _since < SKY_STEP or _underground:
 		return
 	_since = 0.0
 	var height := GameClock.sun_at(hour)
