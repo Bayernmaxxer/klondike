@@ -32,7 +32,7 @@ void fragment() {
 	vec4 t = texture(albedo, UV);
 	ALBEDO = t.rgb * tint * (0.78 + 0.44 * variation);
 	// Schnee liegt büschelweise auf den Oberseiten der Äste.
-	float lump = soft_noise(UV * vec2(11.0, 7.0) + variation * 30.0) + (FRONT_FACING ? 0.0 : -0.55);
+	float lump = 0.6 * soft_noise(UV * vec2(11.0, 7.0) + variation * 30.0) + 0.4 * soft_noise(UV * vec2(31.0, 23.0) + variation * 70.0) + (FRONT_FACING ? 0.0 : -0.55);
 	float cap = smoothstep(0.30, 0.62, lump) * step(UV.x, 0.8) * snow;
 	ALBEDO = mix(ALBEDO, vec3(0.68, 0.72, 0.79), cap * 0.85);
 	ALPHA = t.a;

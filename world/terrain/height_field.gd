@@ -6,22 +6,15 @@ var cells: int
 var cell_size: float
 var side: int
 var half: float
-var heights := PackedFloat32Array()
+var heights: PackedFloat32Array
 
 
-func _init(cell_count: int, size_of_cell: float) -> void:
-	cells = cell_count
+func _init(values: PackedFloat32Array, size_of_cell: float) -> void:
+	heights = values
+	side = roundi(sqrt(values.size()))
+	cells = side - 1
 	cell_size = size_of_cell
-	side = cells + 1
 	half = cells * cell_size * 0.5
-	heights.resize(side * side)
-
-
-## Füllt eine Zeile. So lässt sich die Arbeit auf mehrere Bilder verteilen.
-func fill_row(row: int, height_function: Callable) -> void:
-	var z := row * cell_size - half
-	for column in side:
-		heights[row * side + column] = height_function.call(column * cell_size - half, z)
 
 
 func height_at(x: float, z: float) -> float:
@@ -41,21 +34,15 @@ func normal_at(x: float, z: float) -> Vector3:
 		height_at(x - d, z) - height_at(x + d, z), 2.0 * d, height_at(x, z - d) - height_at(x, z + d)).normalized()
 
 
-func grid_normal(column: int, row: int) -> Vector3:
-	var left := heights[row * side + maxi(column - 1, 0)]
-	var right := heights[row * side + mini(column + 1, cells)]
-	var up := heights[maxi(row - 1, 0) * side + column]
-	var down := heights[mini(row + 1, cells) * side + column]
-	return Vector3(left - right, 2.0 * cell_size, up - down).normalized()
-
-
-## Kollisionsform. Muss mit einheitlicher Skalierung `cell_size` verwendet werden.
-func to_collision_shape() -> HeightMapShape3D:
-	var shape := HeightMapShape3D.new()
-	shape.map_width = side
-	shape.map_depth = side
-	var scaled := PackedFloat32Array(heights)
-	for i in scaled.size():
-		scaled[i] /= cell_size
-	shape.map_data = scaled
-	return shape
+## Kollisionsdaten für einen Ausschnitt um `center` (in Zellen). Höhen in Zellbreiten,
+## weil die Form mit einheitlicher Skalierung `cell_size` verwendet werden muss.
+func collision_patch(center: Vector2i, half_cells: int) -> PackedFloat32Array:
+	var width := half_cells * 2 + 1
+	var result := PackedFloat32Array()
+	result.resize(width * width)
+	var scale := 1.0 / cell_size
+	for r in width:
+		var row := clampi(center.y - half_cells + r, 0, cells) * side
+		for c in width:
+			result[r * width + c] = heights[row + clampi(center.x - half_cells + c, 0, cells)] * scale
+	return result

@@ -15,8 +15,8 @@ Du bist ein junger Europäer, der in die USA ausgewandert ist und 1897 dem Goldr
 | Kälte und Hunger | Spürbar, aber nicht die Hauptschwierigkeit |
 | Figur | Feste Figur mit wählbarem Namen und Aussehen |
 | Stil | Realistisch |
-| Geräte | Browser am PC, auch schwächere Rechner; iPad, wenn es technisch trägt |
-| Steuerung | Maus und Tastatur, auf dem iPad Touch |
+| Geräte | Browser am PC, auch schwächere Rechner |
+| Steuerung | Maus und Tastatur |
 | Sprache | Deutsch |
 | Veröffentlichung | GitHub Pages |
 
@@ -130,17 +130,17 @@ Zu Fuß, Pferd, Kanu, Hundeschlitten, Flussdampfer. Der Dampfer dient als Schnel
 | Chilkoot Pass | Aufstieg, Zoll, Transportgeschäft | M8 |
 | Tundra im hohen Norden | Härteste Kälte, Polarlicht | M8 |
 
-**[Vorschlag]** Jede Region ist etwa 1 × 1 km groß, bei Bedarf später mehr. Entfernungen sind stark verkürzt. Historischer Rahmen: Start im Frühjahr 1897, die Stadt wächst sichtbar.
+Die Hauptregion mit Goldbächen, Dawson City und Wildnis ist 2 × 2 km groß und hängt zusammen. Weitere Regionen sind etwa 1 × 1 km groß. Entfernungen sind stark verkürzt. Historischer Rahmen: Start im Frühjahr 1897, die Stadt wächst sichtbar.
 
 ## 9. Bedienung
 
-| Aktion | PC | iPad |
-|---|---|---|
-| Laufen | WASD, Umschalt = rennen | Linker Stick auf dem Bildschirm |
-| Kamera | Maus | Rechte Bildschirmhälfte wischen |
-| Benutzen | E | Knopf, der nur bei Bedarf erscheint |
-| Inventar, Karte | Tab, M | Symbole oben |
-| Pfanne schwenken | Maus kreisen | Finger kreisen |
+| Aktion | PC |
+|---|---|
+| Laufen | WASD, Umschalt = rennen |
+| Kamera | Maus |
+| Benutzen | E |
+| Inventar, Karte | Tab, M |
+| Pfanne schwenken | Maus kreisen |
 
 Texte mindestens 16 px groß, Untertitel, abschaltbares Kamerawackeln, freie Tastenbelegung.
 

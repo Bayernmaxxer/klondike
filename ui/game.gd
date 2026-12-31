@@ -18,6 +18,8 @@ var controls := ControlInput.new()
 var _sample_time := -4.0
 var _sample_frames := 0
 var _was_captured := false
+var _place_fade: Tween
+var _tour: JavaScriptObject
 
 
 func _ready() -> void:
@@ -28,11 +30,16 @@ func _ready() -> void:
 	region = preload("res://world/regions/creek/creek_region.tscn").instantiate()
 	region.progress_changed.connect(func(value: float) -> void: _bar.value = value)
 	region.built.connect(_start)
+	region.place_entered.connect(_show_place)
 	add_child(region)
 
 
 func _start() -> void:
 	region.use_controls(controls)
+	for place: Dictionary in region.data.places:
+		%TravelChoice.add_item(place["name"])
+	%TravelChoice.select(-1)
+	_offer_tour()
 	controls.show()
 	_loading.hide()
 	%MenuButton.show()
@@ -42,6 +49,24 @@ func _start() -> void:
 	_hint.show()
 	get_tree().create_timer(9.0).timeout.connect(_hint.hide)
 	print("KLONDIKE_WORLD_READY")
+
+
+## Nur in Testversionen: Der Browser-Test springt damit zu den Orten.
+func _offer_tour() -> void:
+	if OS.is_debug_build() and OS.has_feature("web"):
+		_tour = JavaScriptBridge.create_callback(func(arguments: Array) -> void:
+			region.travel_to_point(float(arguments[0]), float(arguments[1])))
+		JavaScriptBridge.get_interface("window").set("klondikeTravel", _tour)
+
+
+func _show_place(place_name: String) -> void:
+	%Place.text = place_name
+	if _place_fade:
+		_place_fade.kill()
+	_place_fade = create_tween()
+	_place_fade.tween_property(%Place, "modulate:a", 1.0, 0.8)
+	_place_fade.tween_interval(3.0)
+	_place_fade.tween_property(%Place, "modulate:a", 0.0, 1.5)
 
 
 func _process(delta: float) -> void:
@@ -105,6 +130,10 @@ func _setup_menu() -> void:
 	%StatsToggle.toggled.connect(Settings.set_show_stats)
 	%WinterToggle.button_pressed = Settings.winter
 	%WinterToggle.toggled.connect(Settings.set_winter)
+	%TravelChoice.item_selected.connect(func(index: int) -> void:
+		_close_menu()
+		region.travel_to(index)
+		%TravelChoice.select(-1))
 	%MenuButton.pressed.connect(_open_menu)
 	%Resume.pressed.connect(_close_menu)
 	%Quit.pressed.connect(func() -> void: get_tree().change_scene_to_file(START_SCREEN))

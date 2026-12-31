@@ -9,7 +9,7 @@ Jeder Meilenstein ist für sich spielbar. Du kannst nach jedem aufhören, umplan
 | | Inhalt | Du probierst aus |
 |---|---|---|
 | **M0** Fundament | Neues Repository, Godot-Projekt, Ordner, Tests, automatischer Web-Bau (noch nicht veröffentlicht), `CLAUDE.md`, `ASSETS.md` | Öffnet sich die leere Testseite? |
-| **M1** Laufen am Bach | Figur, Kamera, 500 × 500 m Tal mit Bach, Maus/Tastatur und einfache Touch-Bedienung, Grafikstufen, Leistungsanzeige, Winter mit begehbarem Schnee (Spuren, Einsinken, Schneestaub, Schneefall) | Fühlt sich das Laufen gut an? Wie viele Bilder pro Sekunde auf PC und iPad? |
+| **M1** Laufen am Bach | Figur, Kamera, Hauptregion 2 × 2 km mit Bächen, Fluss und Fernbergen, Maus/Tastatur, Grafikstufen, Leistungsanzeige, Winter mit begehbarem Schnee (Spuren, Einsinken, Schneestaub, Schneefall) | Fühlt sich das Laufen gut an? Wie viele Bilder pro Sekunde auf dem PC? |
 | **M2** Erstes Gold | Pfanne, Inventar, Händler, Waschrinne, Speichern | Macht das Schürfen 20 Minuten lang Spaß? |
 | **M3** Draußen überleben | Wärme, Sättigung, Gesundheit, Feuer und Zelt, Tag/Nacht, wechselndes Wetter, das den Schnee verändert | Spürbar, aber nicht nervig? |
 | **M4** Dawson City | Kleine Stadt, etwa 12 feste Bewohner mit Tagesablauf, Dialoge, erste Aufträge, Figur gestalten | Wirkt die Stadt lebendig? |
@@ -22,13 +22,14 @@ Jeder Meilenstein ist für sich spielbar. Du kannst nach jedem aufhören, umplan
 
 - Die Hauptgeschichte in M8 entfällt. Dialoge, Aufträge und Zufallsereignisse bleiben.
 - Die Karte mit Nebel und Höhlen kommt schon in M5, weil Erkunden ein Schwerpunkt ist.
-- Touch und iPad werden schon in M1 getestet, nicht erst am Ende.
+- Das iPad ist gestrichen (31.12.2026), Maßstab ist der PC. Die einfache Touch-Bedienung bleibt drin, wird aber nicht weiter gepflegt.
+- Die Hauptregion ist auf Wunsch 2 × 2 km groß statt 1 × 1 km. Der Platz für Dawson City ist schon eingeebnet.
 - Der Schnee kommt auf Wunsch schon in M1 und bedeckt fast die ganze Karte.
 - Das Speichern kommt in M2, damit jeder spätere Test darauf aufbaut.
 
 ## Entscheidungspunkte
 
-- **Nach M1:** Gelände-Weg B behalten? Trägt das iPad? Reicht der realistische Stil bei dieser Leistung? Falls nicht, ändern wir hier den Plan, denn später wird es teuer.
+- **Nach M1:** Gelände-Weg B behalten? Reicht der realistische Stil bei dieser Leistung? Falls nicht, ändern wir hier den Plan, denn später wird es teuer.
 - **Nach M2:** Macht die Kernschleife Spaß? Vorher bauen wir keine Stadt.
 - **Vor M7:** eigene Recherche zu den indigenen Völkern.
 - **Vor der ersten Veröffentlichung:** ausdrückliches OK von dir.
@@ -38,6 +39,5 @@ Jeder Meilenstein ist für sich spielbar. Du kannst nach jedem aufhören, umplan
 | Risiko | Gegenmittel |
 |---|---|
 | Realistischer Look auf schwachen Geräten | Früh messen, Stimmung vor Details, drei Grafikstufen |
-| iPad-Safari stürzt ab oder lädt neu | Test in M1; notfalls iPad streichen oder nur niedrige Stufe |
 | Freie realistische Menschen, Tiere und Kleidung der Zeit sind selten | In M1 früh nach Assets suchen, wenige Grundmodelle vielfach abwandeln |
 | Umfang wächst zu stark | Pro Meilenstein feste Liste, neue Ideen kommen auf eine Merkliste |

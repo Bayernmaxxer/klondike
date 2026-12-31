@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
-#include "res://world/snow/snow_common.gdshaderinc"
+#include "res://world/terrain/region.gdshaderinc"
 
 uniform sampler2D tracks : filter_linear, repeat_enable;
 uniform sampler2D detail_n : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -9,7 +9,6 @@ uniform float track_span = 32.0;
 uniform float track_texel = 0.03125;
 
 varying vec3 world;
-varying vec3 base_normal;
 varying float depth;
 
 float pressed(vec2 xz) {
@@ -19,14 +18,9 @@ float pressed(vec2 xz) {
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	vec2 here = surface_at(world.xz);
-	depth = here.g;
-	float d = 1.0;
-	float gx = dot(surface_at(world.xz - vec2(d, 0.0)), vec2(1.0)) - dot(surface_at(world.xz + vec2(d, 0.0)), vec2(1.0));
-	float gz = dot(surface_at(world.xz - vec2(0.0, d)), vec2(1.0)) - dot(surface_at(world.xz + vec2(0.0, d)), vec2(1.0));
-	base_normal = normalize(vec3(gx, 2.0 * d, gz));
-	VERTEX.y = here.r + here.g * (1.0 + pressed(world.xz)) + 0.012;
-	NORMAL = base_normal;
+	depth = snow_depth(world.xz);
+	VERTEX.y = terrain_height(world.xz) + depth * (1.0 + pressed(world.xz)) + 0.012;
+	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 
 void fragment() {
@@ -41,7 +35,7 @@ void fragment() {
 	float back = pressed(world.xz - vec2(0.0, e));
 	float front = pressed(world.xz + vec2(0.0, e));
 	vec3 grain = texture(detail_n, world.xz * 0.35).xyz * 2.0 - 1.0;
-	vec3 n = base_normal;
+	vec3 n = unpack_normal(texture(relief_map, data_uv(world.xz)).rg);
 	n.xz += vec2(left - right, back - front) * depth / (2.0 * e) * 0.85;
 	n.xz += grain.xy * vec2(1.0, -1.0) * 0.28;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n), 0.0)).xyz);

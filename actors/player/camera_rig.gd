@@ -27,8 +27,8 @@ func _ready() -> void:
 	_arm.position = SHOULDER
 	add_child(_arm)
 	camera.fov = 62.0
-	camera.near = 0.12
-	camera.far = 2600.0
+	camera.near = 0.15
+	camera.far = 7000.0
 	_arm.add_child(camera)
 
 
@@ -36,6 +36,11 @@ func attach(player: Player) -> void:
 	target = player
 	_arm.add_excluded_object(player.get_rid())
 	global_position = _pivot()
+
+
+## Nach einem Ortswechsel ohne Schwenk direkt zur Figur.
+func snap() -> void:
+	global_position = target.global_position + Vector3.UP * PIVOT_HEIGHT
 
 
 func _process(delta: float) -> void:

@@ -271,3 +271,16 @@ for src, dst, size, gray_mix in (("leafy_grass", "grass", 1024, 0.15), ("forest_
     Image.open(os.path.join(SRC, src, "nor.jpg")).convert("RGB").resize((512, 512), Image.LANCZOS).save(
         os.path.join(OUT, "ground_%s_n.png" % dst))
 Image.open(os.path.join(SRC, "snow_02/nor.jpg")).convert("RGB").resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, "snow_n.png"))
+
+# Bodenbilder nebeneinander in einem Bild: Godot macht daraus einen Texturstapel.
+def strip(files, size, out, **options):
+    sheet = Image.new("RGB", (size * len(files), size))
+    for i, name in enumerate(files):
+        sheet.paste(Image.open(os.path.join(OUT, name)).convert("RGB").resize((size, size), Image.LANCZOS), (i * size, 0))
+    sheet.save(os.path.join(OUT, out), **options)
+
+
+strip(["ground_grass.jpg", "ground_earth.jpg", "ground_gravel.jpg", "ground_rock.jpg"], 1024, "ground_colors.jpg", quality=92)
+strip(["ground_grass_n.png", "ground_earth_n.png", "ground_gravel_n.png", "ground_rock_n.png", "snow_n.png"], 512, "ground_normals.png")
+for name in ["ground_grass.jpg", "ground_earth.jpg", "ground_gravel.jpg", "ground_rock.jpg", "ground_grass_n.png", "ground_earth_n.png", "ground_rock_n.png"]:
+    os.remove(os.path.join(OUT, name))

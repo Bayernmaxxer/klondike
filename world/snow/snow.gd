@@ -9,7 +9,6 @@ var tracks: SnowTracks
 
 var _region: CreekRegion
 var _texture: ImageTexture
-var _data: ImageTexture
 var _material := ShaderMaterial.new()
 var _inner := MeshInstance3D.new()
 var _outer := MeshInstance3D.new()
@@ -23,9 +22,8 @@ var _last_step := {}
 
 func build(region: CreekRegion) -> void:
 	_region = region
-	_data = region.terrain.surface_texture
 	_material.shader = preload("res://world/snow/snow.gdshader")
-	_material.set_shader_parameter("surface_data", _data)
+	region.data.apply_to(_material)
 	_material.set_shader_parameter("detail_n", preload("res://assets/nature/snow_n.png"))
 	for node: MeshInstance3D in [_inner, _outer]:
 		node.material_override = _material

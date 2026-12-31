@@ -17,15 +17,15 @@ Stand: freigegeben am 31.12.2026. Zahlen ohne Quelle sind Zielwerte, die wir ab 
 | **B: Terrain3D nur als Editor, eigenes leichtes Gelände im Spiel (Empfehlung)** | Komfortables Bauen; im Browser nur normale Godot-Bausteine; volle Kontrolle über die Leistung | Wir schreiben Export und Darstellung selbst, etwas weniger Details |
 | C: Gelände komplett in Blender | Einfachste Technik | Mühsam zu ändern, schlecht für eine wachsende Welt |
 
-**B im Detail:** Höhen- und Materialkarte werden aus Terrain3D exportiert. Daraus entstehen Kacheln von 64 × 64 m in drei Detailstufen, mit einem Shader für vier Bodenarten plus Schnee und einer `HeightMapShape3D` für die Kollision. Terrain3D wird vom Web-Export ausgeschlossen.
+**B im Detail:** Die Landschaft wird vorab berechnet (`tools/world/make_region.py`: Hügel, Erosion durch simulierten Regen, Bachbetten, Wald, Felsen, Orte) und als gepackte Dateien geladen, für die Hauptregion etwa 8 MB. `RegionData` liest sie. Ein Netz aus sechs Ringen folgt der Figur (`Clipmap`): innen 2 m feine Zellen, nach außen jeweils doppelt so grob, bis über 6 km. Die Höhen setzt der Shader, deshalb wird beim Laufen nichts neu gebaut. Kollision gibt es nur in einem Ausschnitt von 192 × 192 m um die Figur. Terrain3D bleibt möglich, um später einzelne Stellen von Hand zu formen, und kommt nie in den Web-Export.
 
-**Schnee (`world/snow/`):** Rund um die Figur liegt ein feines Gitter, das der Shader nach Bodenhöhe, Schneetiefe und Spurenbild verformt. Das Spurenbild wandert mit; ältere Abdrücke bleiben gespeichert, solange das Spiel läuft. Weiter weg trägt das Gelände den Schnee selbst. Tiefer Schnee bremst, ausgetretene Wege weniger. Einzelne Flocken werden nicht physikalisch berechnet, sonst wäre es für das iPad zu viel.
+**Schnee (`world/snow/`):** Rund um die Figur liegt ein feines Gitter, das der Shader nach Bodenhöhe, Schneetiefe und Spurenbild verformt. Das Spurenbild wandert mit; ältere Abdrücke bleiben gespeichert, solange das Spiel läuft. Weiter weg trägt das Gelände den Schnee selbst. Tiefer Schnee bremst, ausgetretene Wege weniger. Einzelne Flocken werden nicht physikalisch berechnet, sonst wäre es für den Browser zu viel.
 
-**Prüfung in M1:** Weg B wird auf deinem Rechner und, falls vorhanden, deinem iPad gemessen. Einen kurzen Vergleich mit Weg A mache ich nur, wenn B optisch nicht reicht.
+**Prüfung in M1:** Weg B wird auf deinem Rechner gemessen. Einen kurzen Vergleich mit Weg A mache ich nur, wenn B optisch nicht reicht.
 
 ## 3. Leistungsziele
 
-| | Niedrig (iPad, alter Laptop) | Mittel | Hoch |
+| | Niedrig (alter Laptop) | Mittel | Hoch |
 |---|---|---|---|
 | Bilder pro Sekunde | 30 | 60 | 60 |
 | Dreiecke im Bild | 200.000 | 500.000 | 1 Mio. |
@@ -36,14 +36,11 @@ Stand: freigegeben am 31.12.2026. Zahlen ohne Quelle sind Zielwerte, die wir ab 
 
 **Testgeräte**
 
-- **iPad (10. Generation):** A14-Chip, 4 GB Arbeitsspeicher. Maßstab für die Stufe Niedrig. Engpass ist eher der Speicher als der Chip.
 - **Asus Vivobook 17X:** Gibt es mit reiner Intel-Grafik und mit eigener Nvidia-Grafikkarte. Bis das geklärt ist, planen wir mit Intel-Grafik und der Stufe Mittel.
 
 - Erster Download höchstens **40 MB**, jede weitere Region höchstens **25 MB** (komprimiert).
 - Die Stufe wird beim ersten Start gemessen und ist umstellbar.
 - Mittel: MultiMesh für Gras und Bäume, Bilder statt Modelle in der Ferne, Nebel als Sichtgrenze, höchstens 12 voll animierte Menschen gleichzeitig.
-
-**iPad-Risiken:** Safari lädt Seiten mit zu hohem Speicherverbrauch neu. Berichte nennen Kontextverluste und bei Godot 4.6.2 ein eingefrorenes Bild unter iPadOS 18.1. Ob das in 4.8 behoben ist, ist offen. Das iPad ist deshalb ein Ziel, aber **keine Zusage**, bis es in M1 auf einem echten Gerät läuft.
 
 ## 4. Aufbau
 

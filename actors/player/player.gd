@@ -7,10 +7,11 @@ signal stepped(side: String, foot: Vector3, direction: Vector3, speed: float)
 const ACCELERATION := 9.0
 const TURN_SPEED := 9.0
 const GRAVITY := 18.0
+## Tiefer geht die Figur nicht ins Wasser.
+const MAX_WADING := 1.1
 
 var controls: ControlInput
 var camera_rig: CameraRig
-var shape: CreekShape
 var region: CreekRegion
 ## Nur für Tests: feste Laufrichtung in Weltkoordinaten.
 var scripted_move := Vector3.ZERO
@@ -36,6 +37,7 @@ func _physics_process(delta: float) -> void:
 	speed *= _snow_factor()
 	var target := direction.normalized() * speed
 	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(target, ACCELERATION * delta)
+	flat = _keep_out_of_deep_water(flat)
 	velocity = Vector3(flat.x, velocity.y - GRAVITY * delta, flat.z)
 	if direction.length_squared() > 0.01:
 		_model.rotation.y = lerp_angle(
@@ -53,14 +55,28 @@ func ground_speed() -> float:
 
 
 func water_depth() -> float:
-	if shape == null:
-		return 0.0
-	return maxf(0.0, shape.water_height(global_position.z) - global_position.y)
+	return _water_at(global_position)
 
 
 ## Ort und Blickrichtung des Mundes, für die Atemwolke.
 func mouth() -> Transform3D:
 	return _model.global_transform.translated_local(Vector3(0, 1.62, 0.14))
+
+
+func _water_at(point: Vector3) -> float:
+	if region == null:
+		return 0.0
+	var bottom := region.data.height_at(point.x, point.z)
+	return maxf(0.0, region.data.water_depth_at(point.x, point.z) - maxf(0.0, point.y - bottom))
+
+
+func _keep_out_of_deep_water(flat: Vector3) -> Vector3:
+	var now := region.data.water_depth_at(global_position.x, global_position.z) if region else 0.0
+	for option: Vector3 in [flat, Vector3(flat.x, 0, 0), Vector3(0, 0, flat.z)]:
+		var ahead := global_position + option.normalized() * 0.7
+		if region == null or region.data.water_depth_at(ahead.x, ahead.z) <= maxf(MAX_WADING, now):
+			return option
+	return Vector3.ZERO
 
 
 func _snow_depth() -> float:
@@ -75,6 +91,6 @@ func _snow_factor() -> float:
 
 
 func _keep_in_bounds() -> void:
-	var limit := CreekShape.PLAY_RADIUS
+	var limit := RegionData.PLAY_RADIUS
 	global_position.x = clampf(global_position.x, -limit, limit)
 	global_position.z = clampf(global_position.z, -limit, limit)

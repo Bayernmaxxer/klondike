@@ -39,7 +39,7 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(albedo, UV);
 	ALBEDO = t.rgb * (0.78 + 0.44 * variation);
-	ALBEDO = mix(ALBEDO, vec3(0.66, 0.70, 0.77), smoothstep(0.32, 0.72, soft_noise(UV * vec2(66.0, 34.0) + variation * 40.0)) * 0.72 * snow);
+	ALBEDO = mix(ALBEDO, vec3(0.66, 0.70, 0.77), smoothstep(0.32, 0.72, (0.55 * soft_noise(UV * vec2(66.0, 34.0) + variation * 40.0) + 0.45 * soft_noise(UV * vec2(170.0, 96.0) + variation * 90.0))) * 0.72 * snow);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.35;
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;

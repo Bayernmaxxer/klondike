@@ -16,7 +16,10 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 
 - Freigegebene Vorgaben: `docs/GDD.md`, `docs/ARCHITEKTUR.md`, `docs/ROADMAP.md`. Änderungen daran mit dem Nutzer absprechen.
 - Nur Compatibility-Renderer. Web-Export ohne Threads und ohne Erweiterungen, sonst läuft er nicht auf GitHub Pages.
-- Schnee: `world/snow/`. Alles, worauf Schnee liegt, bindet `snow_common.gdshaderinc` ein. Spuren und Bremsen rechnet `SnowTracks`.
+- Schnee: `world/snow/`. Alles, worauf Schnee liegt, bindet `world/terrain/region.gdshaderinc` ein. Spuren und Bremsen rechnet `SnowTracks`.
+- Landschaft: `tools/world/make_region.py world/regions/creek/data [Vorschau.png]` erzeugt die Dateien in etwa 30 Sekunden (braucht numpy, numba, scipy, pillow). Nie die Dateien von Hand ändern. Danach die Tests laufen lassen.
+- Höhe, Schnee, Wassertiefe und Bodenart immer über `RegionData` abfragen.
+- Zielgerät ist der PC. Das iPad ist gestrichen.
 - Modelle entstehen mit den Skripten in `tools/blender/` (Blender als Python-Modul). Nicht von Hand ändern.
 - Erweiterungen: Dialogue Manager (Gespräche), GLoot (Inventar), Sky3D (Himmel, bis M3 vom Export ausgeschlossen). Unverändert lassen, nur solche ohne GDExtension.
 - Terrain3D nur als Editor, nie im Web-Export.

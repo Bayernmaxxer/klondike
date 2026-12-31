@@ -1,75 +1,55 @@
 class_name Terrain
 extends Node3D
-## Leichtes Gelände: Kacheln in drei Feinheiten plus Bergkulisse.
+## Gelände: Darstellung über die Clipmap, Kollision als kleiner Ausschnitt um die Figur.
 
-const CELL_SIZE := 2.0
-const CELLS := 256
-const CHUNK_CELLS := 32
-const LOD_RANGES: Array[float] = [0.0, 105.0, 200.0, 0.0]
+const PATCH_CELLS := 48
+const PATCH_SLACK := 40.0
 
-var field := HeightField.new(CELLS, CELL_SIZE)
+var data: RegionData
 var material := ShaderMaterial.new()
-## r = Höhe, g = Schneetiefe, für alle Schnee-Shader.
-var surface_texture: ImageTexture
+var clipmap := Clipmap.new()
 var winter := false
 
-var _snow: HeightField
+var _shape := HeightMapShape3D.new()
+var _collision := CollisionShape3D.new()
+var _patch_center := Vector2.INF
 
 
-## Baut alles häppchenweise auf und meldet den Fortschritt von 0 bis 1.
-func build(shape: CreekShape, progress: Callable) -> void:
-	_setup_material()
-	var budget := FrameBudget.new(get_tree())
-	for row in field.side:
-		field.fill_row(row, shape.height)
-		if budget.spent():
-			progress.call(0.3 * row / field.side)
-			await budget.next_frame()
-	_snow = HeightField.new(CELLS, CELL_SIZE)
-	for row in field.side:
-		_snow.fill_row(row, func(x: float, z: float) -> float: return shape.snow_depth(x, z, field.normal_at(x, z)))
-		if budget.spent():
-			progress.call(0.3 + 0.1 * row / field.side)
-			await budget.next_frame()
-	var values := PackedFloat32Array()
-	values.resize(field.heights.size() * 2)
-	for i in field.heights.size():
-		values[i * 2] = field.heights[i]
-		values[i * 2 + 1] = _snow.heights[i]
-	surface_texture = ImageTexture.create_from_image(
-		Image.create_from_data(field.side, field.side, false, Image.FORMAT_RGF, values.to_byte_array()))
-	material.set_shader_parameter("surface_data", surface_texture)
-	var chunks := CELLS / CHUNK_CELLS
-	for i in chunks * chunks:
-		var chunk := Vector2i(i % chunks, i / chunks)
-		for lod in 3:
-			var instance := MeshInstance3D.new()
-			instance.mesh = TerrainMesher.build_chunk(field, chunk, CHUNK_CELLS, 1 << lod, shape.surface)
-			instance.material_override = material
-			instance.visibility_range_begin = LOD_RANGES[lod]
-			instance.visibility_range_end = LOD_RANGES[lod + 1]
-			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(instance)
-			if budget.spent():
-				progress.call(0.4 + 0.5 * i / (chunks * chunks))
-				await budget.next_frame()
-	var backdrop := MeshInstance3D.new()
-	backdrop.mesh = TerrainMesher.build_backdrop(shape, field.half, 64)
-	backdrop.material_override = material
-	backdrop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(backdrop)
+func build(region_data: RegionData) -> void:
+	data = region_data
+	material.shader = preload("res://world/terrain/ground.gdshader")
+	material.set_shader_parameter("colors", preload("res://assets/nature/ground_colors.jpg"))
+	material.set_shader_parameter("normals", preload("res://assets/nature/ground_normals.png"))
+	data.apply_to(material)
+	clipmap.setup(material)
+	add_child(clipmap)
+	_shape.map_width = PATCH_CELLS * 2 + 1
+	_shape.map_depth = PATCH_CELLS * 2 + 1
+	_collision.shape = _shape
+	_collision.scale = Vector3.ONE * RegionData.CELL
 	var body := StaticBody3D.new()
-	var collision := CollisionShape3D.new()
-	collision.shape = field.to_collision_shape()
-	collision.scale = Vector3.ONE * CELL_SIZE
-	body.add_child(collision)
+	body.add_child(_collision)
 	add_child(body)
-	progress.call(0.95)
-	await budget.next_frame()
+
+
+func update_focus(focus: Vector3) -> void:
+	clipmap.update_focus(focus)
+	var here := Vector2(focus.x, focus.z)
+	if _patch_center.is_finite() and maxf(absf(here.x - _patch_center.x), absf(here.y - _patch_center.y)) < PATCH_SLACK:
+		return
+	var cell := Vector2i(((here + Vector2.ONE * RegionData.HALF) / RegionData.CELL).round())
+	_patch_center = Vector2(cell) * RegionData.CELL - Vector2.ONE * RegionData.HALF
+	_shape.map_data = data.height.collision_patch(cell, PATCH_CELLS)
+	_collision.position = Vector3(_patch_center.x, 0, _patch_center.y)
 
 
 func snow_depth_at(x: float, z: float) -> float:
-	return _snow.height_at(x, z) if winter else 0.0
+	return data.snow_depth_at(x, z) if winter else 0.0
+
+
+## Boden samt Schnee.
+func top_at(x: float, z: float) -> float:
+	return data.height_at(x, z) + snow_depth_at(x, z)
 
 
 func set_winter(value: bool) -> void:
@@ -79,16 +59,5 @@ func set_winter(value: bool) -> void:
 
 func apply_quality(profile: Dictionary) -> void:
 	material.set_shader_parameter("use_normal_maps", profile["normal_maps"])
-
-
-func _setup_material() -> void:
-	material.shader = preload("res://world/terrain/ground.gdshader")
-	var textures := {
-		"grass": preload("res://assets/nature/ground_grass.jpg"), "gravel": preload("res://assets/nature/ground_gravel.jpg"),
-		"rock": preload("res://assets/nature/ground_rock.jpg"), "earth": preload("res://assets/nature/ground_earth.jpg"),
-		"grass_n": preload("res://assets/nature/ground_grass_n.png"), "gravel_n": preload("res://assets/nature/ground_gravel_n.png"),
-		"snow_n": preload("res://assets/nature/snow_n.png"),
-		"rock_n": preload("res://assets/nature/ground_rock_n.png"), "earth_n": preload("res://assets/nature/ground_earth_n.png"),
-	}
-	for key: String in textures:
-		material.set_shader_parameter(key, textures[key])
+	material.set_shader_parameter("half_cells", float(profile["ground_cells"]))
+	clipmap.rebuild(profile["ground_cells"])
