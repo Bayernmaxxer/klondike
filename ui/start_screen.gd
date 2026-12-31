@@ -5,6 +5,8 @@ extends Control
 const PROBE_PATH := "user://storage_probe.txt"
 
 @onready var _status: Label = %Status
+@onready var _license_panel: Control = %LicensePanel
+@onready var _license_text: TextEdit = %LicenseText
 
 var _facts := ""
 
@@ -16,6 +18,8 @@ func _ready() -> void:
 		"funktioniert" if can_store(PROBE_PATH) else "nicht möglich",
 	]
 	_refresh()
+	%LicenseButton.pressed.connect(_show_licenses)
+	%LicenseClose.pressed.connect(_license_panel.hide)
 	print("KLONDIKE_READY")
 
 
@@ -35,3 +39,9 @@ static func can_store(path: String) -> bool:
 
 func _refresh() -> void:
 	_status.text = "%s\n%d Bilder pro Sekunde" % [_facts, Engine.get_frames_per_second()]
+
+
+func _show_licenses() -> void:
+	if _license_text.text.is_empty():
+		_license_text.text = Licenses.build_text()
+	_license_panel.show()

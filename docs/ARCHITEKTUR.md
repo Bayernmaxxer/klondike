@@ -87,7 +87,7 @@ Autoloads bleiben auf sechs begrenzt: `Events`, `GameClock`, `SaveManager`, `Reg
 - **Regeltests:** ohne Bild, bei jedem Push. Testrahmen: GUT 9.7.1. Offiziell für Godot 4.7, läuft in unseren Tests auch unter 4.8.
 - **Starttest:** Der Web-Export wird in Chromium geöffnet und auf Fehler und ein sichtbares Bild geprüft.
 - **Größentest:** Der Bau schlägt fehl, wenn Downloadgrenzen überschritten werden.
-- GitHub Action: Checkout mit LFS → Tests → Web-Export → Pages. Die Veröffentlichung wird erst nach deinem OK eingeschaltet.
+- GitHub Action: Checkout mit LFS → Tests → Web-Export → Pages. Freigegeben am 31.12.2026: Jeder geprüfte Stand von `main` geht online.
 - Leistung kann ich in der Cloud nicht verlässlich messen, weil es dort keine Grafikkarte gibt. Das prüfst du mit der eingebauten Anzeige.
 
 ## 8. Repository und Assets

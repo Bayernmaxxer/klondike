@@ -19,7 +19,8 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Spielregeln als reine Klassen ohne Szene in `systems/`, mit Tests. Inhalte als Ressourcen in `data/`.
 - Systeme reden über Signale, nicht direkt miteinander.
 - Assets nur CC0 oder mit Lizenz, die das Weitergeben erlaubt. Jedes Asset in `ASSETS.md` eintragen.
-- Vor der ersten Veröffentlichung (`PAGES_ENABLED`) und vor Kosten den Nutzer fragen.
+- Jeder Push auf `main` geht nach bestandenen Prüfungen automatisch online (GitHub Pages, vom Nutzer freigegeben am 31.12.2026).
+- Bevor etwas Geld kostet, den Nutzer fragen.
 - Aussehen, Steuerung und Spielgefühl beurteilt der Nutzer.
 - Die Bilder pro Sekunde aus der Cloud sagen nichts aus, dort gibt es keine Grafikkarte.
 - Völker beim Namen nennen (Tr'ondëk Hwëch'in, Tagish, Tlingit, Inuit). Regeln in `docs/GDD.md`, Abschnitt 7.

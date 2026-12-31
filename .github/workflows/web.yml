@@ -44,14 +44,14 @@ jobs:
           path: build/
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && vars.PAGES_ENABLED == 'true'
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
         with:
           path: build/web
 
-  # Veröffentlicht erst, wenn die Repository-Variable PAGES_ENABLED auf "true" steht.
+  # Veröffentlicht jeden geprüften Stand des Hauptzweigs auf GitHub Pages.
   deploy:
     needs: build
-    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && vars.PAGES_ENABLED == 'true'
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-24.04
     permissions:
       pages: write

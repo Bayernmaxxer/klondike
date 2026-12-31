@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/start_screen.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="Opaque"]
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(0.09, 0.11, 0.14, 1)
 
 [node name="StartScreen" type="Control"]
 layout_mode = 3
@@ -38,3 +45,42 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
+
+[node name="LicenseButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -72.0
+offset_right = -24.0
+offset_bottom = -24.0
+text = "Lizenzen"
+
+[node name="LicensePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_styles/panel = SubResource("Opaque")
+
+[node name="Box" type="VBoxContainer" parent="LicensePanel"]
+layout_mode = 2
+
+[node name="LicenseText" type="TextEdit" parent="LicensePanel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+editable = false
+wrap_mode = 1
+
+[node name="LicenseClose" type="Button" parent="LicensePanel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "Schließen"
