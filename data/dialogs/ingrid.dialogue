@@ -23,7 +23,8 @@ else
 		Ingrid: Mir auch. Deshalb frage ich ja.
 	=> menu
 - Was steht in der Zeitung?
-	Ingrid: {{talk.rumor()}}
+	Ingrid: {{talk.news()}}
+	Ingrid: Und dann noch das: {{talk.rumor()}}
 	=> menu
 - Schreib etwas über mich. [if talk.earned() >= 5000 /]
 	Ingrid: {{talk.name}} hat am Goldbach schon {{talk.earned_text()}} verdient. Das drucke ich gern, wenn du willst, dass alle dich um Geld bitten.

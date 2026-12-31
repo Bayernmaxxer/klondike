@@ -34,6 +34,7 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Tiere: `tools/blender/make_animals.py` (Kugelketten, eigene Gelenke), `AnimalGait` rechnet Schritt, Trab und Galopp. Werte je Art in `Animal.KINDS`, Auftauchen in `Wildlife`. Beim Reiten bewegt `Player` sich selbst, das Pferd folgt.
 - Stollen: `region.set_underground(true)` blendet die Landschaft aus. Alles, was Höhe, Schnee oder Wasser an x/z abfragt, muss `region.underground` beachten.
 - Papierkarte nach Änderungen an Landschaft oder Stadt neu zeichnen: `tools/world/make_map.py`.
+- Claims: Regeln in `Claim`/`ClaimBook` (reine Zeitrechnung in Stunden, auch über Schlaf hinweg), Aussehen in `ClaimSite`. Preise schwanken über `Demand`; `Market` ohne `demand` hat feste Preise.
 - Alles Benutzbare in der Welt ist ein `Interactable` mit Handlungen auf E und F.
 - Schneedecke auf Gebäuden steuert die globale Shader-Variable `snow_cover`.
 - Systeme reden über Signale, nicht direkt miteinander.

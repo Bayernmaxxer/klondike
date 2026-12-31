@@ -284,3 +284,29 @@ for i in range(14):
     x, y = math.cos(a) * r, math.sin(a) * r * 1.3
     p.box([x, y, random.uniform(0.02, 0.12)], [0.035, 0.025, 0.03], "Nugget", rot("z", a))
 p.build()
+
+# --- Claims ---
+p = Prop("claim_post")
+p.box([0, 0.55, 0], [0.11, 1.9, 0.11], "Wood", along=1)
+p.box([0, 1.22, 0.02], [0.62, 0.42, 0.035], "Trim", along=0)
+p.build()
+
+p = Prop("windlass")
+for k in range(4):
+    y = -0.35 + k * 0.23
+    for sign in (-1, 1):
+        p.log([-0.85, y, sign * 0.68], [0.85, y, sign * 0.68], 0.11, "Bark", 7)
+        p.log([sign * 0.68, y + 0.115, -0.85], [sign * 0.68, y + 0.115, 0.85], 0.11, "Bark", 7)
+p.box([0, 0.20, 0], [1.2, 0.02, 1.2], "Dark")
+for sign in (-1, 1):
+    p.log([sign * 0.85, 0.3, -0.35], [sign * 0.85, 1.25, 0], 0.045, "Wood", 6)
+    p.log([sign * 0.85, 0.3, 0.35], [sign * 0.85, 1.25, 0], 0.045, "Wood", 6)
+p.log([-1.05, 1.22, 0], [1.05, 1.22, 0], 0.075, "Wood", 8)
+p.log([-0.22, 1.22, 0], [0.22, 1.22, 0], 0.095, "Rope", 9, "Rope")
+p.log([1.05, 1.22, 0], [1.05, 0.98, 0.12], 0.018, "Metal", 5)
+p.log([1.05, 0.98, 0.12], [1.28, 0.98, 0.12], 0.018, "Metal", 5)
+p.log([0.06, 1.18, 0.08], [0.06, 0.62, 0.08], 0.010, "Rope", 5, None)
+for k in range(10):
+    a, b = k * 0.628, (k + 1) * 0.628
+    p.box([0.06 + math.cos(a) * 0.15, 0.48, 0.08 + math.sin(a) * 0.15], [0.10, 0.28, 0.022], "Planks", rot("y", math.pi / 2 - a), along=1)
+p.build()

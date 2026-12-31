@@ -12,6 +12,11 @@ func _init(state: GameState, quests: QuestLog, way: Callable) -> void:
 		content.add_child(text_line("Keine offenen Aufträge. Frag die Leute in Dawson nach Arbeit.", 18, true))
 	for id in active:
 		add_row(QuestLog.data()[id]["title"], "%s\n%s" % [quests.current(id)["text"], way.call(id)], [])
+	var book := state.claims
+	if book.staked():
+		add_row("Claim " + book.staked().name, "Abgesteckt. Lass ihn bei Constable Pike in Dawson eintragen (%s)." % Market.money(ClaimBook.FEE), [])
+	for claim in book.owned():
+		add_row("Claim " + claim.name, "%s\n%d Arbeiter, %s Gold in der Rinne" % [claim.describe(), claim.workers, Market.weight(claim.caught)], [])
 	var words: Array[String] = []
 	for group: String in GROUPS:
 		words.append("%s: %s" % [GROUPS[group], fame_word(state.fame.get(group, 0))])

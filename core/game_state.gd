@@ -4,7 +4,7 @@ extends RefCounted
 
 signal changed
 
-const VERSION := 4
+const VERSION := 5
 
 var player_name := "Johann"
 var origin := "Deutschland"
@@ -34,6 +34,8 @@ var difficulty := 1
 ## Ort des eigenen Pferdes {"x", "z", "turn"}, leer = noch keines.
 var horse := {}
 var explored := Explored.new()
+var demand := Demand.new()
+var claims := ClaimBook.new()
 ## Zelte und Feuer: {"kind", "x", "z", "turn", "fuel"}.
 var camp: Array[Dictionary] = []
 var stats := {"pans": 0, "gold": 0.0, "earned": 0, "best": 0.0}
@@ -42,6 +44,7 @@ var stats := {"pans": 0, "gold": 0.0, "earned": 0, "best": 0.0}
 static func fresh(new_seed: int) -> GameState:
 	var state := GameState.new()
 	state.gold_seed = new_seed
+	state._use_seed()
 	state.backpack.add("gold_pan")
 	state.backpack.add("beans", 3)
 	state.backpack.add("firewood", 3)
@@ -73,6 +76,13 @@ func outfit() -> Dictionary:
 	return worn
 
 
+## Fundorte und Marktnachrichten gehören zum Spielstand.
+func _use_seed() -> void:
+	demand.seed_value = gold_seed
+	demand.hours = clock.hours
+	claims.prepare(gold_seed)
+
+
 func add_gold(grams: float) -> void:
 	gold += grams
 	stats["gold"] += grams
@@ -95,7 +105,7 @@ func to_dictionary() -> Dictionary:
 		"sluices": sluices.map(func(run: SluiceRun) -> Dictionary: return run.save_state()),
 		"played": roundi(played), "position": position, "stats": stats,
 		"hours": snappedf(clock.hours, 0.001), "vitals": vitals.save_state(), "difficulty": difficulty, "camp": camp,
-		"horse": horse, "explored": explored.save_state(),
+		"horse": horse, "explored": explored.save_state(), "demand": demand.save_state(), "claims": claims.save_state(),
 	}
 
 
@@ -127,6 +137,9 @@ static func from_dictionary(data: Variant) -> GameState:
 	state.camp.assign(data.get("camp", []))
 	state.horse = data.get("horse", {})
 	state.explored.load_state(data.get("explored", {}))
+	state._use_seed()
+	state.demand.load_state(data.get("demand", {}))
+	state.claims.load_state(data.get("claims", {}))
 	for run: Dictionary in data.get("sluices", []):
 		state.sluices.append(SluiceRun.from_state(run))
 	return state

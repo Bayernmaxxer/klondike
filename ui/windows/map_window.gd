@@ -76,6 +76,9 @@ func _draw_marks(ink: Control) -> void:
 					ink.draw_line(at - way, at + way, Color(0.70, 0.12, 0.08), 3.5, true)
 			"camp":
 				ink.draw_colored_polygon(PackedVector2Array([at + Vector2(-7, 5), at + Vector2(0, -7), at + Vector2(7, 5)]), Color(0.30, 0.38, 0.22))
+			"claim":
+				ink.draw_rect(Rect2(at - Vector2(5, 5), Vector2(10, 10)), Color(0.72, 0.52, 0.12))
+				ink.draw_rect(Rect2(at - Vector2(5, 5), Vector2(10, 10)), INK, false, 1.2)
 			"horse":
 				ink.draw_arc(at, 5.5, -0.6 + PI, TAU + 0.6, 16, Color(0.42, 0.22, 0.10), 3.5, true)
 			"player":

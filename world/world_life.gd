@@ -89,6 +89,7 @@ func _process(delta: float) -> void:
 		return
 	var hours := delta / GameClock.SECONDS_PER_HOUR
 	state.clock.advance(delta)
+	state.demand.advance(state.clock.hours)
 	_update_surroundings()
 	region.daylight.show_time(state.clock.hour(), state.clock.day(), _now, Settings.winter, delta)
 	var dusk := 1.0 - smoothstep(0.0, 0.22, state.clock.sun())

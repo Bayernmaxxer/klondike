@@ -242,6 +242,23 @@ func ride(cents: int) -> void:
 		afterwards = ride_requested
 
 
+func news() -> String:
+	return state.demand.event()["text"]
+
+
+func has_staked() -> bool:
+	return state.claims.staked() != null
+
+
+func has_claim() -> bool:
+	return not state.claims.owned().is_empty()
+
+
+func record_claim() -> void:
+	if state.claims.record(state):
+		_tell("Der Claim gehört dir.")
+
+
 func has_horse() -> bool:
 	return not state.horse.is_empty()
 

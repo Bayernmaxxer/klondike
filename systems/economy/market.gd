@@ -9,6 +9,9 @@ var sell_share := 0.5
 var goods := {}
 ## Dinge, die der Händler nur ankauft, mit festem Preis.
 var wanted := {}
+## Angebot und Nachfrage, null = feste Preise.
+var demand: Demand
+var place := ""
 
 
 static func load_from(path: String) -> Market:
@@ -26,13 +29,13 @@ func gold_value(grams: float) -> int:
 
 
 func price(id: String) -> int:
-	return int(goods[id])
+	return maxi(1, roundi(int(goods[id]) * _factor(id)))
 
 
 ## Was der Händler für ein gebrauchtes Ding zahlt.
 func offer(id: String) -> int:
 	if wanted.has(id):
-		return int(wanted[id])
+		return maxi(1, floori(int(wanted[id]) * _factor(id)))
 	return floori(price(id) * sell_share / bundle(id)) if goods.has(id) else 0
 
 
@@ -47,6 +50,8 @@ func buy(state: GameState, id: String) -> String:
 	if not state.backpack.add(id, bundle(id)):
 		return "Das ist zu schwer für deinen Rucksack."
 	state.cents -= price(id)
+	if demand:
+		demand.trade(place, id, 1)
 	state.changed.emit()
 	return ""
 
@@ -56,8 +61,20 @@ func sell(state: GameState, id: String) -> int:
 	if paid <= 0 or not state.backpack.remove(id):
 		return 0
 	state.cents += paid
+	if demand:
+		demand.trade(place, id, -1)
 	state.changed.emit()
 	return paid
+
+
+## -1 = billiger als sonst, 0 = üblich, 1 = teurer.
+func trend(id: String) -> int:
+	var now := _factor(id)
+	return 1 if now > 1.12 else (-1 if now < 0.88 else 0)
+
+
+func _factor(id: String) -> float:
+	return demand.factor(place, id) if demand else 1.0
 
 
 func sell_gold(state: GameState) -> int:

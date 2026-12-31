@@ -27,7 +27,7 @@ func _refresh() -> void:
 	for id: String in _market.wanted:
 		var amount := _state.backpack.count(id)
 		if amount > 0:
-			add_row("%s (du hast %d)" % [Backpack.info(id)["name"], amount], Backpack.info(id)["text"],
+			add_row("%s (du hast %d)" % [Backpack.info(id)["name"], amount], Backpack.info(id)["text"] + _trend(id),
 				[button("Verkaufen: %s" % Market.money(_market.offer(id)), _sell.bind(id)), button("Alle", _sell_all.bind(id), amount > 1)])
 	for id: String in _market.goods:
 		var info := Backpack.info(id)
@@ -35,7 +35,11 @@ func _refresh() -> void:
 		var buttons := [button("Kaufen: %s" % Market.money(_market.price(id)), _buy.bind(id), _state.cents >= _market.price(id))]
 		if owned > 0:
 			buttons.push_front(button("Verkaufen: %s" % Market.money(_market.offer(id)), _sell.bind(id)))
-		add_row(info["name"] + (" (du hast %d)" % owned if owned else ""), info["text"], buttons)
+		add_row(info["name"] + (" (du hast %d)" % owned if owned else ""), info["text"] + _trend(id), buttons)
+
+
+func _trend(id: String) -> String:
+	return ["", "\nGerade teuer.", "\nGerade billig."][_market.trend(id)]
 
 
 func _sell_gold() -> void:

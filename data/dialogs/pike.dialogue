@@ -21,6 +21,18 @@ else
 	- Das ist mir zu weit.
 		Pike: Ehrliche Antwort. Das ist mir lieber als Heldenmut.
 	=> menu
+- Ich möchte meinen Claim eintragen. (25,00 $) [if talk.has_staked() /]
+	if talk.can_pay(2500)
+		do talk.record_claim()
+		Pike: Zehn Dollar für den Schürferschein, fünfzehn für die Eintragung. Unterschreib hier. Nein, hier.
+		Pike: Von allem, was du dort herausholst, geht ein Zehntel an die Krone. Und nun viel Glück.
+	else
+		Pike: Fünfundzwanzig Dollar, sonst bleibt das Buch zu. Warte nicht zu lange, die Frist läuft.
+	=> menu
+- Wie bekomme ich einen eigenen Claim? [if not talk.has_staked() and not talk.has_claim() /]
+	Pike: Such dir am Bach einen Pfosten, auf dem „Frei“ steht, und steck den Claim ab. Dann hast du drei Tage, um ihn hier eintragen zu lassen.
+	Pike: Der Boden ist gefroren bis auf den Fels. Die Leute machen Feuer im Schacht, schaufeln, machen wieder Feuer. Wer Geld hat, lässt schaufeln.
+	=> menu
 - Was macht die Polizei hier?
 	Pike: Zoll, Post, Streit schlichten, Verirrte suchen. Meistens Verirrte.
 	Pike: Wer sich verläuft, soll dem Wasser folgen. Jeder Bach hier führt am Ende zu Leuten.

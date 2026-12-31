@@ -155,6 +155,8 @@ Diese Werte sind nicht belegt und werden vor M2 bzw. M6 geprüft: Gebühren für
 - [Canada's History: Reconsidering the Gold Rush](https://canadashistory.ca/explore/peace-conflict/reconsidering-the-gold-rush)
 - [Yukon Archives: Discovery](https://archives-ftp.gov.yk.ca/exhibits/klondike/en/discovery.html), [Bergbauregeln 1897](https://archives-ftp.gov.yk.ca/library/normal/Regulations_Governing_Placer_Mining_1897.pdf)
 
+Für M6: Abgabe 10 % und Schürferschein 10 $ sind durch Suchauszüge gestützt. Die Eintragsgebühr von 15 $, der Tageslohn im Spiel (5 $) und die Frist von 3 Spieltagen sind Spielwerte ohne geprüfte Quelle. Winterarbeit mit Feuer im Schacht: [NPS: Burning Down to Northern Gold](https://www.nps.gov/yuch/learn/historyculture/burning-down-to-northern-gold.htm).
+
 Bisher wurden Suchauszüge ausgewertet, nicht die vollständigen Dokumente.
 
 Für M2 geprüft (Näherungen, Quellen: University of Washington, Klondike-Dokumente 81 und 124; National Park Service): Goldstaub galt in Dawson je nach Reinheit etwa 15 bis 19 $ pro Unze, im Spiel sind es 16 $. Mehl kostete 6 $ für 50 Pfund, Speck 40 Cent pro Pfund, im Hungerwinter ein Vielfaches. Der Schürferschein kostete 10 $, die Abgabe betrug 10 %.

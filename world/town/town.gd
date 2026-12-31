@@ -19,20 +19,11 @@ var _plan := {}
 var _places := {}
 var _floors: Array[Dictionary] = []
 var _lights: Array[OmniLight3D] = []
-var _smoke_texture := GradientTexture2D.new()
 
 
 func build(region: CreekRegion) -> void:
 	_region = region
 	_plan = JSON.parse_string(FileAccess.get_file_as_string(FILE))
-	_smoke_texture.width = 32
-	_smoke_texture.height = 32
-	_smoke_texture.fill = GradientTexture2D.FILL_RADIAL
-	_smoke_texture.fill_from = Vector2(0.5, 0.5)
-	_smoke_texture.fill_to = Vector2(0.5, 0.0)
-	_smoke_texture.gradient = Gradient.new()
-	_smoke_texture.gradient.set_color(0, Color.WHITE)
-	_smoke_texture.gradient.set_color(1, Color(1, 1, 1, 0))
 	for item: Dictionary in _plan["buildings"]:
 		_add_building(item)
 	for item: Dictionary in _plan["props"]:
@@ -176,7 +167,7 @@ func _add_building(item: Dictionary) -> void:
 		node.add_child(label)
 	if model.has("chimney"):
 		var at: Array = model["chimney"]
-		_add_smoke(node, Vector3(at[0], at[1], at[2]))
+		Smoke.add(node, Vector3(at[0], at[1], at[2]))
 	if item["id"] in ["hotel", "saloon", "store", "gold", "doctor", "bakery"]:
 		var door := node.to_global(Vector3(0.0 if item["model"] != "office" else -1.1, 0, half.y + 0.9))
 		interactables.append(Interactable.new(door, 1.9, func() -> Array[Dictionary]: return _door_options(item["id"])))
@@ -224,37 +215,3 @@ func _lamp(node: Node3D, at: Vector3, reach: float) -> OmniLight3D:
 	light.distance_fade_length = 20.0
 	node.add_child(light)
 	return light
-
-
-func _add_smoke(node: Node3D, at: Vector3) -> void:
-	var smoke := CPUParticles3D.new()
-	var quad := QuadMesh.new()
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	material.billboard_keep_scale = true
-	material.vertex_color_use_as_albedo = true
-	material.albedo_texture = _smoke_texture
-	quad.material = material
-	smoke.mesh = quad
-	smoke.amount = 14
-	smoke.lifetime = 7.0
-	smoke.preprocess = 7.0
-	smoke.direction = Vector3.UP
-	smoke.spread = 8.0
-	smoke.initial_velocity_min = 0.5
-	smoke.initial_velocity_max = 0.9
-	smoke.gravity = Vector3(0.12, 0.05, 0.05)
-	smoke.scale_amount_min = 0.7
-	smoke.scale_amount_max = 1.5
-	var grow := Curve.new()
-	grow.add_point(Vector2(0, 0.35))
-	grow.add_point(Vector2(1, 1.0))
-	smoke.scale_amount_curve = grow
-	smoke.color_ramp = Gradient.new()
-	smoke.color_ramp.offsets = PackedFloat32Array([0.0, 0.12, 1.0])
-	smoke.color_ramp.colors = PackedColorArray([Color(0.75, 0.76, 0.8, 0.0), Color(0.75, 0.76, 0.8, 0.30), Color(0.85, 0.86, 0.9, 0.0)])
-	smoke.position = at
-	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	smoke.visibility_range_end = 260.0
-	node.add_child(smoke)

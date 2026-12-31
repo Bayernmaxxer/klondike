@@ -1,0 +1,193 @@
+extends GutTest
+## Spielt den Kern einmal durch: schürfen, verkaufen, einkaufen, Rinne aufstellen, speichern, laden.
+
+var game: Game
+
+
+func before_all() -> void:
+	SaveManager.folder = "user://test_flow"
+	SaveManager.start_new(1)
+	game = load("res://ui/game.tscn").instantiate()
+	add_child(game)
+	if not game.region or not game.region.is_built:
+		await wait_until(func() -> bool: return game.region != null and game.region.is_built, 60.0)
+
+
+func after_all() -> void:
+	game.free()
+	SaveManager.delete(1)
+	SaveManager.folder = SaveManager.FOLDER
+	SaveManager.state = null
+
+
+func _go_to_creek() -> void:
+	var data := game.region.data
+	for i in 400:
+		var x := 13.0 + i * 0.1
+		if data.water_depth_at(x, -40.0) < 0.3 and data.water_depth_at(x, -40.0) > 0.1:
+			game.region.travel_to_point(x, -40.0)
+			return
+
+
+func test_riding_is_faster_and_ends_beside_the_horse() -> void:
+	game.wildlife.spawning = false
+	var player := game.region.player
+	game.horse.buy()
+	game.region.travel_to_point(600, 62)
+	game.horse.global_position = player.global_position
+	game.horse.mount()
+	assert_eq(game._find_options()[0]["text"], "Absteigen")
+	player.controls = null
+	player.scripted_move = Vector3(1, 0, 0)
+	var start := player.global_position
+	await wait_physics_frames(200)
+	assert_gt(player.global_position.x - start.x, 6.0)
+	assert_almost_eq(player.heading, PI / 2.0, 0.2)
+	player.scripted_move = Vector3.ZERO
+	await wait_physics_frames(60)
+	game._use(0)
+	game._options = game._find_options()
+	game.horse.dismount()
+	await wait_physics_frames(3)
+	assert_null(player.horse)
+	assert_between(player.global_position.distance_to(game.horse.global_position), 0.7, 2.6)
+	game.region.travel_to_point(560, 62)
+	game.horse.whistle()
+	await wait_until(func() -> bool: return not game.horse.is_coming, 20.0)
+	assert_lt(game.horse._flat_distance(player.global_position), 4.0)
+	player.controls = game.controls
+
+
+func test_hunting_from_shot_to_meat() -> void:
+	var state := game.state
+	game.wildlife.clear()
+	for id in state.backpack.ids():
+		state.backpack.remove(id, state.backpack.count(id))
+	state.backpack.add("rifle")
+	state.backpack.add("cartridges", 10)
+	game.region.travel_to_point(600, 62)
+	await wait_physics_frames(4)
+	var here := game.region.player.global_position
+	var prey := game.wildlife.add_animal("caribou", here + Vector3(0, 0, -14))
+	prey.set_physics_process(false)
+	prey.rotation.y = 0.0
+	await wait_physics_frames(2)
+	var line := prey.body_line()
+	var camera := game.region.camera_rig.camera
+	assert_eq(game.hunting.aim_at(camera.global_position, camera.global_position.direction_to(line[1])), prey)
+	assert_null(game.hunting.aim_at(camera.global_position, Vector3.UP))
+	assert_true(prey.hit(Hunting.DAMAGE + Hunting.CHEST_BONUS), "Ein guter Treffer genügt")
+	prey.set_physics_process(true)
+	await wait_physics_frames(80)
+	assert_eq(prey.mood, "dead")
+	game.hunting.start_harvest(prey)
+	await wait_until(func() -> bool: return not game.hunting.is_busy(), 6.0)
+	assert_eq(state.backpack.count("meat"), 4)
+	assert_eq(state.backpack.count("hide"), 1)
+	assert_eq(game.wildlife.animals.size(), 0)
+
+
+func test_wolves_bite_and_fear_fire() -> void:
+	var state := game.state
+	game.wildlife.clear()
+	game.region.travel_to_point(600, 62)
+	state.vitals.health = 100.0
+	var here := game.region.player.global_position
+	var wolf := game.wildlife.add_animal("wolf", here + Vector3(5, 0, 0))
+	wolf.mood = "lunge"
+	await wait_until(func() -> bool: return state.vitals.health < 95.0, 8.0)
+	assert_lt(state.vitals.health, 95.0)
+	assert_eq(wolf.mood, "stalk")
+	state.backpack.add("firewood", 3)
+	game.camp.place("fire")
+	wolf.mood = "lunge"
+	await wait_physics_frames(30)
+	assert_eq(wolf.mood, "stalk", "Am Feuer greift er nicht an")
+	assert_false(wolf.hit(45.0))
+	assert_true(wolf.hit(45.0))
+	game.wildlife.clear()
+
+
+func test_old_mine_with_vein_chest_and_way_out() -> void:
+	var state := game.state
+	var cave := game.cave
+	state.backpack.add("lantern")
+	var spot := cave.outside()
+	game.region.travel_to_point(spot.x, spot.z)
+	await wait_physics_frames(4)
+	assert_eq(game._find_options()[0]["text"], "In den Stollen gehen")
+	cave.enter()
+	await wait_physics_frames(60)
+	var player := game.region.player
+	assert_almost_eq(player.global_position.y, Cave.DEPTH, 1.0, "Die Figur steht auf dem Boden des Stollens")
+	assert_eq(player.water_depth(), 0.0)
+	for entry in cave.interactables.slice(2):
+		player.global_position = entry.position + Vector3.UP * 0.2
+		await wait_physics_frames(40)
+		assert_lt(player.global_position.distance_to(entry.position), entry.radius + 0.6, "erreichbar")
+	var gold := state.gold
+	cave.break_vein(0)
+	assert_gt(state.gold, gold + 1.5)
+	game.quests.start("mine")
+	cave._open_chest()
+	assert_eq(game.quests.step("mine"), 1)
+	game.save()
+	assert_almost_eq(float(state.position[0]), spot.x, 0.1, "Gespeichert wird der Eingang")
+	cave.leave()
+	await wait_physics_frames(4)
+	assert_false(game.region.underground)
+	assert_gt(player.global_position.y, 0.0)
+	assert_true(game.region.terrain.visible)
+
+
+func test_map_shows_seen_country() -> void:
+	game.region.travel_to_point(27, -40)
+	game._look_around = 0.0
+	await wait_process_frames(3)
+	assert_true(game.state.explored.knows(27, -40))
+	assert_true(game.state.explored.places.has(0))
+	game._open_map()
+	await wait_process_frames(2)
+	assert_true(game._window is MapWindow)
+	game._window.close()
+	await wait_process_frames(2)
+	assert_null(game._window)
+
+
+func test_claim_from_post_to_gold() -> void:
+	var state := game.state
+	game.wildlife.clear()
+	assert_eq(game.claims.sites.size(), ClaimBook.NAMES.size())
+	for one in game.claims.sites:
+		assert_eq(game.region.data.water_depth_at(one.global_position.x, one.global_position.z), 0.0, one.claim.name)
+	var site := game.claims.sites[1]
+	var post := site.post_place()
+	game.region.travel_to_point(post.x + 0.8, post.z + 0.8)
+	await wait_physics_frames(4)
+	assert_eq(game._find_options()[0]["text"], "Claim abstecken")
+	game._use(0)
+	assert_eq(site.claim.status, "staked")
+	state.cents = ClaimBook.FEE
+	state.claims.record(state)
+	var shaft := site.shaft_place()
+	game.region.travel_to_point(shaft.x + 1.6, shaft.z + 0.9)
+	await wait_physics_frames(4)
+	state.backpack.add("firewood", Claim.FIRE_WOOD)
+	state.backpack.add("shovel")
+	game._options = game._find_options()
+	game._use(0)
+	assert_gt(site.claim.fire, 0.0)
+	state.clock.hours += 3.0
+	await wait_process_frames(3)
+	assert_true(site.claim.can_dig())
+	game._options = game._find_options()
+	game._use(0)
+	assert_true(game.claims.is_busy())
+	await wait_until(func() -> bool: return not game.claims.is_busy(), 6.0)
+	assert_eq(site.claim.depth, 1)
+	assert_eq(site.claim.loads, Claim.LOADS)
+	game.claims.office_requested.emit(site.claim)
+	await wait_process_frames(2)
+	assert_true(game._window is ClaimWindow)
+	game._window.close()
+	await wait_process_frames(2)

@@ -30,6 +30,7 @@ var horse := Horse.new()
 var wildlife := Wildlife.new()
 var hunting := Hunting.new()
 var cave := Cave.new()
+var claims := ClaimsWorld.new()
 
 var _sample_time := -4.0
 var _sample_frames := 0
@@ -172,11 +173,21 @@ func _start_wild() -> void:
 	cave.dripped.connect(func() -> void: sounds.play("drip", randf_range(0.08, 0.3), 0.2))
 	cave.gold_struck.connect(func(_grams: float) -> void: sounds.play("gold", 0.8))
 	cave.progress_worth_saving.connect(save)
+	region.add_child(claims)
+	claims.setup(region, state)
+	claims.message.connect(hud.say)
+	claims.shoveled.connect(sounds.play.bind("dig", 0.7))
+	claims.gold_found.connect(func(_grams: float) -> void: sounds.play("gold", 0.8))
+	claims.progress_worth_saving.connect(save)
+	claims.office_requested.connect(func(claim: Claim) -> void:
+		var window := ClaimWindow.new(state, claim)
+		window.edited.connect(save)
+		open_window(window))
 
 
 ## Die Figur ist mit etwas beschäftigt, das nicht unterbrochen werden soll.
 func _is_working() -> bool:
-	return _resting or gold_work.is_busy() or camp.is_busy() or hunting.is_busy() or cave.is_busy()
+	return _resting or gold_work.is_busy() or camp.is_busy() or hunting.is_busy() or cave.is_busy() or claims.is_busy()
 
 
 func _dress_player() -> void:
@@ -302,7 +313,10 @@ func open_window(window: GameWindow) -> void:
 
 func _open_shop(prices: String) -> void:
 	var title := "Kaufhaus Caldwell" if prices == "dawson_store" else "Handelsposten"
-	var shop := ShopWindow.new(state, Market.load_from("res://data/prices/%s.json" % prices), title)
+	var market := Market.load_from("res://data/prices/%s.json" % prices)
+	market.demand = state.demand
+	market.place = prices
+	var shop := ShopWindow.new(state, market, title)
 	shop.traded.connect(save)
 	shop.traded.connect(sounds.play.bind("coins", 0.6))
 	open_window(shop)
@@ -385,7 +399,7 @@ func _find_options() -> Array[Dictionary]:
 	var here := region.player.global_position
 	var best: Interactable = null
 	var nearest := INF
-	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + quest_world.interactables + cave.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
+	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + quest_world.interactables + cave.interactables + claims.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
 		var distance := entry.position.distance_to(here)
 		if distance < entry.radius and distance < nearest and not (entry.options.call() as Array).is_empty():
 			nearest = distance
@@ -428,6 +442,9 @@ func _open_map() -> void:
 	var marks: Array[Dictionary] = []
 	for item in state.camp:
 		marks.append({"x": item["x"], "z": item["z"], "kind": "camp"})
+	for site in claims.sites:
+		if site.claim.status != "none":
+			marks.append({"x": site.global_position.x, "z": site.global_position.z, "kind": "claim"})
 	if horse.is_owned():
 		marks.append({"x": horse.global_position.x, "z": horse.global_position.z, "kind": "horse"})
 	for id in quests.active():
