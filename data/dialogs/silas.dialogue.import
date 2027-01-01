@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dy8sly4ku6obo"
+path="res://.godot/imported/silas.dialogue-4e246009449a716887577e5382557e56.tres"
+
+[deps]
+
+source_file="res://data/dialogs/silas.dialogue"
+dest_files=["res://.godot/imported/silas.dialogue-4e246009449a716887577e5382557e56.tres"]
+
+[params]
+
+defaults=true

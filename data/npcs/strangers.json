@@ -1,0 +1,10 @@
+{
+	"lund": {"name": "Erik Lund", "kind": "man_heavy", "pose": "talk", "weight": 3, "from_day": 1, "again": 60, "meetings": 2,
+		"look": {"hair": "6e4f30", "beard": 0.8, "head": "cap", "hat": "5a5148", "coat": "5a5f4c", "trousers": "6a6258", "scarf": "7a3a30", "wear_coat": true, "wear_scarf": true}},
+	"silas": {"name": "Silas Crane", "called": "Fremder", "kind": "man_old", "pose": "stand", "weight": 2, "from_day": 2, "again": 0, "meetings": 1, "hold_up": true,
+		"look": {"hair": "3a3028", "beard": 0.7, "head": "hat", "hat": "1e1a18", "coat": "2f2b2a", "trousers": "4a4640", "scarf": "5a2320", "wear_coat": true, "wear_scarf": true}},
+	"moreau": {"name": "Constable Émile Moreau", "kind": "player", "pose": "stand", "weight": 2, "from_day": 1, "again": 72, "meetings": 99,
+		"look": {"hair": "2a1d14", "beard": 0.2, "head": "hat", "hat": "6d563c", "coat": "b3301f", "trousers": "3c4560", "wear_coat": true, "mittens": true}},
+	"greta": {"name": "Greta Halvorsen", "kind": "woman_old", "pose": "stand", "weight": 3, "from_day": 1, "again": 48, "meetings": 99,
+		"look": {"hair": "a8a096", "head": "cap", "hat": "6a4a34", "coat": "6e5a42", "dress": "5a5048", "scarf": "8a7a5a", "wear_coat": true, "wear_scarf": true, "mittens": true}}
+}

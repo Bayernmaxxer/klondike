@@ -1,0 +1,43 @@
+~ start
+if talk.flag("lund") == "helped"
+	Lund: {{talk.name}}! Ich habe gehofft, dich noch einmal zu treffen. Ohne dich läge ich jetzt unter dem Schnee.
+	Lund: Ich habe inzwischen Glück gehabt. Nimm das. Und widersprich nicht.
+	do talk.gift_gold(6.0)
+	do talk.set_flag("lund", "thanked")
+	- Pass auf dich auf, Erik.
+		Lund: Du auch. Und lass nie wieder jemanden erzählen, hier draußen sei jeder allein.
+	=> END
+elif talk.flag("lund") == "thanked"
+	Lund: Guten Weg, {{talk.name}}. Mir geht es gut.
+	=> END
+elif talk.flag("lund") == "left"
+	Lund: Ach, du. Ich lebe noch. Kein Dank an dich.
+	=> END
+Lund: Halt, warte. Bitte. Ich laufe seit gestern im Kreis. Meine Hände spüre ich nicht mehr.
+=> menu
+
+~ menu
+- Hier, iss etwas. (1 Brot geben) [if talk.has("bread") /]
+	do talk.take("bread")
+	=> thanks
+- Nimm das Holz und mach ein Feuer. (3 Feuerholz geben) [if talk.has("firewood", 3) /]
+	do talk.take("firewood", 3)
+	=> thanks
+- Folge dem Bach nach unten. Er führt zum Handelsposten.
+	Lund: Dem Bach nach. Ja. Ja, das schaffe ich. Danke, dass du überhaupt stehen geblieben bist.
+	do talk.set_flag("lund", "sent")
+	do talk.change_fame("miners", 1)
+	=> END
+- Ich habe selbst nichts übrig.
+	Lund: Dann geh. Aber sieh mich dabei nicht so an.
+	do talk.set_flag("lund", "left")
+	do talk.change_fame("miners", -1)
+	=> END
+
+~ thanks
+Lund: Das vergesse ich dir nicht. Erik Lund heiße ich. Merk dir den Namen, ich merke mir deinen.
+do talk.set_flag("lund", "helped")
+do talk.change_fame("miners", 2)
+- Der Bach führt zum Handelsposten. Geh immer abwärts.
+	Lund: Abwärts. Das bekomme sogar ich hin.
+=> END

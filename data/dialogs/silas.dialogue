@@ -1,0 +1,41 @@
+~ start
+if talk.flag("silas") != ""
+	Fremder: Wir haben nichts mehr zu bereden.
+	=> END
+if talk.gold() < 0.5 and not talk.can_pay(100)
+	Fremder: Stehen bleiben. Was hast du in den Taschen?
+	- Nichts. Sieh selbst nach.
+		Fremder: Das ist ja erbärmlich. Du hast noch weniger als ich. Verschwinde, bevor ich dir etwas schenke.
+		do talk.set_flag("silas", "poor")
+	=> END
+Fremder: Schöner Tag, nicht wahr? Einsame Gegend. Ich erkläre dir, wie das geht: Du legst die Hälfte auf den Schnee und gehst weiter.
+- Schon gut. Hier. (Die Hälfte von Geld und Gold abgeben)
+	do talk.rob(0.5)
+	do talk.set_flag("silas", "robbed")
+	Fremder: Vernünftig. Die Vernünftigen werden hier alt.
+	=> END
+- Constable Pike ist gleich hinter mir. (Bluffen)
+	if talk.fame("police") >= 1
+		Fremder: Pike? Moment, dich habe ich mit ihm gesehen. Ich ... ich habe nur nach dem Weg gefragt.
+		do talk.set_flag("silas", "chased")
+	else
+		Fremder: Netter Versuch. Pike verlässt die Stadt nie. Das kostet dich ein wenig mehr.
+		do talk.rob(0.6)
+		do talk.set_flag("silas", "robbed")
+	=> END
+- Ich habe ein Gewehr, und du hast keins. [if talk.has("rifle") and talk.has("cartridges") /]
+	Fremder: Ganz ruhig. Niemand muss hier etwas tun, das er bereut. Ich gehe. Siehst du? Ich gehe schon.
+	do talk.set_flag("silas", "chased")
+	=> END
+- Hast du Hunger? Dafür musst du niemanden ausrauben. (1 Brot geben) [if talk.has("bread") /]
+	do talk.take("bread")
+	Fremder: Was? ... Seit vier Tagen. Seit vier Tagen habe ich nichts gegessen.
+	Fremder: Geh. Geh, bevor ich es mir anders überlege. Und danke.
+	do talk.set_flag("silas", "fed")
+	do talk.change_fame("miners", 1)
+	=> END
+- Weglaufen! (Kostet Kraft und Wärme)
+	do talk.hurt(12.0)
+	do talk.set_flag("silas", "fled")
+	Fremder: Lauf nur! Der Winter holt dich schon!
+	=> END

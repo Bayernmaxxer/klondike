@@ -1,0 +1,26 @@
+~ start
+if talk.first()
+	Greta: Du trittst auf wie ein Elch im Porzellanladen. Jedes Tier bis Dawson weiß jetzt, dass du kommst.
+	Greta: Greta Halvorsen, Fallenstellerin. Zwölf Winter hier oben. Länger als das Gold.
+else
+	Greta: Ah, der Elch. {{talk.greeting()}}
+=> menu
+
+~ menu
+- Was liegt hier draußen, das sich zu sehen lohnt? [if talk.has_hint() /]
+	Greta: {{talk.hint()}}
+	Greta: Achte auf die Raben. Die lügen nie.
+	=> menu
+- Hast du etwas zu essen übrig? (0,60 $) [if talk.can_pay(60) /]
+	do talk.meal(60)
+	Greta: Hase mit Hase. Nimm, solange es dampft.
+	=> menu
+- Wie überlebt man hier zwölf Winter?
+	if talk.tip() == 0
+		Greta: Nie schwitzen. Wer nass ist, ist morgen tot. Lieber langsam und trocken.
+	elif talk.tip() == 1
+		Greta: Holz sammelst du, wenn du keins brauchst. Wenn du es brauchst, ist es zu spät.
+	else
+		Greta: Die Leute vom Fluss waren lange vor uns allen hier. Wer zuhört, statt zu graben, lernt am meisten.
+	=> menu
+- Guten Weg. => END

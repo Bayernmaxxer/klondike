@@ -14,6 +14,8 @@ var look := {}
 var quests := {}
 ## Ansehen je Gruppe: miners, traders, police.
 var fame := {}
+## Offene Buße in Cent.
+var fine := 0
 ## Merkzettel der Dialoge.
 var flags := {}
 ## Mit diesen Bewohnern wurde schon gesprochen.
@@ -100,7 +102,7 @@ func clothing() -> float:
 
 func to_dictionary() -> Dictionary:
 	return {
-		"version": VERSION, "name": player_name, "origin": origin, "look": look, "quests": quests, "fame": fame, "flags": flags, "met": met, "cents": cents, "gold": snappedf(gold, 0.001),
+		"version": VERSION, "name": player_name, "origin": origin, "look": look, "quests": quests, "fame": fame, "fine": fine, "flags": flags, "met": met, "cents": cents, "gold": snappedf(gold, 0.001),
 		"items": backpack.save_state(), "gold_seed": gold_seed, "gold_taken": gold_taken,
 		"sluices": sluices.map(func(run: SluiceRun) -> Dictionary: return run.save_state()),
 		"played": roundi(played), "position": position, "stats": stats,
@@ -121,6 +123,7 @@ static func from_dictionary(data: Variant) -> GameState:
 	state.look = data.get("look", {})
 	state.quests = data.get("quests", {})
 	state.fame = data.get("fame", {})
+	state.fine = maxi(0, int(data.get("fine", 0)))
 	state.flags = data.get("flags", {})
 	state.met = data.get("met", [])
 	state.cents = maxi(0, int(data.get("cents", 0)))

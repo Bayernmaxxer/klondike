@@ -37,6 +37,8 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Kino: `ui/cinema/` – `Cinema` spielt Einstellungen (`Scenes` ist das Drehbuch), zeigt Titel und führt die Kinokamera (C). `Score` spielt Musik aus `tools/audio/make_music.py`. Vorspann und Fahrten laufen nur, wenn `Game.shows_films` gesetzt ist (Tests ohne).
 - Fundorte: `data/finds/finds.json` (Text, Modell, Belohnung), Stand in `state.flags["find_<id>"]`, Aufbau in `FindsWorld`. Raben kreisen über dem nächsten unentdeckten Ort.
 - Augenblicke (erstes Polarlicht, erster Sturm …): Texte in `data/finds/moments.json`, Bedingungen in `Moments`, Bild in `Scenes.moment`.
+- Gesetz: `Law` (Buße, Holzsägen, Preise nach Ansehen). Begegnungen: Personen in `data/npcs/strangers.json`, Ablauf in `Encounters`, Gespräch in `data/dialogs/<id>.dialogue`.
+- Indigene Völker: vor jedem Inhalt `docs/RECHERCHE_M7.md` und GDD Abschnitt 7 lesen.
 - Claims: Regeln in `Claim`/`ClaimBook` (reine Zeitrechnung in Stunden, auch über Schlaf hinweg), Aussehen in `ClaimSite`. Preise schwanken über `Demand`; `Market` ohne `demand` hat feste Preise.
 - Alles Benutzbare in der Welt ist ein `Interactable` mit Handlungen auf E und F.
 - Schneedecke auf Gebäuden steuert die globale Shader-Variable `snow_cover`.

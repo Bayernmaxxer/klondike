@@ -16,7 +16,8 @@ Jeder Meilenstein ist für sich spielbar. Du kannst nach jedem aufhören, umplan
 | **M5** Wildnis | Pferd, Wälder und Berge, Karte mit Nebel, Höhlen, Jagd, Kampf | Lohnt sich das Erkunden? |
 | **M6** Eigenes Geld | Claims, Schacht im Permafrost, Preise nach Angebot und Nachfrage, ein Geschäft mit Angestellten | Ist Reichwerden spannend, nicht nur Zahlenpflege? |
 | **Kino und Entdecken** (Wunsch, 31.12.2026) | Vorspann, Kamerafahrten zu neuen Orten, Kinokamera (C), Bildlook, Titelbild, eigene Musik, 10 Fundorte mit Raben als Wegweiser und Schatzkarte | Fühlt es sich nach Abenteuer an? |
-| **M7** Gesellschaft | Mounties, Gesetz, Ruf, Tr'ochëk und Handel mit Tr'ondëk Hwëch'in, Tagish und Tlingit | Wirken die Menschen glaubwürdig und respektvoll? |
+| **M7a** Gesetz und Begegnungen | Buße, Holzsägen, Ansehen mit Folgen, Fremde unterwegs | Sind die Begegnungen spannend und nicht zu häufig? |
+| **M7b** Völker | Tr'ochëk und Handel mit Tr'ondëk Hwëch'in, Tagish und Tlingit | Wirken die Menschen glaubwürdig und respektvoll? |
 | **M8** Große Welt | Nacheinander: Yukon River (Kanu, Dampfer), Chilkoot Pass, hoher Norden (Inuit, Hundeschlitten, Polarlicht), weitere Geschäfte, Feinschliff | Region für Region |
 
 ## Änderungen gegenüber deinem ersten Plan

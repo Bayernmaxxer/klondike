@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://0xmmmww818rs"
+path="res://.godot/imported/greta.dialogue-376ab13f942df52f6b8d3e66f6d8c4b3.tres"
+
+[deps]
+
+source_file="res://data/dialogs/greta.dialogue"
+dest_files=["res://.godot/imported/greta.dialogue-376ab13f942df52f6b8d3e66f6d8c4b3.tres"]
+
+[params]
+
+defaults=true

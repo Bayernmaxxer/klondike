@@ -38,6 +38,7 @@ var hunting := Hunting.new()
 var cave := Cave.new()
 var claims := ClaimsWorld.new()
 var finds := FindsWorld.new()
+var encounters := Encounters.new()
 var cinema := Cinema.new()
 var score := Score.new()
 ## Vorspann und Ankunftsfahrten. Das Startbild schaltet sie ein, Tests laufen ohne.
@@ -242,6 +243,8 @@ func _start_town() -> void:
 	talk.shop_requested = _open_shop
 	talk.ride_requested = _ride_to_creek
 	talk.horse_bought = horse.buy
+	talk.wood_requested = _saw_wood
+	talk.hint_source = func() -> String: return finds.hint(region.player.global_position)
 	region.town.populate(state)
 	region.add_child(horse)
 	horse.setup(region, state)
@@ -272,6 +275,9 @@ func _start_wild() -> void:
 		return not (_menu.visible or _window or _conversation or _is_working() or horse.is_ridden)
 	hunting.message.connect(hud.say)
 	hunting.shot.connect(sounds.play.bind("shot", 0.9, 0.03))
+	hunting.shot.connect(func() -> void:
+		if Law.shot_fired(state, region.player.global_position):
+			hud.say("In der Stadt wird nicht geschossen! Constable Pike schreibt %s Buße auf." % Market.money(Law.SHOT_FINE)))
 	hunting.reloaded.connect(sounds.play.bind("reload", 0.5))
 	hunting.struck.connect(sounds.play.bind("chop", 0.4))
 	hunting.hurt.connect(hud.flash_wound)
@@ -296,6 +302,12 @@ func _start_wild() -> void:
 	finds.gold_found.connect(func(_grams: float) -> void: sounds.play("gold", 0.9))
 	finds.progress_worth_saving.connect(save)
 	finds.ravens.called.connect(func(distance: float) -> void: sounds.play("raven", 0.5 * (1.0 - smoothstep(30.0, 420.0, distance)), 0.12))
+	region.add_child(encounters)
+	encounters.setup(region, state)
+	encounters.is_free = func() -> bool:
+		return _is_calm() and not (_menu.visible or _window or _conversation or _resting)
+	encounters.talk_requested.connect(func(stranger: Stranger) -> void:
+		_start_talk(stranger.id, stranger.info.get("called", stranger.info["name"]), stranger, true))
 	region.add_child(claims)
 	claims.setup(region, state)
 	claims.message.connect(hud.say)
@@ -350,8 +362,8 @@ func _start_talk(id: String, speaker: String, who: Node3D, at_work: bool) -> voi
 func _end_talk() -> void:
 	_conversation = null
 	_talk_light.hide()
-	if _talking is Resident:
-		(_talking as Resident).partner = null
+	if _talking is Resident or _talking is Stranger:
+		_talking.set("partner", null)
 	_talking = null
 	region.player.work_facing = NAN
 	region.camera_rig.close_up = Callable()
@@ -365,7 +377,7 @@ func _end_talk() -> void:
 
 ## Schräg von vorn auf das Gesicht des Gegenübers, möglichst ohne Pfosten im Bild.
 func _talk_camera() -> Transform3D:
-	var model: PlayerModel = region.post.trader if _talking == region.post.trader else (_talking as Resident).get_child(0)
+	var model: PlayerModel = region.post.trader if _talking == region.post.trader else _talking.get_child(0)
 	var face := model.bone_transform("Head").origin + Vector3.UP * 0.07
 	if _talk_eye.is_finite():
 		return Transform3D(Basis.IDENTITY, face + _talk_eye).looking_at(face + Vector3.DOWN * 0.3)
@@ -392,6 +404,22 @@ func _sleep_in_hotel() -> void:
 	state.cents -= ROOM_CENTS
 	state.changed.emit()
 	_sleep(true)
+
+
+## Buße abarbeiten: ein paar Stunden an der Säge hinter der Wache.
+func _saw_wood() -> void:
+	if _resting or state.fine <= 0:
+		return
+	_resting = true
+	sounds.play("chop", 0.7)
+	hud.fade_through(func() -> void:
+		var hours := Law.work_hours(state)
+		life.sleep_through(hours, true)
+		state.vitals.food = maxf(10.0, state.vitals.food - hours * 1.5)
+		state.fine = 0
+		_resting = false
+		save()
+		hud.say("Nach %d Stunden an der Säge bist du mit der Polizei quitt." % ceili(hours)))
 
 
 func _ride_to_creek() -> void:
@@ -441,6 +469,7 @@ func _open_shop(prices: String) -> void:
 	var market := Market.load_from("res://data/prices/%s.json" % prices)
 	market.demand = state.demand
 	market.place = prices
+	market.favor = Law.price_factor(state.fame.get("traders", 0))
 	var shop := ShopWindow.new(state, market, title)
 	shop.traded.connect(save)
 	shop.traded.connect(sounds.play.bind("coins", 0.6))
@@ -526,7 +555,7 @@ func _find_options() -> Array[Dictionary]:
 	var here := region.player.global_position
 	var best: Interactable = null
 	var nearest := INF
-	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + quest_world.interactables + cave.interactables + claims.interactables + finds.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
+	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + quest_world.interactables + cave.interactables + claims.interactables + finds.interactables + encounters.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
 		var distance := entry.position.distance_to(here)
 		if distance < entry.radius and distance < nearest and not (entry.options.call() as Array).is_empty():
 			nearest = distance

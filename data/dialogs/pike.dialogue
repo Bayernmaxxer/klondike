@@ -4,8 +4,12 @@ if talk.at("patrol", 1)
 	- Niemanden. Nur ein kaltes Lagerfeuer und alte Spuren.
 		Pike: Gut. Lieber ein kaltes Feuer als ein kalter Mann. Hier ist dein Lohn.
 	do talk.finish("patrol")
+elif talk.fine() > 0
+	Pike: {{talk.name}}. Über deine Buße müssen wir reden. {{talk.fine_text()}}, weil du in der Stadt geschossen hast.
 elif talk.first()
 	Pike: Constable Pike, North-West Mounted Police. Eine Regel vorweg: In Dawson trägt niemand einen Revolver. Dafür schläft hier jeder ruhig.
+elif talk.fame("police") < 0
+	Pike: Dich behalte ich im Auge.
 elif talk.fame("police") >= 2
 	Pike: {{talk.name}}. Gut, dass es Leute wie dich gibt.
 else
@@ -13,6 +17,24 @@ else
 => menu
 
 ~ menu
+- Ich zahle die Buße. ({{talk.fine_text()}}) [if talk.fine() > 0 and talk.can_pay(talk.fine()) /]
+	do talk.pay_fine()
+	Pike: Damit ist die Sache erledigt. Geschossen wird draußen, nicht hier.
+	=> menu
+- Ich habe kein Geld. Was jetzt? ({{talk.work_text()}} Holz sägen) [if talk.fine() > 0 /]
+	Pike: Hinter der Wache liegt ein Berg Stämme, und unsere Öfen gehen nie aus. Die Säge hängt an der Wand.
+	- Gib her.
+		do talk.saw_wood()
+		Pike: Handschuhe an. Und wenn du fertig bist, sind wir quitt.
+		=> END
+	- Ich überlege es mir.
+		Pike: Überleg nicht zu lange.
+	=> menu
+- Ich wurde draußen überfallen. [if talk.can_report() /]
+	Pike: Dunkler Mantel, roter Schal? Dann war es Crane. Du bist nicht der Erste.
+	do talk.report()
+	Pike: Danke, dass du es meldest. Die meisten schämen sich und schweigen.
+	=> menu
 - Kann ich helfen? [if talk.is_open("patrol") /]
 	Pike: Tatsächlich. Am oberen Eldorado hat man Rauch gesehen, seither nichts mehr. Ich kann hier nicht weg.
 	- Ich sehe nach.
@@ -21,7 +43,7 @@ else
 	- Das ist mir zu weit.
 		Pike: Ehrliche Antwort. Das ist mir lieber als Heldenmut.
 	=> menu
-- Ich möchte meinen Claim eintragen. (25,00 $) [if talk.has_staked() /]
+- Ich möchte meinen Claim eintragen. (25,00 $) [if talk.has_staked() and talk.fine() <= 0 /]
 	if talk.can_pay(2500)
 		do talk.record_claim()
 		Pike: Zehn Dollar für den Schürferschein, fünfzehn für die Eintragung. Unterschreib hier. Nein, hier.

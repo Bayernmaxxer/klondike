@@ -1,0 +1,30 @@
+~ start
+if talk.first()
+	Moreau: Constable Moreau, auf Streife. Drei Tage durch den Schnee, und du bist der erste Mensch, der nicht verloren gegangen ist. Oder?
+elif talk.fine() > 0
+	Moreau: Warte. Auf meiner Liste steht dein Name. {{talk.fine_text()}} Buße, noch offen.
+else
+	Moreau: {{talk.greeting()}} Alles in Ordnung bei dir?
+=> menu
+
+~ menu
+- Ich zahle die Buße. ({{talk.fine_text()}}) [if talk.fine() > 0 and talk.can_pay(talk.fine()) /]
+	do talk.pay_fine()
+	Moreau: Gut. Ich streiche den Eintrag. So einfach kann das sein.
+	=> menu
+- Ich wurde überfallen. [if talk.can_report() /]
+	Moreau: Ein Mann mit rotem Schal? Den suchen wir schon. Beschreib ihn mir genau.
+	do talk.report()
+	Moreau: Das hilft. Nimm das als Dank. Den Rest erledigen wir.
+	=> menu
+- Hast du etwas Warmes? [if talk.is_cold() /]
+	do talk.warm_up()
+	Moreau: Tee. Schwarz, süß und so heiß, dass er wehtut. Trink.
+	=> menu
+- Wie wird das Wetter?
+	Moreau: {{talk.forecast()}}
+	=> menu
+- Was gibt es Neues?
+	Moreau: {{talk.rumor()}}
+	=> menu
+- Gute Wache. => END

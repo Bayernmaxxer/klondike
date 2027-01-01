@@ -12,6 +12,8 @@ var wanted := {}
 ## Angebot und Nachfrage, null = feste Preise.
 var demand: Demand
 var place := ""
+## Rabatt oder Aufschlag nach Ansehen, gilt nur beim Kaufen.
+var favor := 1.0
 
 
 static func load_from(path: String) -> Market:
@@ -29,14 +31,14 @@ func gold_value(grams: float) -> int:
 
 
 func price(id: String) -> int:
-	return maxi(1, roundi(int(goods[id]) * _factor(id)))
+	return maxi(1, roundi(int(goods[id]) * _factor(id) * favor))
 
 
 ## Was der Händler für ein gebrauchtes Ding zahlt.
 func offer(id: String) -> int:
 	if wanted.has(id):
 		return maxi(1, floori(int(wanted[id]) * _factor(id)))
-	return floori(price(id) * sell_share / bundle(id)) if goods.has(id) else 0
+	return floori(roundi(int(goods[id]) * _factor(id)) * sell_share / bundle(id)) if goods.has(id) else 0
 
 
 ## So viele Stück gibt es für einen Kaufpreis.

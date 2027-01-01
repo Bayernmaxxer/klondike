@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://do1jd3i633a6o"
+path="res://.godot/imported/moreau.dialogue-76ad4640b88f2c081c760ff783d9397d.tres"
+
+[deps]
+
+source_file="res://data/dialogs/moreau.dialogue"
+dest_files=["res://.godot/imported/moreau.dialogue-76ad4640b88f2c081c760ff783d9397d.tres"]
+
+[params]
+
+defaults=true

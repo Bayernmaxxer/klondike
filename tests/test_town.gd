@@ -46,13 +46,16 @@ func test_every_dialogue_can_be_played_to_the_end() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 11
 	var files := Array(DirAccess.get_files_at(FOLDER)).filter(func(name: String) -> bool: return name.ends_with(".dialogue"))
-	assert_eq(files.size(), 13)
+	assert_eq(files.size(), 17)
 	for file: String in files:
 		var resource: DialogueResource = load(FOLDER + file)
 		var ended := 0
 		for round_number in 12:
 			before_each()
 			state.cents = random.randi_range(0, 3000)
+			state.fine = [0, 500].pick_random()
+			state.flags["silas"] = ["", "robbed", "reported"].pick_random()
+			state.flags["lund"] = ["", "helped", "left", "thanked"].pick_random()
 			state.gold = random.randf_range(0.0, 12.0)
 			state.vitals.health = random.randf_range(20.0, 100.0)
 			for item: String in ["doctor_bag", "nails", "bread"]:

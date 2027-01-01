@@ -191,3 +191,32 @@ func test_claim_from_post_to_gold() -> void:
 	assert_true(game._window is ClaimWindow)
 	game._window.close()
 	await wait_process_frames(2)
+
+
+func test_z_strangers_stand_on_the_way_and_talk() -> void:
+	game.encounters.enabled = false
+	game.state.clock.hours = 60.0
+	game.region.travel_to_point(560.0, -60.0)
+	assert_true(game.encounters.appear("silas"))
+	var stranger := game.encounters.stranger
+	assert_eq(game.region.data.water_depth_at(stranger.global_position.x, stranger.global_position.z), 0.0)
+	game.region.travel_to_point(stranger.global_position.x + 2.0, stranger.global_position.z)
+	game.encounters._talk()
+	assert_not_null(game._conversation)
+	assert_eq(Encounters.met(game.state, "silas"), 1)
+	game._conversation.close()
+	await wait_process_frames(2)
+	assert_null(game._conversation)
+	assert_null(stranger.partner)
+	game.encounters.leave()
+	assert_null(game.encounters.stranger)
+	assert_eq(game.encounters.interactables.size(), 0)
+
+
+func test_z_sawing_wood_settles_the_fine() -> void:
+	game.state.fine = 500
+	var before := game.state.clock.hours
+	game._saw_wood()
+	await wait_until(func() -> bool: return game.state.fine == 0, 6.0)
+	assert_eq(game.state.fine, 0)
+	assert_gt(game.state.clock.hours, before + 4.5)

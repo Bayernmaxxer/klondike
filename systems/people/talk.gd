@@ -7,6 +7,9 @@ var afterwards := Callable()
 var shop_requested := Callable()
 var ride_requested := Callable()
 var horse_bought := Callable()
+## Liefert einen Hinweis auf den nächsten unentdeckten Ort oder "".
+var hint_source := Callable()
+var wood_requested := Callable()
 ## Kurze Rückmeldung für den Spieler ("+2,50 $").
 var notice := Callable()
 
@@ -160,6 +163,65 @@ func fame(group: String) -> int:
 
 func change_fame(group: String, amount: int) -> void:
 	state.fame[group] = fame(group) + amount
+
+
+func fine() -> int:
+	return state.fine
+
+
+func fine_text() -> String:
+	return Market.money(state.fine)
+
+
+func pay_fine() -> void:
+	if Law.pay(state):
+		_tell("Buße bezahlt")
+
+
+func work_text() -> String:
+	return "%d Stunden" % ceili(Law.work_hours(state))
+
+
+## Nach dem Gespräch geht es an die Säge.
+func saw_wood() -> void:
+	afterwards = wood_requested
+
+
+func rob(share: float) -> void:
+	state.cents -= int(state.cents * share)
+	state.gold -= state.gold * share
+	state.changed.emit()
+	_tell("Die Beute ist weg")
+
+
+func hurt(amount: float) -> void:
+	state.vitals.health = maxf(5.0, state.vitals.health - amount)
+	state.vitals.warmth = maxf(5.0, state.vitals.warmth - amount)
+
+
+func gift_gold(grams: float) -> void:
+	state.add_gold(grams)
+	state.changed.emit()
+	_tell("+ " + Market.weight(grams) + " Gold")
+
+
+## Nur einmal, egal bei welchem Polizisten.
+func can_report() -> bool:
+	return flag("silas") in ["robbed", "fled", "chased"]
+
+
+func report() -> void:
+	set_flag("silas", "reported")
+	change_fame("police", 1)
+	earn(400)
+
+
+func has_hint() -> bool:
+	return hint_source.is_valid() and hint_source.call() != ""
+
+
+func hint() -> String:
+	return hint_source.call() if hint_source.is_valid() else ""
 
 
 func flag(key: String) -> String:

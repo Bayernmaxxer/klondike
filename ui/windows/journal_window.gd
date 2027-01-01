@@ -37,6 +37,8 @@ func _init(state: GameState, quests: QuestLog, way: Callable) -> void:
 	var words: Array[String] = []
 	for group: String in GROUPS:
 		words.append("%s: %s" % [GROUPS[group], fame_word(state.fame.get(group, 0))])
+	if state.fine > 0:
+		words.append("Offene Buße: %s. Zahl sie bei Constable Pike oder säg dafür Holz." % Market.money(state.fine))
 	add_row("Ansehen", "\n".join(words), [])
 	add_row("Bisher", "%d Pfannen gewaschen, %s Gold gefunden, beste Pfanne %s\n%s verdient, %d von %d Aufträgen erledigt" % [
 		state.stats["pans"], Market.weight(state.stats["gold"]), Market.weight(state.stats["best"]),

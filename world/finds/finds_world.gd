@@ -57,6 +57,23 @@ static func map_pieces(state: GameState) -> int:
 	return data().keys().filter(func(id: String) -> bool: return data()[id].get("map", false) and is_done(state, id)).size()
 
 
+## Wegbeschreibung zum nächsten unentdeckten Ort, "" wenn alles gefunden ist.
+func hint(here: Vector3) -> String:
+	var nearest := INF
+	var goal := Vector3.ZERO
+	for id: String in spots:
+		var spot: Vector3 = spots[id]
+		var distance := Vector2(spot.x - here.x, spot.z - here.z).length()
+		if not has_seen(_state, id) and is_open(id) and distance < nearest:
+			nearest = distance
+			goal = spot
+	if nearest == INF:
+		return ""
+	var names := ["Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten"]
+	var turn := atan2(goal.x - here.x, here.z - goal.z)
+	return "Geh nach %s, etwa %d Meter. Da steht etwas, das nicht von allein dort hingekommen ist." % [names[posmod(roundi(turn / (PI / 4.0)), 8)], maxi(50, roundi(nearest / 50.0) * 50)]
+
+
 ## Der Schatzort zählt erst, wenn die Karte vollständig ist.
 func is_open(id: String) -> bool:
 	return not data()[id].get("needs_map", false) or map_pieces(_state) >= MAP_PIECES
