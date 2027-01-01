@@ -1,0 +1,430 @@
+class_name Interiors
+extends Node3D
+## Innenräume der Häuser und die Häuser, die man kaufen kann. Ein Raum wird erst beim Eintreten gebaut, tief unter der
+## Landschaft, und beim Hinausgehen wieder abgeräumt. Beschreibung in data/interiors.
+
+signal message(text: String)
+signal sleep_requested
+signal room_requested
+signal meal_requested
+signal chest_requested(house: String)
+signal talk_requested(resident: Resident, model: PlayerModel)
+signal bought
+signal progress_worth_saving
+
+const ROOMS := "res://data/interiors/rooms.json"
+const HOUSES := "res://data/interiors/houses.json"
+const DEPTH := -420.0
+const DRINK_CENTS := 25
+
+static var _rooms := {}
+static var _houses := {}
+
+var fade := Callable()
+var interactables: Array[Interactable] = []
+## Kennung des Raums, in dem die Figur gerade ist ("dawson/store", "house/west"). Leer = draußen.
+var inside := ""
+
+var _region: CreekRegion
+var _state: GameState
+var _doors: Array[Interactable] = []
+var _room: Node3D
+var _way_out := Vector3.ZERO
+var _out_turn := 0.0
+var _busy := false
+var _panes := StandardMaterial3D.new()
+var _day_lights: Array[OmniLight3D] = []
+var _people: Array[PlayerModel] = []
+var _time := 0.0
+var _line := 0
+
+
+static func rooms() -> Dictionary:
+	if _rooms.is_empty():
+		_rooms = JSON.parse_string(FileAccess.get_file_as_string(ROOMS))
+	return _rooms
+
+
+static func houses() -> Dictionary:
+	if _houses.is_empty():
+		_houses = JSON.parse_string(FileAccess.get_file_as_string(HOUSES))
+	return _houses
+
+
+static func owns(state: GameState, id: String) -> bool:
+	return state.stashes.has(id)
+
+
+func setup(region: CreekRegion, state: GameState) -> void:
+	_region = region
+	_state = state
+	_panes.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for town: Town in region.towns():
+		for id: String in town.building_ids():
+			var key := "%s/%s" % [town.file.get_file().get_basename(), id]
+			if rooms()["doors"].has(key):
+				town.add_room(id, _town_options.bind(town, id, key))
+	for id: String in houses():
+		if houses()[id]["region"] == region.id:
+			_add_house(id)
+	interactables.assign(_doors)
+
+
+func outside() -> Vector3:
+	return _way_out
+
+
+## Häuser der Figur und die, die zu haben sind, für die Karte.
+func marks() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id: String in houses():
+		if houses()[id]["region"] == _region.id and (owns(_state, id) or _state.flags.has("seen_house_" + id)):
+			result.append({"x": float(houses()[id]["x"]), "z": float(houses()[id]["z"]), "kind": "house" if owns(_state, id) else "sale"})
+	return result
+
+
+func buy(id: String) -> void:
+	var info: Dictionary = houses()[id]
+	if owns(_state, id) or _state.cents < info["cents"]:
+		return
+	_state.cents -= int(info["cents"])
+	_state.stashes[id] = {}
+	_state.changed.emit()
+	(get_node(id).get_node("Sale") as Node3D).hide()
+	bought.emit()
+	message.emit("%s gehört jetzt dir! Bett, Ofen und Truhe inklusive." % info["name"])
+	progress_worth_saving.emit()
+
+
+func enter(key: String, door: Vector3, turn: float) -> void:
+	leave()
+	inside = key
+	_way_out = door
+	_out_turn = turn
+	var kind: String = houses()[key.get_slice("/", 1)]["room"] if key.begins_with("house/") else rooms()["doors"][key]
+	var info: Dictionary = rooms()["rooms"][kind]
+	_build(info)
+	if key.begins_with("house/"):
+		_add_home(key.get_slice("/", 1), info)
+	else:
+		_add_people(key, info)
+		_add_service(info)
+	_region.set_indoors(true)
+	var size: Array = info["size"]
+	var player := _region.player
+	player.global_position = _room.position + Vector3(0, 0.05, size[1] / 2.0 - 1.9)
+	player.velocity = Vector3.ZERO
+	player.reset_physics_interpolation()
+	player.model.rotation.y = PI
+	_region.camera_rig.yaw = 0.0
+	_region.camera_rig.pitch = -0.12
+	_region.camera_rig.snap()
+
+
+func leave() -> void:
+	if inside.is_empty():
+		return
+	inside = ""
+	_region.set_indoors(false)
+	_room.queue_free()
+	_room = null
+	_people.clear()
+	_day_lights.clear()
+	interactables.assign(_doors)
+	_region.travel_to_point(_way_out.x, _way_out.z)
+	_region.player.model.rotation.y = _out_turn
+	_region.camera_rig.yaw = _out_turn + PI
+
+
+func _pass(action: Callable) -> void:
+	if _busy or _region.player.horse or _region.player.canoe:
+		return
+	_busy = true
+	fade.call(func() -> void:
+		action.call()
+		_busy = false)
+
+
+## Handlungen an der Tür eines Hauses in der Siedlung.
+func _town_options(town: Town, id: String, key: String) -> Array[Dictionary]:
+	var is_open: bool = rooms()["always"].has(rooms()["doors"][key])
+	var hour := _state.clock.hour()
+	if not is_open:
+		for resident: Resident in town.residents.values():
+			if resident.info["spots"][resident.spot_name]["at"] == id and resident.spot_name != "home":
+				is_open = true
+	if not is_open and hour > 7.5 and hour < 19.0:
+		is_open = true
+	if not is_open:
+		return [{"text": "Geschlossen", "call": func() -> void: pass, "enabled": false, "note": "Morgens ist wieder jemand da."}]
+	var node := town.building(id)
+	var door := town.door_of(id)
+	return [{"text": "Hineingehen", "call": _pass.bind(enter.bind(key, door + node.global_basis.z * 1.2, node.global_rotation.y))}]
+
+
+func _add_house(id: String) -> void:
+	var info: Dictionary = houses()[id]
+	var half := Vector2(info["half"][0], info["half"][1])
+	var turn := deg_to_rad(info["turn"])
+	var top := -INF
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2.ZERO]:
+		var spot := Vector2(info["x"], info["z"]) + (corner * half).rotated(-turn)
+		top = maxf(top, _region.data.height_at(spot.x, spot.y))
+	var node := Node3D.new()
+	node.name = id
+	node.position = Vector3(info["x"], top + 0.05, info["z"])
+	node.rotation.y = turn
+	add_child(node)
+	Props.spawn(info["model"], node)
+	Props.spawn("woodpile", node, Vector3(half.x + 0.9, 0, -0.4), PI / 2.0)
+	Props.block(node, Vector3(0, info["height"] / 2.0 - 0.3, 0), Vector3(half.x * 2, info["height"] + 0.6, half.y * 2))
+	var porch := 1.95 if info["model"] == "log_house" else 0.75
+	var high := 0.18 if info["model"] == "log_house" else 0.07
+	Props.block(node, Vector3(0, high - 0.5, half.y + porch / 2.0), Vector3(half.x * 2, 1.0, porch))
+	var slope := atan2(high + 0.12, 1.1)
+	Props.block(node, Vector3(0, high - 0.5 * cos(slope) - 0.5 * (high + 0.12), half.y + porch + 0.45), Vector3(half.x * 2, 1.0, 1.25), Vector3(slope, 0, 0))
+	var sale := Node3D.new()
+	sale.name = "Sale"
+	sale.position = Vector3(-half.x - 0.6, 0, half.y + porch + 1.0)
+	node.add_child(sale)
+	Props.spawn("claim_post", sale)
+	var label := Label3D.new()
+	label.text = "ZU VERKAUFEN\n%s" % Market.money(info["cents"])
+	label.font_size = 52
+	label.pixel_size = 0.004
+	label.modulate = Color(0.95, 0.88, 0.70)
+	label.outline_size = 12
+	label.position = Vector3(0, 1.9, 0)
+	label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	label.visibility_range_end = 60.0
+	sale.add_child(label)
+	sale.visible = not owns(_state, id)
+	if info["model"] == "cabin":
+		Smoke.add(node, Vector3(1.2, 4.0, -0.8))
+	else:
+		Smoke.add(node, Vector3(2.2, 5.4, -1.2))
+	var door := node.to_global(Vector3(info["door"], 0, half.y + 0.8))
+	_doors.append(Interactable.new(door, 2.3, _house_options.bind(id, node.to_global(Vector3(info["door"], 0, half.y + porch + 1.3)), turn)))
+
+
+func _house_options(id: String, out: Vector3, turn: float) -> Array[Dictionary]:
+	var info: Dictionary = houses()[id]
+	var go := _pass.bind(enter.bind("house/" + id, out, turn))
+	if owns(_state, id):
+		return [{"text": "Nach Hause gehen", "call": go}]
+	var can: bool = _state.cents >= info["cents"]
+	return [{"text": "%s kaufen (%s)" % [info["name"], Market.money(info["cents"])], "call": buy.bind(id), "enabled": can,
+		"note": info["text"] if can else "%s Dir fehlen noch %s." % [info["text"], Market.money(int(info["cents"]) - _state.cents)]},
+		{"text": "Erst einmal ansehen", "call": go}]
+
+
+func _add_home(id: String, info: Dictionary) -> void:
+	var mine := owns(_state, id)
+	for entry: Array in [["bed", "Schlafen", func() -> void: sleep_requested.emit()], ["stove", "Kochen und essen", func() -> void: meal_requested.emit()],
+			["chest", "Truhe öffnen", func() -> void: chest_requested.emit(id)]]:
+		var at: Array = info[entry[0]]
+		_offer(Vector3(at[0], 0, at[1]), 1.5, func() -> Array[Dictionary]:
+			return [{"text": entry[1], "call": entry[2], "enabled": owns(_state, id), "note": "" if owns(_state, id) else "Das geht erst, wenn das Haus dir gehört."}])
+	if not mine:
+		message.emit("%s: %s" % [houses()[id]["name"], Market.money(houses()[id]["cents"])])
+
+
+func _add_service(info: Dictionary) -> void:
+	match info.get("service", ""):
+		"drink":
+			_offer(Vector3(-3.6, 0, -2.3), 1.9, func() -> Array[Dictionary]:
+				return [{"text": "Heißer Grog (%s)" % Market.money(DRINK_CENTS), "call": _drink, "enabled": _state.cents >= DRINK_CENTS, "note": "Wärmt von innen. Mehr verspricht niemand."}])
+		"room":
+			_offer(Vector3(info["things"].filter(func(t: Array) -> bool: return t[0] == "bed")[0][1], 0, -1.6), 1.8, func() -> Array[Dictionary]:
+				return [{"text": "Hier übernachten (%s)" % Market.money(Game.ROOM_CENTS), "call": func() -> void: room_requested.emit(), "enabled": _state.cents >= Game.ROOM_CENTS, "note": "Warm, trocken und ein richtiges Bett."}])
+
+
+func _drink() -> void:
+	_state.cents -= DRINK_CENTS
+	_state.vitals.warmth = minf(100.0, _state.vitals.warmth + 25.0)
+	_state.changed.emit()
+	message.emit(["Heiß, süß und stärker als gedacht.", "Jemand prostet dir zu. Du kennst ihn nicht. Jetzt schon.", "Der zweite Schluck schmeckt besser als der erste."][_line % 3])
+	_line += 1
+
+
+## Wer laut Tagesablauf gerade hier ist, steht drinnen. Dazu kommen namenlose Gäste.
+func _add_people(key: String, info: Dictionary) -> void:
+	var id := key.get_slice("/", 1)
+	var seats: Array = info.get("seats", []).duplicate()
+	for town: Town in _region.towns():
+		if town.file.get_file().get_basename() != key.get_slice("/", 0):
+			continue
+		for resident: Resident in town.residents.values():
+			if resident.info["spots"][resident.spot_name]["at"] != id:
+				continue
+			var is_owner: bool = resident.info["spots"].get("work", {}).get("at", "") == id
+			var at: Array = info["owner"] + ["stand"] if is_owner or seats.is_empty() else seats.pop_front()
+			var model := _person(resident.info["kind"], resident.info["look"], at)
+			_offer(model.position, 2.4, func() -> Array[Dictionary]:
+				return [{"text": "Mit %s sprechen" % resident.info["name"], "call": func() -> void: talk_requested.emit(resident, model)}])
+	for guest: Dictionary in info.get("guests", []):
+		var model := _person(guest["kind"], guest["look"], guest["at"])
+		_offer(model.position, 1.9, func() -> Array[Dictionary]:
+			return [{"text": "Ansprechen", "call": func() -> void:
+				message.emit("„%s“" % guest["lines"][_line % (guest["lines"] as Array).size()])
+				_line += 1}])
+
+
+func _person(kind: String, look: Dictionary, at: Array) -> PlayerModel:
+	var model := PlayerModel.new()
+	model.kind = kind
+	model.look = look
+	_room.add_child(model)
+	model.position = Vector3(at[0], 0, at[1])
+	model.rotation.y = deg_to_rad(at[2])
+	model.set_pose(at[3])
+	if at[3] != "sit":
+		Props.block(_room, model.position + Vector3.UP * 0.9, Vector3(0.45, 1.8, 0.45))
+	for i in 40:
+		model.advance(0.0, 0.05)
+	_people.append(model)
+	return model
+
+
+func _offer(at: Vector3, radius: float, options: Callable) -> void:
+	interactables.append(Interactable.new(_room.position + at, radius, options))
+
+
+func _build(info: Dictionary) -> void:
+	var wide: float = info["size"][0]
+	var deep: float = info["size"][1]
+	var high: float = info.get("height", 3.1)
+	_room = Node3D.new()
+	add_child(_room)
+	_room.global_position = Vector3(_way_out.x, DEPTH, _way_out.z)
+	interactables.clear()
+	var wall: String = info["wall"]
+	Furniture.box(_room, Vector3(0, -0.1, 0), Vector3(wide, 0.2, deep), info["floor"])
+	Furniture.box(_room, Vector3(0, high + 0.05, 0), Vector3(wide, 0.1, deep), "Planks")
+	for i in int(deep / 1.9):
+		Furniture.box(_room, Vector3(0, high - 0.08, -deep / 2.0 + 1.0 + i * 1.9), Vector3(wide, 0.18, 0.16), "Wood")
+	for side: float in [-1.0, 1.0]:
+		_wall(Vector3(side * (wide / 2.0 + 0.06), high / 2.0, 0), Vector3(0.12, high, deep), wall)
+		_wall(Vector3(0, high / 2.0, side * (deep / 2.0 + 0.06)), Vector3(wide + 0.24, high, 0.12), wall)
+		Furniture.box(_room, Vector3(side * (wide / 2.0 - 0.02), 0.09, 0), Vector3(0.04, 0.18, deep), "Wood")
+		Furniture.box(_room, Vector3(0, 0.09, side * (deep / 2.0 - 0.02)), Vector3(wide, 0.18, 0.04), "Wood")
+		_window(Vector3(side * (wide * 0.32), 1.65, deep / 2.0 - 0.01), PI)
+	if wall == "Wood":
+		# Blockhaus: runde Stämme statt glatter Wand
+		for side: float in [-1.0, 1.0]:
+			for i in int(high / 0.28):
+				_log(Vector3(side * wide / 2.0, 0.14 + i * 0.28, 0), deep, true)
+				if side < 0.0:
+					_log(Vector3(0, 0.14 + i * 0.28, -deep / 2.0), wide, false)
+	Props.block(_room, Vector3(0, -0.5, 0), Vector3(wide + 2, 1.0, deep + 2))
+	Props.block(_room, Vector3(0, high + 0.5, 0), Vector3(wide + 2, 1.0, deep + 2))
+	# Tür in der Mitte der Vorderwand
+	Furniture.box(_room, Vector3(0, 1.05, deep / 2.0 - 0.02), Vector3(1.0, 2.1, 0.06), "Planks")
+	for x: float in [-0.56, 0.56]:
+		Furniture.box(_room, Vector3(x, 1.08, deep / 2.0 - 0.04), Vector3(0.1, 2.16, 0.1), "Wood")
+	Furniture.box(_room, Vector3(0, 2.18, deep / 2.0 - 0.04), Vector3(1.22, 0.1, 0.1), "Wood")
+	Furniture.box(_room, Vector3(0.38, 1.0, deep / 2.0 - 0.08), Vector3(0.05, 0.12, 0.06), "Metal")
+	_offer(Vector3(0, 0, deep / 2.0 - 0.6), 1.6, func() -> Array[Dictionary]:
+		return [{"text": "Hinausgehen", "call": _pass.bind(leave)}])
+	for thing: Array in info["things"]:
+		Furniture.add(_room, thing)
+	for at: Array in info["lamps"]:
+		_lamp(Vector3(at[0], high - 0.65, at[1]))
+	Props.merge(_room, 1000.0)
+	_show_day()
+
+
+func _wall(center: Vector3, size: Vector3, kind: String) -> void:
+	Furniture.box(_room, center, size, kind)
+	Props.block(_room, center, size + Vector3(0.2, 0, 0.2))
+
+
+func _log(center: Vector3, length: float, along_z: bool) -> void:
+	var part := MeshInstance3D.new()
+	var shape := CylinderMesh.new()
+	shape.top_radius = 0.15
+	shape.bottom_radius = 0.15
+	shape.height = length
+	shape.radial_segments = 8
+	shape.rings = 1
+	part.mesh = shape
+	part.set_surface_override_material(0, Props.material("Wood"))
+	part.position = center
+	part.rotation = Vector3(PI / 2.0, 0, 0) if along_z else Vector3(0, 0, PI / 2.0)
+	_room.add_child(part)
+
+
+func _window(center: Vector3, turn: float) -> void:
+	var node := Node3D.new()
+	node.position = center
+	node.rotation.y = turn
+	_room.add_child(node)
+	var pane := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.95, 1.05)
+	pane.mesh = quad
+	pane.set_surface_override_material(0, _panes)
+	pane.position.z = 0.02
+	node.add_child(pane)
+	for x: float in [-0.5, 0.0, 0.5]:
+		Furniture.box(node, Vector3(x, 0, 0.04), Vector3(0.09 if x != 0.0 else 0.04, 1.16, 0.06), "Wood")
+	for y: float in [-0.56, 0.0, 0.56]:
+		Furniture.box(node, Vector3(0, y, 0.04), Vector3(1.1, 0.09 if y != 0.0 else 0.04, 0.06), "Wood")
+	var light := OmniLight3D.new()
+	light.omni_range = 6.0
+	light.position = center + Vector3(0, 0.1, -0.8)
+	_room.add_child(light)
+	_day_lights.append(light)
+
+
+func _lamp(at: Vector3) -> void:
+	Props.spawn("lantern", _room, at + Vector3.DOWN * 0.1)
+	Furniture.box(_room, at + Vector3.UP * 0.45, Vector3(0.015, 0.5, 0.015), "Metal")
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.74, 0.44)
+	light.light_energy = 1.25
+	light.omni_range = 7.5
+	light.omni_attenuation = 0.9
+	light.position = at + Vector3.DOWN * 0.25
+	light.add_to_group("flicker")
+	_room.add_child(light)
+
+
+## Was vor dem Fenster zu sehen ist: helles Schneelicht, Abendrot oder Nacht.
+func _show_day() -> void:
+	var sun := clampf(_state.clock.sun() * 3.0 + 0.25, 0.0, 1.0)
+	_panes.albedo_color = Color(0.025, 0.035, 0.07).lerp(Color(0.80, 0.88, 0.97), sun)
+	for light in _day_lights:
+		light.light_color = Color(0.72, 0.84, 1.0)
+		light.light_energy = 1.1 * sun
+		light.visible = sun > 0.03
+
+
+func _process(delta: float) -> void:
+	if _state == null:
+		return
+	var here := _region.player.global_position
+	if inside.is_empty():
+		for id: String in houses():
+			var info: Dictionary = houses()[id]
+			if info["region"] != _region.id:
+				continue
+			var near := Vector2(here.x - info["x"], here.z - info["z"]).length()
+			(get_node(id) as Node3D).visible = not _region.underground and near < 650.0
+			if near < 60.0 and not _state.flags.has("seen_house_" + id):
+				_state.flags["seen_house_" + id] = "yes"
+				if not owns(_state, id):
+					message.emit("%s steht zum Verkauf." % info["name"])
+		return
+	for id: String in houses():
+		if has_node(id):
+			(get_node(id) as Node3D).visible = false
+	_time += delta
+	_show_day()
+	for light: OmniLight3D in get_tree().get_nodes_in_group("flicker"):
+		light.light_energy = 1.25 + 0.10 * sin(_time * 9.0 + light.position.x * 5.0) + 0.06 * sin(_time * 23.0 + light.position.z)
+	for model in _people:
+		var way := here - model.global_position
+		var angle := wrapf(atan2(way.x, way.z) - model.global_rotation.y, -PI, PI)
+		model.head_turn = lerpf(model.head_turn, clampf(angle, -1.0, 1.0) if way.length() < 4.0 and absf(angle) < 1.9 else 0.0, 1.0 - exp(-4.0 * delta))
+		model.advance(0.0, delta)

@@ -45,6 +45,7 @@ var finds := FindsWorld.new()
 var encounters := Encounters.new()
 var river := RiverWorld.new()
 var pass_world := PassWorld.new()
+var interiors := Interiors.new()
 var cinema := Cinema.new()
 var score := Score.new()
 ## Vorspann und Ankunftsfahrten. Das Startbild schaltet sie ein, Tests laufen ohne.
@@ -318,7 +319,7 @@ func _start_wild() -> void:
 	region.add_child(hunting)
 	hunting.setup(region, state, wildlife)
 	hunting.is_free = func() -> bool:
-		return not (_menu.visible or _window or _conversation or _is_working() or horse.is_ridden or river.canoe.is_boarded or pass_world.is_loaded() or region.player.is_sliding)
+		return not (_menu.visible or _window or _conversation or _is_working() or region.indoors or horse.is_ridden or river.canoe.is_boarded or pass_world.is_loaded() or region.player.is_sliding)
 	hunting.message.connect(hud.say)
 	hunting.shot.connect(sounds.play.bind("shot", 0.9, 0.03))
 	hunting.shot.connect(func() -> void:
@@ -376,6 +377,21 @@ func _start_wild() -> void:
 		pass_world.message.connect(hud.say)
 		pass_world.paid.connect(sounds.play.bind("coins", 0.6))
 		pass_world.progress_worth_saving.connect(save)
+	region.add_child(interiors)
+	interiors.setup(region, state)
+	interiors.fade = hud.fade_through
+	interiors.message.connect(hud.say)
+	interiors.sleep_requested.connect(_sleep.bind(true))
+	interiors.room_requested.connect(_sleep_in_hotel)
+	interiors.meal_requested.connect(_open_meal)
+	interiors.bought.connect(sounds.play.bind("coins", 0.8))
+	interiors.progress_worth_saving.connect(save)
+	interiors.talk_requested.connect(func(resident: Resident, model: PlayerModel) -> void:
+		_start_talk(resident.id, resident.info["name"], model, resident.spot_name == "work"))
+	interiors.chest_requested.connect(func(house: String) -> void:
+		var window := StashWindow.new(state, house)
+		window.moved.connect(save)
+		open_window(window))
 	region.add_child(claims)
 	if region.is_home():
 		claims.setup(region, state)
@@ -499,6 +515,7 @@ func _ride_to_creek() -> void:
 		life.sleep_through(1.0)
 		horse.dismount()
 		river.canoe.drop()
+		interiors.leave()
 		region.travel_to(0)
 		_resting = false
 		save()
@@ -523,6 +540,7 @@ func _travel(to: String, cents: int) -> void:
 
 ## Alles, was eine Reise am Spielstand ändert.
 func depart(to: String, cents: int) -> void:
+	interiors.leave()
 	horse.dismount()
 	river.canoe.drop()
 	pass_world.drop_load()
@@ -544,7 +562,7 @@ func save() -> void:
 		return
 	var here := region.player.global_position
 	if region.underground:
-		here = cave.outside()
+		here = interiors.outside() if region.indoors else cave.outside()
 	if horse.is_ridden:
 		state.horse = {"x": snappedf(here.x, 0.01), "z": snappedf(here.z, 0.01), "turn": snappedf(region.player.heading, 0.01)}
 	river.canoe.note()
@@ -585,7 +603,7 @@ func _open_backpack() -> void:
 	var window := BackpackWindow.new(state)
 	window.place_requested.connect(func(kind: String) -> void:
 		if region.underground:
-			hud.say("Nicht hier unten. Der Rauch zieht nicht ab.")
+			hud.say("Nicht hier drinnen." if region.indoors else "Nicht hier unten. Der Rauch zieht nicht ab.")
 		else:
 			camp.place(kind))
 	window.eaten.connect(sounds.play.bind("eat", 0.6))
@@ -638,6 +656,7 @@ func _pass_out() -> void:
 		river.fishing.stop()
 		river.canoe.drop()
 		cave.leave()
+		interiors.leave()
 		wildlife.clear()
 		state.clock.hours += 10.0
 		state.vitals.load_state({"warmth": 70.0, "food": 45.0, "health": 45.0, "wet": 0.0})
@@ -655,6 +674,9 @@ func _pass_out() -> void:
 
 func _step_sound(_side: String, foot: Vector3, _direction: Vector3, speed: float) -> void:
 	var kind := "ground"
+	if region.underground:
+		sounds.play("step_ground_%d" % (randi() % 4), clampf(0.16 + speed * 0.06, 0.16, 0.5))
+		return
 	var depth := region.data.water_depth_at(foot.x, foot.z)
 	if depth > 0.08 and foot.y < region.data.height_at(foot.x, foot.z) + depth + 0.1:
 		kind = "water"
@@ -674,7 +696,7 @@ func _find_options() -> Array[Dictionary]:
 		all.append_array(place.interactables)
 	if region.is_home():
 		all.append_array([region.post.interactable, horse.interactable])
-	for entry: Interactable in all + gold_work.interactables + camp.interactables + river.interactables + pass_world.interactables + quest_world.interactables + cave.interactables + claims.interactables + finds.interactables + encounters.interactables + wildlife.interactables():
+	for entry: Interactable in all + gold_work.interactables + camp.interactables + river.interactables + pass_world.interactables + quest_world.interactables + cave.interactables + interiors.interactables + claims.interactables + finds.interactables + encounters.interactables + wildlife.interactables():
 		var distance := entry.position.distance_to(here)
 		if distance < entry.radius and distance < nearest and not (entry.options.call() as Array).is_empty():
 			nearest = distance
@@ -748,8 +770,9 @@ func _open_map() -> void:
 		if goal.is_finite():
 			marks.append({"x": goal.x, "z": goal.z, "kind": "goal"})
 	var here := region.player.global_position
+	marks.append_array(interiors.marks())
 	if region.underground:
-		here = cave.outside()
+		here = interiors.outside() if region.indoors else cave.outside()
 	marks.append({"x": here.x, "z": here.z, "kind": "player", "turn": region.player.model.global_rotation.y})
 	var names: Array[Dictionary] = []
 	for index: int in state.explored.places:
@@ -954,6 +977,7 @@ func _setup_menu() -> void:
 	%TravelChoice.item_selected.connect(func(index: int) -> void:
 		_close_menu()
 		cave.leave()
+		interiors.leave()
 		river.fishing.stop()
 		river.canoe.drop()
 		region.travel_to(index)

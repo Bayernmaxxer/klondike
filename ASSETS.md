@@ -34,6 +34,8 @@ Jede fremde Datei steht hier mit Quelle und Lizenz, bevor sie ins Repository kom
 | `assets/props/barrel*`, `crate_a*`, `crate_b*`, `lantern*` | Fass, Kisten, Laterne, verkleinert | https://polyhaven.com/a/wine_barrel_01, https://polyhaven.com/a/wooden_crate_01, https://polyhaven.com/a/wooden_crate_02, https://polyhaven.com/a/wooden_lantern_01 | CC0 | Ja |
 | `assets/props/axe*`, `bucket*`, `stove*`, `pot*` | Axt, Eimer, Ofen, Topf, verkleinert | https://polyhaven.com/a/wooden_axe_03, https://polyhaven.com/a/wooden_bucket_01, https://polyhaven.com/a/barrel_stove, https://polyhaven.com/a/pot_enamel_01 | CC0 | Ja |
 | `assets/props/table*`, `stool*`, `stump*` | Tisch, Hocker, Baumstumpf, verkleinert | https://polyhaven.com/a/wooden_table_02, https://polyhaven.com/a/wooden_stool_01, https://polyhaven.com/a/tree_stump_01 | CC0 | Ja |
+| `data/motion/people.json` | Bewegungen der Menschen (Gehen, Laufen, Stehen, Reden), gekürzt und umgerechnet mit `tools/motion/make_motion.py`. "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." | CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu, BVH-Fassung: https://github.com/una-dinosauria/cmu-mocap | Frei für jede Nutzung, Weitergabe erlaubt | Ja |
+| `data/interiors/`, `world/interiors/` | Räume und Möbel, im Spiel aus Brettern gebaut | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/sounds/` | Alle Geräusche, rein rechnerisch erzeugt mit `tools/audio/make_sounds.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `world/regions/creek/data/` | Landschaft, berechnet mit `tools/world/make_region.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `icon.svg` | Symbol | Eigene Arbeit | wie das Projekt | Ja |

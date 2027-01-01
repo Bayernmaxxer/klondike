@@ -2,7 +2,7 @@ class_name Resident
 extends Node3D
 ## Eine Bewohnerin oder ein Bewohner: folgt dem Tagesablauf, läuft über die Straße, schaut die Spielfigur an.
 
-const SPEED := 1.25
+const SPEED := 1.3
 const VIEW := 75.0
 ## Weiter weg oder nach Zeitsprüngen wird nicht gelaufen, sondern gleich umgesetzt.
 const SKIP_DISTANCE := 95.0
@@ -92,9 +92,14 @@ func _process(delta: float) -> void:
 	visible = not is_inside and distance < VIEW + 10.0
 	_body.process_mode = Node.PROCESS_MODE_DISABLED if is_inside or is_walking() else Node.PROCESS_MODE_INHERIT
 	interactable.position = global_position if can_talk() else Vector3.INF
+	_model.ground = _floor_below if distance < 30.0 else Callable()
 	if visible:
 		_behave(delta, distance)
 		_model.advance(speed, delta)
+
+
+func _floor_below(x: float, z: float) -> float:
+	return _town.floor_at(Vector3(x, global_position.y, z))
 
 
 func _walk(delta: float) -> float:

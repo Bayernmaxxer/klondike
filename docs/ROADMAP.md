@@ -20,6 +20,7 @@ Jeder Meilenstein ist für sich spielbar. Du kannst nach jedem aufhören, umplan
 | **M7b** Völker | Tr'ochëk mit drei Tr'ondëk Hwëch'in, drei Aufträge, eigenes Ansehen, ein Tagish-Händler unterwegs. Tlingit folgen mit dem Chilkoot Pass in M8 | Wirken die Menschen glaubwürdig und respektvoll? |
 | **M8a** Yukon River | Kanu, Angeln, Dampfer im Winterlager, das andere Ufer | Fühlt sich das Paddeln gut an? Macht Angeln Spaß? |
 | **M8b** Chilkoot-Pass | Zweite Region mit Hundeschlitten-Reise, Goldene Treppe, Lasten tragen, Rutschbahn, Sheep Camp, drei Tlingit, Kompass, Meldung bei neuen Versionen | Macht das Tragen Spaß oder ist es zu lang? Rutscht es sich gut? |
+| **v0.15** Häuser und Bewegung | 15 Häuser zum Hineingehen, vier Häuser zum Kaufen mit Bett, Ofen und Truhe, Bewegungen aus echten Aufnahmen | Wirken Gehen und Laufen echt? Sind die Räume hell genug? Passen die Hauspreise? |
 | **M8c** Große Welt | Nacheinander: hoher Norden (Inuit, Hundeschlitten, Polarlicht), weitere Geschäfte, Feinschliff | Region für Region |
 
 ## Änderungen gegenüber deinem ersten Plan

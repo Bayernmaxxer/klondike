@@ -70,6 +70,12 @@ func set_underground(value: bool) -> void:
 		environment.fog_sky_affect = 0.0
 
 
+func set_indoors() -> void:
+	environment.ambient_light_color = Color(1.0, 0.86, 0.70)
+	environment.ambient_light_energy = 0.42
+	environment.fog_density = 0.0
+
+
 ## Stärke des Nordlichts, in etwa jeder zweiten klaren Nacht.
 static func aurora_at(hour: float, day: int, clouds: float) -> float:
 	var active := 1.0 if hash(day if hour > 12.0 else day - 1) % 100 < 55 else 0.15

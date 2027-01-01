@@ -46,8 +46,18 @@ var _slide_step := 0.0
 
 
 func _ready() -> void:
+	model.ground = _ground_below
 	model.stepped.connect(func(side: String, foot: Vector3) -> void:
 		stepped.emit(side, foot, model.global_basis.z.normalized(), ground_speed()))
+
+
+## Für die Füße: Geländehöhe, auf Brücken, Decks und im Stollen dagegen eben.
+func _ground_below(x: float, z: float) -> float:
+	if region.underground or horse or canoe:
+		return 0.0
+	if absf(region.data.height_at(global_position.x, global_position.z) - global_position.y) > 0.5:
+		return 0.0
+	return region.data.height_at(x, z)
 
 
 func mount(new_horse: Horse) -> void:

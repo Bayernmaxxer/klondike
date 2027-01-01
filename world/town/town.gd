@@ -24,6 +24,7 @@ var _plan := {}
 var _places := {}
 var _floors: Array[Dictionary] = []
 var _lights: Array[OmniLight3D] = []
+var _room_doors := {}
 
 
 func build(region: CreekRegion) -> void:
@@ -114,6 +115,25 @@ func building(id: String) -> Node3D:
 	return _places[id]["node"]
 
 
+func building_ids() -> Array:
+	return _places.keys()
+
+
+## Vor der Tür eines Hauses. Sie sitzt nicht bei jedem Modell in der Mitte.
+func door_of(id: String) -> Vector3:
+	var model: String = _places[id]["kind"]
+	var node: Node3D = _places[id]["node"]
+	return node.to_global(Vector3({"office": -1.1, "cabin": -0.75}.get(model, 0.0), 0, _places[id]["model"]["half_z"] + 0.9))
+
+
+## Dieses Haus kann man betreten. `options` liefert die Handlungen an der Tür.
+func add_room(id: String, options: Callable) -> void:
+	_room_doors[id] = options
+	if not _places[id].get("has_door", false):
+		_places[id]["has_door"] = true
+		interactables.append(Interactable.new(door_of(id), 1.9, func() -> Array[Dictionary]: return _door_options(id)))
+
+
 func _ground(x: float, z: float) -> float:
 	return _region.data.height_at(x, z)
 
@@ -145,7 +165,7 @@ func _add_building(item: Dictionary) -> void:
 		top = maxf(top, _ground(spot.x, spot.y))
 	node.position = Vector3(x, top + 0.04, z)
 	add_child(node)
-	_places[item["id"]] = {"node": node, "model": model}
+	_places[item["id"]] = {"node": node, "model": model, "kind": item["model"]}
 	Props.spawn(item["model"], node, Vector3.ZERO, 0.0, item.get("paint", ""))
 	if model.has("open"):
 		Props.block(node, Vector3(0, 1.5, -half.y), Vector3(half.x * 2, 3.0, 0.3))
@@ -185,14 +205,19 @@ func _add_building(item: Dictionary) -> void:
 		var at: Array = model["chimney"]
 		Smoke.add(node, Vector3(at[0], at[1], at[2]))
 	if item["id"] in ["hotel", "saloon", "store", "gold", "doctor", "bakery"]:
-		var door := node.to_global(Vector3(0.0 if item["model"] != "office" else -1.1, 0, half.y + 0.9))
-		interactables.append(Interactable.new(door, 1.9, func() -> Array[Dictionary]: return _door_options(item["id"])))
+		_places[item["id"]]["has_door"] = true
+		interactables.append(Interactable.new(door_of(item["id"]), 1.9, func() -> Array[Dictionary]: return _door_options(item["id"])))
 
 
 func _door_options(id: String) -> Array[Dictionary]:
+	var enter: Array[Dictionary] = []
+	if _room_doors.has(id):
+		enter.assign(_room_doors[id].call())
 	if id == "hotel":
-		return [{"text": "Zimmer für die Nacht nehmen (%s)" % Market.money(Game.ROOM_CENTS), "call": func() -> void: service_requested.emit("hotel"),
-			"enabled": state.cents >= Game.ROOM_CENTS, "note": "Warm, trocken und ein richtiges Bett."}]
+		return enter + [{"text": "Zimmer für die Nacht nehmen (%s)" % Market.money(Game.ROOM_CENTS), "call": func() -> void: service_requested.emit("hotel"),
+			"enabled": state.cents >= Game.ROOM_CENTS, "note": "Warm, trocken und ein richtiges Bett."}] as Array[Dictionary]
+	if not enter.is_empty():
+		return enter
 	for resident: Resident in residents.values():
 		var work: Dictionary = resident.info["spots"].get("work", {})
 		if work.get("at", "") == id:

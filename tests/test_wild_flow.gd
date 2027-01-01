@@ -239,3 +239,21 @@ func test_z_trochek_has_people_a_warm_fire_and_remembers_felled_trees() -> void:
 	assert_eq(game.state.fame["trondek"], before - 1, "höchstens einmal am Tag")
 	for resident: Resident in town.residents.values():
 		assert_eq(game.region.data.water_depth_at(resident.global_position.x, resident.global_position.z), 0.0, resident.id)
+
+
+func test_hands_hold_the_rifle_when_aiming() -> void:
+	var model := game.region.player.model
+	game.hunting.set_process(false)
+	game.hunting.set_aiming(true)
+	game.region.travel_to_point(600, 62)
+	game.region.camera_rig.sway = Vector2.ZERO
+	game.region.camera_rig.pitch = 0.0
+	game.region.player.aim_yaw = game.region.camera_rig.yaw + PI - Hunting.STANCE
+	await wait_physics_frames(90)
+	game.hunting._place_rifle(true)
+	var rifle: Node3D = game.hunting._rifle
+	for side: String in ["L", "R"]:
+		var gap := model.bone_transform("Hand_" + side).origin.distance_to(rifle.global_transform * Vector3(0, -0.07, 0.08 if side == "L" else -0.24))
+		assert_lt(gap, 0.08, side)
+	game.hunting.set_aiming(false)
+	game.hunting.set_process(true)

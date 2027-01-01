@@ -133,6 +133,10 @@ static func material(name: String) -> Material:
 			"White":
 				made.set_shader_parameter("albedo", load(FOLDER + "grey.jpg"))
 				made.set_shader_parameter("tint", Color(2.3, 2.2, 2.05))
+			"Cloth":
+				made.set_shader_parameter("tint", Color(name.get_slice("#", 1)) * 1.25)
+				made.set_shader_parameter("albedo", preload("res://assets/player/shirt.jpg"))
+				made.set_shader_parameter("snow_share", 0.0)
 			"Birch":
 				made.set_shader_parameter("albedo", preload("res://assets/player/shirt.jpg"))
 				made.set_shader_parameter("tint", Color(0.66, 0.47, 0.30))

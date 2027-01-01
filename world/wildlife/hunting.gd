@@ -17,6 +17,8 @@ const STRIKE_REACH := 2.6
 const STRIKE_SECONDS := 0.8
 const HARVEST_SECONDS := 2.2
 const BITE := 11.0
+## Drehung des Körpers beim Zielen (Bogenmaß)
+const STANCE := 0.6
 const _HARSHNESS: Array[float] = [0.6, 1.0, 1.35]
 
 var state: GameState
@@ -158,7 +160,9 @@ func _process(delta: float) -> void:
 	_kick = maxf(0.0, _kick - delta * 4.0)
 	_flash.visible = _kick > 0.75
 	if is_aiming:
-		player.aim_yaw = region.camera_rig.yaw + PI
+		# Seitlich stehen wie ein Schütze: linke Schulter vor, Blick zum Ziel.
+		player.aim_yaw = region.camera_rig.yaw + PI - STANCE
+		player.model.head_turn = lerpf(player.model.head_turn, STANCE, 1.0 - exp(-8.0 * delta))
 		# Atem und kalte Hände lassen den Lauf wandern.
 		var sway := 0.0022 + 0.010 * state.vitals.shaking() + 0.006 * clampf(player.ground_speed(), 0.0, 1.5)
 		region.camera_rig.sway = Vector2(sin(_time * 1.1), cos(_time * 1.7) * 0.7) * sway + Vector2(0, _kick * 0.03)
@@ -175,6 +179,7 @@ func set_aiming(value: bool) -> void:
 	region.camera_rig.is_aiming = value
 	region.camera_rig.sway = Vector2.ZERO
 	region.player.aim_yaw = NAN
+	region.player.model.head_turn = 0.0
 	region.player.model.set_pose("aim" if value else ("ride" if region.player.horse else "stand"))
 
 
@@ -237,7 +242,10 @@ func _place_rifle(armed: bool) -> void:
 		var way := -region.camera_rig.camera.global_basis.z
 		var shoulder := model.bone_transform("UpperArm_R").origin
 		var right := way.cross(Vector3.UP).normalized()
-		_rifle.global_transform = Transform3D(Basis.looking_at(-way), shoulder - right * 0.06 + Vector3.UP * 0.07 + way * (0.42 - _kick * 0.07))
+		_rifle.global_transform = Transform3D(Basis.looking_at(-way), shoulder - right * 0.10 + Vector3.UP * 0.07 + way * (0.52 - _kick * 0.07))
+		# Die Hände liegen am Kolbenhals und unter dem Vorderschaft.
+		model.grip("R", _rifle.global_transform * Vector3(0, -0.06, -0.24))
+		model.grip("L", _rifle.global_transform * Vector3(0, -0.07, 0.08))
 		_flash.global_position = _rifle.global_transform * Vector3(0, 0, 0.9)
 	else:
 		# Quer über den Rücken gehängt.

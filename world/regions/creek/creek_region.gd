@@ -30,6 +30,7 @@ var controls: ControlInput
 var is_built := false
 ## Im Stollen: Die Landschaft ist ausgeblendet.
 var underground := false
+var indoors := false
 ## Bei Kamerafahrten: Diese Stelle statt der Figur bekommt feines Gelände und nahe Bäume.
 var focus := Vector3.INF
 
@@ -140,6 +141,15 @@ func set_underground(value: bool) -> void:
 		if part:
 			part.visible = not value
 	snow.visible = not value and Settings.winter
+
+
+## In einem Haus: wie unter Tage, aber hell, warm und ohne Schnee auf den Möbeln.
+func set_indoors(value: bool) -> void:
+	indoors = value
+	set_underground(value)
+	RenderingServer.global_shader_parameter_set("snow_cover", 1.0 if Settings.winter and not value else 0.0)
+	if value:
+		daylight.set_indoors()
 
 
 func _check_place() -> void:

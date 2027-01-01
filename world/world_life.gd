@@ -61,6 +61,8 @@ func describe() -> String:
 ## Umgebung der Figur für die Berechnung von Wärme und Hunger.
 func surroundings() -> Dictionary:
 	var here := region.player.global_position
+	if region.indoors:
+		return {"temperature": 15.0, "wind": 0.0, "water": 0.0, "fire": 0.75, "shelter": 1.0, "clothing": state.clothing(), "running": false}
 	if region.underground:
 		return {"temperature": -4.0, "wind": 0.0, "water": 0.0, "fire": 0.0, "shelter": 0.0, "clothing": state.clothing(), "running": region.player.ground_speed() > 3.5}
 	return {
@@ -112,7 +114,7 @@ func _process(delta: float) -> void:
 	for town: Town in region.towns():
 		town.set_dusk(dusk)
 	if region.underground:
-		dusk = 1.0
+		dusk = 0.0 if region.indoors else 1.0
 	_lantern.visible = dusk > 0.05 and state.backpack.has("lantern")
 	_lantern.light_energy = (3.2 if region.underground else 1.5) * dusk
 	_lantern.omni_range = 19.0 if region.underground else 13.0
@@ -164,6 +166,7 @@ func _listen(delta: float) -> void:
 	var storm := smoothstep(1.6, 4.0, _now["wind"])
 	if region.underground:
 		sounds.loop("creek", 0.0, delta)
+		sounds.loop("fire", 0.28 if region.indoors else 0.0, delta)
 		sounds.loop("wind", 0.05, delta)
 		sounds.loop("storm", 0.0, delta)
 		return

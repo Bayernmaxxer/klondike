@@ -1,0 +1,10 @@
+{
+	"eldorado": {"name": "Hütte am Eldorado", "model": "cabin", "room": "hut", "region": "klondike", "x": 414, "z": -39, "turn": 200, "cents": 6000, "door": -0.75, "half": [2.35, 2.05], "height": 3.0,
+		"text": "Ein Raum, ein Ofen, ein Bett. Der Vorbesitzer hat nur das Dach gelobt."},
+	"west": {"name": "Haus am Westhang", "model": "log_house", "room": "lodge", "region": "klondike", "x": -796, "z": -320, "turn": 90, "cents": 16000, "door": 0.0, "half": [4.1, 3.0], "height": 4.0,
+		"text": "Festes Blockhaus mit Kamin, weit weg von allen Nachbarn. Das ist hier ein Verkaufsargument."},
+	"view": {"name": "Haus über den Wolken", "model": "log_house", "room": "lodge", "region": "klondike", "x": 740, "z": 280, "turn": -110, "cents": 32000, "door": 0.0, "half": [4.1, 3.0], "height": 4.0,
+		"text": "Von der Veranda siehst du das halbe Goldland. Und jeden, der dich besuchen will, zwei Stunden vorher."},
+	"taiya": {"name": "Hütte an der Taiya", "model": "cabin", "room": "hut", "region": "chilkoot", "x": -18, "z": 623, "turn": 90, "cents": 9000, "door": -0.75, "half": [2.35, 2.05], "height": 3.0,
+		"text": "Ein eigenes Bett am Chilkoot-Weg. Nell hat geweint, als sie vom Preis hörte. Vor Lachen."}
+}

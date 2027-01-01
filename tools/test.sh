@@ -13,7 +13,7 @@ for file in tests/test_*.gd; do
 done
 run() {
   # Lädt die Welt nicht, würden die Tests sonst endlos warten.
-  timeout 300 godot --headless -s addons/gut/gut_cmdln.gd -gexit -gdir= -gtest="$2" >"$logs/$1" 2>&1 || true
+  timeout 300 godot --headless --fixed-fps 60 -s addons/gut/gut_cmdln.gd -gexit -gdir= -gtest="$2" >"$logs/$1" 2>&1 || true
 }
 run rest "$(IFS=,; echo "${short[*]}")" &
 for file in "${long[@]}"; do

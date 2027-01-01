@@ -86,6 +86,12 @@ func _draw_marks(ink: Control) -> void:
 				ink.draw_rect(Rect2(at - Vector2(5, 5), Vector2(10, 10)), INK, false, 1.2)
 			"find":
 				ink.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -6), at + Vector2(5, 0), at + Vector2(0, 6), at + Vector2(-5, 0)]), Color(0.16, 0.30, 0.36))
+			"house", "sale":
+				# Kleines Haus: eigenes gefüllt, zu verkaufendes nur als Umriss
+				var shape := PackedVector2Array([at + Vector2(-7, 6), at + Vector2(-7, -1), at + Vector2(0, -8), at + Vector2(7, -1), at + Vector2(7, 6)])
+				if item["kind"] == "house":
+					ink.draw_colored_polygon(shape, Color(0.55, 0.16, 0.10))
+				ink.draw_polyline(shape + PackedVector2Array([shape[0]]), INK, 1.6, true)
 			"horse":
 				ink.draw_arc(at, 5.5, -0.6 + PI, TAU + 0.6, 16, Color(0.42, 0.22, 0.10), 3.5, true)
 			"canoe":

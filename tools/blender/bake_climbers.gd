@@ -18,7 +18,7 @@ func _bake() -> void:
 		model._phase = phase
 		model._speed = 1.25
 		for key: String in model._pose:
-			model._pose[key] = model.POSES["load"].get(key, 0.0)
+			model._pose[key] = 1.0 if key == "hold" else model.POSES["load"].get(key, 0.0)
 		model._apply()
 		await process_frame
 		var parts := {}

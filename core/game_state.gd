@@ -32,6 +32,8 @@ var played := 0.0
 var region := RegionStore.HOME
 ## Ort, Karte und Lager je verlassener Region: {id: {"position", "explored", "camp"}}.
 var away := {}
+## Truhen in gekauften Häusern: {Haus: {Gegenstand: Anzahl}}. Wer hier steht, gehört der Figur.
+var stashes := {}
 ## x, z und Blickrichtung. Leer = Startort.
 var position: Array = []
 var clock := GameClock.new()
@@ -123,7 +125,7 @@ func to_dictionary() -> Dictionary:
 		"version": VERSION, "name": player_name, "origin": origin, "look": look, "quests": quests, "fame": fame, "fine": fine, "flags": flags, "met": met, "cents": cents, "gold": snappedf(gold, 0.001),
 		"items": backpack.save_state(), "gold_seed": gold_seed, "gold_taken": gold_taken,
 		"sluices": sluices.map(func(run: SluiceRun) -> Dictionary: return run.save_state()),
-		"played": roundi(played), "region": region, "away": away, "position": position, "stats": stats,
+		"played": roundi(played), "region": region, "away": away, "stashes": stashes, "position": position, "stats": stats,
 		"hours": snappedf(clock.hours, 0.001), "vitals": vitals.save_state(), "difficulty": difficulty, "camp": camp,
 		"horse": horse, "canoe": canoe, "explored": explored.save_state(), "demand": demand.save_state(), "claims": claims.save_state(),
 	}
@@ -153,6 +155,7 @@ static func from_dictionary(data: Variant) -> GameState:
 	if not RegionStore.data().has(state.region):
 		return null
 	state.away = data.get("away", {})
+	state.stashes = data.get("stashes", {})
 	state.position = data.get("position", [])
 	state.stats.merge(data.get("stats", {}), true)
 	state.backpack.load_state(data["items"])
