@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://co8g3yp32f885"
+path="res://.godot/imported/louis.dialogue-7cd1baf882ed0b02701aa12d58e1782b.tres"
+
+[deps]
+
+source_file="res://data/dialogs/louis.dialogue"
+dest_files=["res://.godot/imported/louis.dialogue-7cd1baf882ed0b02701aa12d58e1782b.tres"]
+
+[params]
+
+defaults=true

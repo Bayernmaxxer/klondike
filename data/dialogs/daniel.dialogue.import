@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bc8ugws67vlpl"
+path="res://.godot/imported/daniel.dialogue-0bb6ad3533f501344c30d02544d69823.tres"
+
+[deps]
+
+source_file="res://data/dialogs/daniel.dialogue"
+dest_files=["res://.godot/imported/daniel.dialogue-0bb6ad3533f501344c30d02544d69823.tres"]
+
+[params]
+
+defaults=true

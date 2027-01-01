@@ -8,7 +8,7 @@ Jede fremde Datei steht hier mit Quelle und Lizenz, bevor sie ins Repository kom
 | `addons/dialogue_manager/` | Dialogue Manager 4.3.0, Gespräche (ab M4) | https://github.com/nathanhoad/godot_dialogue_manager | MIT, siehe `LICENSE` im Ordner | Ja |
 | `addons/gloot/` | GLoot 3.0.2, Inventar (ab M2) | https://github.com/peter-kish/gloot | MIT, siehe `LICENSE` im Ordner | Ja |
 | `addons/sky_3d/` | Sky3D 2.1.0, Reserve für Tag und Nacht; das Spiel nutzt einen eigenen, leichteren Himmel mit Nordlicht | https://github.com/TokisanGames/Sky3D | MIT; Milchstraße: ESO/S. Brunier, CC BY 4.0 (Nennung im Spiel nötig); Mond: GPoSM, MIT | Noch nicht |
-| `assets/player/*.glb` | Spielfigur und Bewohner, eigene Kleidung und Bearbeitung mit `tools/blender/make_player.py` | Grundkörper: https://github.com/makehumancommunity/makehuman | CC0 | Ja |
+| `assets/player/*.glb` | Spielfigur und Bewohner (auch in Tr'ochëk), eigene Kleidung und Bearbeitung mit `tools/blender/make_player.py` | Grundkörper: https://github.com/makehumancommunity/makehuman | CC0 | Ja |
 | `assets/player/shirt.jpg` | Leinen | https://polyhaven.com/a/rough_linen | CC0 | Ja |
 | `assets/player/cloth.jpg` | Wollstoff, entfärbt | https://polyhaven.com/a/poly_wool_herringbone | CC0 | Ja |
 | `assets/player/trousers.jpg`, `denim.jpg` | Hosenstoff, einmal entfärbt | https://polyhaven.com/a/denim_fabric_03 | CC0 | Ja |
@@ -27,7 +27,7 @@ Jede fremde Datei steht hier mit Quelle und Lizenz, bevor sie ins Repository kom
 | `assets/animals/*.glb` | Pferd, Karibu, Wolf, Hase, eigene Modelle mit `tools/blender/make_animals.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/cave/*` | Stollen, eigenes Modell mit `tools/blender/make_cave.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/map/klondike.jpg` | Papierkarte, gezeichnet mit `tools/world/make_map.py` | Eigene Arbeit | wie das Projekt | Ja |
-| `assets/props/*.glb` | Handelsposten, Waschrinne, Pfanne, Schaufel, Zelt, Lagerfeuer, Holzstapel, Sack, Häuser und Straßendinge von Dawson, Gewehr, Spitzhacke, Stolleneingang, Quarz, Fundorte (Steinmann, Stoßzähne, Grabkreuz, Boot, Blitzbaum, Geweihe, Schatzkiste), eigene Modelle mit `tools/blender/make_props.py` | Eigene Arbeit | wie das Projekt | Ja |
+| `assets/props/*.glb` | Handelsposten, Waschrinne, Pfanne, Schaufel, Zelt, Lagerfeuer, Holzstapel, Sack, Häuser und Straßendinge von Dawson, Gewehr, Spitzhacke, Stolleneingang, Quarz, Fundorte (Steinmann, Stoßzähne, Grabkreuz, Boot, Blitzbaum, Geweihe, Schatzkiste), Trockengestelle und Spannrahmen in Tr'ochëk, eigene Modelle mit `tools/blender/make_props.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/props/planks.jpg`, `grey.jpg`, `wood.jpg` | Bretter und altes Holz | https://polyhaven.com/a/weathered_planks, https://polyhaven.com/a/wood_planks_grey, https://polyhaven.com/a/rough_wood | CC0 | Ja |
 | `assets/props/metal.jpg`, `bark.jpg`, `stone.jpg`, `gravel.jpg` | Blech, Rinde, Fels, Kies | https://polyhaven.com/a/metal_plate_02, https://polyhaven.com/a/pine_bark, https://polyhaven.com/a/rock_face_03, https://polyhaven.com/a/ganges_river_pebbles | CC0 | Ja |
 | `assets/props/barrel*`, `crate_a*`, `crate_b*`, `lantern*` | Fass, Kisten, Laterne, verkleinert | https://polyhaven.com/a/wine_barrel_01, https://polyhaven.com/a/wooden_crate_01, https://polyhaven.com/a/wooden_crate_02, https://polyhaven.com/a/wooden_lantern_01 | CC0 | Ja |

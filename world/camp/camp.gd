@@ -44,6 +44,9 @@ func fire_near(place: Vector3) -> float:
 		if item["kind"] == "fire" and item["fuel"] > 0.0:
 			var distance := Vector2(item["x"] - place.x, item["z"] - place.z).length()
 			best = maxf(best, 1.0 - smoothstep(FIRE_REACH * 0.5, FIRE_REACH, distance))
+	for fire: Campfire in region.trochek.fires:
+		var away := Vector2(fire.global_position.x - place.x, fire.global_position.z - place.z).length()
+		best = maxf(best, 1.0 - smoothstep(FIRE_REACH * 0.5, FIRE_REACH, away))
 	return best
 
 

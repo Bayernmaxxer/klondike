@@ -14,6 +14,11 @@ else
 => menu
 
 ~ menu
+- Ich habe einen Text für dich. Von Daniel aus Tr'ochëk. [if talk.at("notice", 0) /]
+	Ingrid: Gib her. „Die Bäume an der Mündung haben Besitzer.“ Das ist ein besserer erster Satz als alle, die ich diese Woche geschrieben habe.
+	Ingrid: Das kommt nach vorn. Und sag ihm, er soll beim nächsten Mal durch die Tür kommen. Mit dem Setzer rede ich.
+	do talk.advance("notice")
+	=> menu
 - Worüber schreibst du gerade? [if talk.is_open("view") /]
 	Ingrid: Über die Landschaft. Aber ich sitze hier und beschreibe eine Tapete. Jemand müsste auf den Gipfel im Nordwesten steigen und mir erzählen, was man dort sieht.
 	- Ich gehe hinauf.

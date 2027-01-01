@@ -1,4 +1,25 @@
 {
+	"rack": {
+		"title": "Das verheizte Gestell", "giver": "ruth", "cents": 0, "fame": {"trondek": 2},
+		"steps": [
+			{"text": "Sprich in Tr'ochëk mit Walter Hodge über das Fischgestell.", "npc": "hodge"},
+			{"text": "Erzähl Ruth, was Hodge gesagt hat.", "npc": "ruth"}
+		]
+	},
+	"moose": {
+		"title": "Achtzehn Dollar für einen Elch", "giver": "elias", "cents": 300, "fame": {},
+		"steps": [
+			{"text": "Frag Henry Caldwell im Kaufhaus nach dem Geld für Elias.", "npc": "caldwell"},
+			{"text": "Geh zurück zu Elias in Tr'ochëk.", "npc": "elias"}
+		]
+	},
+	"notice": {
+		"title": "Die Bäume haben Besitzer", "giver": "daniel", "cents": 0, "fame": {"trondek": 2},
+		"steps": [
+			{"text": "Bring Daniels Text zu Ingrid beim Dawson-Boten.", "npc": "ingrid"},
+			{"text": "Erzähl Daniel in Tr'ochëk, was daraus geworden ist.", "npc": "daniel"}
+		]
+	},
 	"bread": {
 		"title": "Brot für den Handelsposten", "giver": "martha", "cents": 250, "fame": {"traders": 1}, "gives": {"bread": 2},
 		"steps": [

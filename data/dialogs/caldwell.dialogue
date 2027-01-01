@@ -8,6 +8,22 @@ else
 => menu
 
 ~ menu
+- Elias bekommt achtzehn Dollar für einen halben Elch. [if talk.at("moose", 0) /]
+	Caldwell: Ach, das. Das Fleisch war zäh. Und überhaupt, wer schreibt so etwas auf?
+	- Die halbe Stadt hat davon gegessen. Zahl, was du versprochen hast.
+		Caldwell: Nicht so laut, hier sind Kunden. Achtzehn, bitte. Sag ihm, ich hätte es ohnehin vorgehabt.
+		do talk.set_flag("moose", "paid")
+		do talk.change_fame("traders", -1)
+	- Und was ist es dir wert, wenn ich sage, das Fleisch war schlecht?
+		Caldwell: Fünf Dollar. Du hast einen Sinn fürs Geschäft.
+		do talk.earn(500)
+		do talk.set_flag("moose", "bribed")
+		do talk.change_fame("traders", 1)
+	- Na gut, ich richte es ihm aus.
+		Caldwell: Vernünftig.
+		do talk.set_flag("moose", "refused")
+	do talk.advance("moose")
+	=> menu
 - Zeig mir deine Waren. [if talk.at_work() /]
 	do talk.open_shop("dawson_store")
 	=> END

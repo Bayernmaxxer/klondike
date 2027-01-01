@@ -1,0 +1,36 @@
+~ start
+if talk.at("notice", 1)
+	Daniel: Und? Hat sie es gedruckt?
+	- Auf der ersten Seite. Mit deinem Namen.
+		Daniel: Mit meinem Namen! Zeig her. „Die Bäume an der Mündung haben Besitzer.“ Genau so habe ich es geschrieben. Jedes Wort.
+		Daniel: Morgen werden sich einige ärgern. Gut. Dann haben sie es gelesen.
+	do talk.finish("notice")
+elif talk.first()
+	Daniel: Vorsicht, Nagel. Ich bin Daniel. Im Sommer habe ich auf einem Raddampfer gearbeitet, jetzt baue ich in Dawson Häuser. Für Leute, die vorher meine Bäume gefällt haben.
+elif talk.fame("trondek") < 0
+	Daniel: Meine Tante sagt, ich soll höflich zu dir sein. Also: Guten Tag. Das war es.
+else
+	Daniel: {{talk.greeting()}} Was macht das Gold? Schon reich? Nein? Seltsam.
+=> menu
+
+~ menu
+- Du schreibst? [if talk.is_open("notice") /]
+	Daniel: Englisch, ja. Unser Chief redet mit den Zeitungen, und sie drucken ihn. Da dachte ich, das kann ich auch.
+	Daniel: Es geht um das Holz. Hier stand Wald bis ans Wasser. Jetzt zähle ich Stümpfe. Bringst du den Text zu der Frau vom Dawson-Boten? Mich lässt der Setzer im Flur stehen.
+	- Gib her, ich bringe ihn hin.
+		do talk.start("notice")
+		Daniel: Nicht knicken. Und lies ihn ruhig. Er ist für euch.
+	- Ich halte mich da heraus.
+		Daniel: Das ist auch eine Meinung. Nur eine kurze.
+	=> menu
+- Wie ist die Arbeit auf einem Raddampfer?
+	Daniel: Heiß, laut und herrlich. Der Kapitän hatte eine Karte, auf der die Hälfte der Sandbänke fehlte. Ich kannte sie alle. Am Ende hat er mich gefragt und nicht die Karte.
+	Daniel: Irgendwann stehe ich selbst am Ruder. Lach nicht.
+	=> menu
+- Wem gehört das Land hier?
+	Daniel: Dein Nachbar mit dem Schild sagt: ihm. Er hat vier Pfosten eingeschlagen. Wir sind seit vielen Hundert Wintern hier, aber wir hatten keine Pfosten.
+	=> menu
+- Was gibt es Neues?
+	Daniel: {{talk.rumor()}}
+	=> menu
+- Bis bald. => END

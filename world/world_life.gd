@@ -110,6 +110,7 @@ func _process(delta: float) -> void:
 	region.daylight.show_time(state.clock.hour(), state.clock.day(), _now, Settings.winter, delta)
 	var dusk := 1.0 - smoothstep(0.0, 0.22, state.clock.sun())
 	region.town.set_dusk(dusk)
+	region.trochek.set_dusk(dusk)
 	if region.underground:
 		dusk = 1.0
 	_lantern.visible = dusk > 0.05 and state.backpack.has("lantern")

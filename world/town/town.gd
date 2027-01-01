@@ -10,7 +10,12 @@ const FILE := "res://data/town/dawson.json"
 const PEOPLE := "res://data/npcs/residents.json"
 const STREET_HALF := 8.0
 
+## Plan und Bewohner dieser Siedlung.
+var file := FILE
+var people_file := PEOPLE
 var residents := {}
+## Feuer der Bewohner. Sie brennen immer und wärmen auch Gäste.
+var fires: Array[Campfire] = []
 var interactables: Array[Interactable] = []
 var state: GameState
 
@@ -23,7 +28,7 @@ var _lights: Array[OmniLight3D] = []
 
 func build(region: CreekRegion) -> void:
 	_region = region
-	_plan = JSON.parse_string(FileAccess.get_file_as_string(FILE))
+	_plan = JSON.parse_string(FileAccess.get_file_as_string(file))
 	for item: Dictionary in _plan["buildings"]:
 		_add_building(item)
 	for item: Dictionary in _plan["props"]:
@@ -38,7 +43,7 @@ func build(region: CreekRegion) -> void:
 ## Erst jetzt ziehen die Bewohner ein: Sie brauchen die Uhrzeit des Spielstands.
 func populate(new_state: GameState) -> void:
 	state = new_state
-	var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PEOPLE))
+	var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(people_file))
 	for id: String in people:
 		var resident := Resident.new()
 		add_child(resident)
@@ -71,13 +76,18 @@ func resolve(spot: Dictionary) -> Dictionary:
 ## Weg über die Straße: hinaus, auf der eigenen Spur entlang, zum Ziel.
 func route(from: Vector3, old: Dictionary, to: Dictionary, lane: float) -> Array[Vector3]:
 	var path: Array[Vector3] = []
-	var z: float = _plan["street_z"] + lane
 	var start: Vector3 = old["exit"]
 	var goal: Vector3 = to["exit"]
 	if from.distance_to(to["position"]) > 6.0:
 		path.append(start)
-		path.append(Vector3(start.x, 0, z))
-		path.append(Vector3(goal.x, 0, z))
+		if _plan.has("street_x"):
+			var x: float = _plan["street_x"] + lane * 0.4
+			path.append(Vector3(x, 0, start.z))
+			path.append(Vector3(x, 0, goal.z))
+		else:
+			var z: float = _plan["street_z"] + lane
+			path.append(Vector3(start.x, 0, z))
+			path.append(Vector3(goal.x, 0, z))
 		path.append(goal)
 	path.append(to["position"])
 	return path
@@ -111,10 +121,11 @@ func _ground(x: float, z: float) -> float:
 func _add_building(item: Dictionary) -> void:
 	var model: Dictionary = _plan["models"][item["model"]]
 	var half := Vector2(model["half_x"], model["half_z"])
-	var out: float = STREET_HALF + model["porch"] + half.y
+	var out: float = _plan.get("street_half", STREET_HALF) + model["porch"] + half.y
 	var node := Node3D.new()
 	node.name = String(item["id"]).to_pascal_case()
-	var z: float = _plan["street_z"]
+	var x: float = item.get("x", 0.0)
+	var z: float = item.get("z", _plan.get("street_z", 0.0))
 	match item["side"]:
 		"north":
 			z -= out
@@ -123,18 +134,21 @@ func _add_building(item: Dictionary) -> void:
 			node.rotation.y = PI
 		"east":
 			node.rotation.y = -PI / 2.0
+		"west":
+			x = _plan["street_x"] - out
+			node.rotation.y = PI / 2.0
 	var top := -INF
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		var spot := Vector2(item["x"], z) + (corner * half).rotated(-node.rotation.y)
+		var spot := Vector2(x, z) + (corner * half).rotated(-node.rotation.y)
 		top = maxf(top, _ground(spot.x, spot.y))
-	node.position = Vector3(item["x"], top + 0.04, z)
+	node.position = Vector3(x, top + 0.04, z)
 	add_child(node)
 	_places[item["id"]] = {"node": node, "model": model}
 	Props.spawn(item["model"], node, Vector3.ZERO, 0.0, item.get("paint", ""))
 	if model.has("open"):
 		Props.block(node, Vector3(0, 1.5, -half.y), Vector3(half.x * 2, 3.0, 0.3))
-		for x: float in [-half.x, half.x]:
-			Props.block(node, Vector3(x, 1.5, -0.4), Vector3(0.25, 3.0, half.y * 2 - 0.8))
+		for wall: float in [-half.x, half.x]:
+			Props.block(node, Vector3(wall, 1.5, -0.4), Vector3(0.25, 3.0, half.y * 2 - 0.8))
 		Props.block(node, Vector3(-1.9, 0.5, -1.7), Vector3(1.7, 1.0, 1.3))
 		Props.block(node, Vector3(0.4, 0.45, -0.3), Vector3(0.6, 0.9, 0.5))
 		var glow := _lamp(node, Vector3(-1.9, 1.6, -1.2), 6.0)
@@ -152,8 +166,8 @@ func _add_building(item: Dictionary) -> void:
 		Props.block(node, Vector3(side, floor_y - 0.5 * cos(slope) - 0.5 * (floor_y + 0.12), half.y + porch + 0.45), Vector3(width, 1.0, 1.25), Vector3(slope, 0, 0))
 		_floors.append({"node": node, "half_x": width / 2 if side == 0.0 else 2.2, "from": half.y - 0.2, "to": half.y + porch + 0.1, "y": floor_y})
 	for i in int(model.get("posts", 0)):
-		var x: float = -half.x + 0.12 + i * (2.0 * half.x - 0.24) / (model["posts"] - 1)
-		Props.block(node, Vector3(x, 1.4, half.y + model["porch"] - 0.12), Vector3(0.13, 2.8, 0.13))
+		var post: float = -half.x + 0.12 + i * (2.0 * half.x - 0.24) / (model["posts"] - 1)
+		Props.block(node, Vector3(post, 1.4, half.y + model["porch"] - 0.12), Vector3(0.13, 2.8, 0.13))
 	if item.has("sign"):
 		var label := Label3D.new()
 		label.text = item["sign"]
@@ -162,7 +176,7 @@ func _add_building(item: Dictionary) -> void:
 		label.modulate = Color(0.93, 0.86, 0.68)
 		label.outline_size = 0
 		label.shaded = true
-		label.position = Vector3(0, model["sign_y"], half.y + (0.175 if item["model"] in ["store", "saloon", "office"] else 0.075))
+		label.position = Vector3(0, item.get("sign_y", model.get("sign_y", 0.0)), half.y + (0.175 if item["model"] in ["store", "saloon", "office"] else 0.075))
 		label.visibility_range_end = 130.0
 		node.add_child(label)
 	if model.has("chimney"):
@@ -193,7 +207,13 @@ func _add_prop(item: Dictionary) -> void:
 	var at := node.to_global(local)
 	local.y = floor_at(at) - node.global_position.y
 	var turn := deg_to_rad(item.get("turn", 0.0))
-	Props.spawn(item["model"], node, local, turn)
+	if item["model"] == "campfire":
+		var fire := Campfire.new()
+		fire.position = local
+		node.add_child(fire)
+		fires.append(fire)
+	else:
+		Props.spawn(item["model"], node, local, turn)
 	if item.has("block"):
 		var size: Array = item["block"]
 		Props.block(node, local + Vector3.UP * size[1] / 2.0, Vector3(size[0], size[1], size[2]), Vector3(0, turn, 0))

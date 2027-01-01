@@ -1,6 +1,6 @@
 """Zeichnet die Papierkarte der Region aus den Landschaftsdaten.
 
-Aufruf: python make_map.py <datenordner> <stadt.json> <ziel.jpg>   (braucht numpy, scipy, pillow)
+Aufruf: python make_map.py <datenordner> <stadt.json,weitere.json> <ziel.jpg>   (braucht numpy, scipy, pillow)
 """
 import json
 import sys
@@ -64,13 +64,15 @@ for x, _, z, *_rest in trees:
         continue
     used[cell] = True
     draw.polygon([(px - 3, pz + 3), (px, pz - 5), (px + 3, pz + 3)], outline=(96, 92, 60), fill=(158, 158, 112))
-plan = json.load(open(TOWN))
-for house in plan["buildings"]:
-    m = plan["models"][house["model"]]
-    out = 8 + m["porch"] + m["half_z"]
-    z = plan["street_z"] + {"north": -out, "south": out}.get(house["side"], 0)
-    px, pz = spot(house["x"], z)
-    draw.rectangle((px - 2.6, pz - 2.8, px + 2.6, pz + 2.8), fill=(96, 48, 32), outline=(48, 28, 18))
+for town in TOWN.split(","):
+    plan = json.load(open(town))
+    for house in plan["buildings"]:
+        m = plan["models"][house["model"]]
+        out = plan.get("street_half", 8) + m["porch"] + m["half_z"]
+        x = house["x"] if "x" in house else plan["street_x"] - out
+        z = house["z"] if "z" in house else plan["street_z"] + {"north": -out, "south": out}.get(house["side"], 0)
+        px, pz = spot(x, z)
+        draw.rectangle((px - 2.6, pz - 2.8, px + 2.6, pz + 2.8), fill=(96, 48, 32), outline=(48, 28, 18))
 draw.rectangle((2, 2, size - 3, size - 3), outline=(78, 54, 32), width=2)
 draw.rectangle((8, 8, size - 9, size - 9), outline=(78, 54, 32), width=1)
 canvas.save(OUT, quality=86)

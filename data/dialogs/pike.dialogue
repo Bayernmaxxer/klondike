@@ -7,7 +7,7 @@ if talk.at("patrol", 1)
 elif talk.fine() > 0
 	Pike: {{talk.name}}. Über deine Buße müssen wir reden. {{talk.fine_text()}}, weil du in der Stadt geschossen hast.
 elif talk.first()
-	Pike: Constable Pike, North-West Mounted Police. Eine Regel vorweg: In Dawson trägt niemand einen Revolver. Dafür schläft hier jeder ruhig.
+	Pike: Constable Pike, North-West Mounted Police. Eine Regel vorweg: In Dawson wird nicht geschossen. Dafür schläft hier jeder ruhig.
 elif talk.fame("police") < 0
 	Pike: Dich behalte ich im Auge.
 elif talk.fame("police") >= 2

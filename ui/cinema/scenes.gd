@@ -5,6 +5,7 @@ extends RefCounted
 const WORDS := {
 	"Goldbach": "Kaltes Wasser, schwarzer Sand",
 	"Dawson City": "Eine Stadt aus Zelten, Brettern und Hoffnung",
+	"Tr'ochëk": "Hier lebten Menschen, lange bevor jemand nach Gold fragte",
 	"Eldorado-Mündung": "Wo zwei Bäche ihr Gold zusammentragen",
 	"Oberer Eldorado": "Weiter oben wird das Tal still",
 	"Westschlucht": "Hier hallt jeder Schritt",

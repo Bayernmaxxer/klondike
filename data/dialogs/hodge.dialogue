@@ -1,0 +1,34 @@
+~ start
+if talk.at("rack", 0)
+	=> rack
+elif talk.first()
+	Hodge: Walter Hodge, Ohio. Willkommen in Klondike City! Das Schild habe ich selbst gemalt.
+else
+	Hodge: {{talk.greeting()}} Falls du ein Grundstück suchst: alles vergeben.
+=> menu
+
+~ rack
+Hodge: Was gibt es?
+- Du hast das Fischgestell verheizt. Es gehörte Ruth.
+	Hodge: Das alte Ding? Da hing doch nichts dran. Es war November, und ich habe gefroren!
+	- Sie hat auch gefroren. Und im Sommer fehlt ihr das Gestell. Bau es wieder auf.
+		Hodge: Ich ... Herrgott. Meine Mutter würde mir die Ohren lang ziehen. Gut. Ich schneide Stangen und stelle es wieder hin.
+		do talk.set_flag("rack", "poles")
+	- Dann bezahl es wenigstens.
+		Hodge: Drei Dollar. Mehr ist ein Haufen Stangen nicht wert. Gib sie ihr, ich gehe da nicht hin.
+		do talk.set_flag("rack", "paid")
+	do talk.advance("rack")
+- Nichts. Ein anderes Mal. => END
+=> menu
+
+~ menu
+- Klondike City? Der Ort hat schon einen Namen.
+	Hodge: Mag sein. Den konnte aber keiner schreiben.
+	=> menu
+- Wie bist du an das Grundstück gekommen?
+	Hodge: Abgesteckt, wie alle. In Dawson kostet ein Platz so viel wie daheim eine Farm. Hier war ja niemand. Na ja. Fast niemand.
+	=> menu
+- Hast du schon Gold gefunden?
+	Hodge: Elf Dollar in fünf Monaten. Schreib das bloß nicht meiner Frau.
+	=> menu
+- Ich muss weiter. => END

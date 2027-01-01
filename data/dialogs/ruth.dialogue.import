@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bpjkt1203d8j3"
+path="res://.godot/imported/ruth.dialogue-4458716e47562e8dd2120bbaddc2ff01.tres"
+
+[deps]
+
+source_file="res://data/dialogs/ruth.dialogue"
+dest_files=["res://.godot/imported/ruth.dialogue-4458716e47562e8dd2120bbaddc2ff01.tres"]
+
+[params]
+
+defaults=true

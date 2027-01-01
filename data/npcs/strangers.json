@@ -5,6 +5,8 @@
 		"look": {"hair": "3a3028", "beard": 0.7, "head": "hat", "hat": "1e1a18", "coat": "2f2b2a", "trousers": "4a4640", "scarf": "5a2320", "wear_coat": true, "wear_scarf": true}},
 	"moreau": {"name": "Constable Émile Moreau", "kind": "player", "pose": "stand", "weight": 2, "from_day": 1, "again": 72, "meetings": 99,
 		"look": {"hair": "2a1d14", "beard": 0.2, "head": "hat", "hat": "6d563c", "coat": "b3301f", "trousers": "3c4560", "wear_coat": true, "mittens": true}},
+	"louis": {"name": "Louis", "kind": "man_river", "pose": "stand", "weight": 2, "from_day": 1, "again": 60, "meetings": 99,
+		"look": {"hair": "1c1715", "beard": 0.0, "head": "cap", "hat": "4a3a2c", "coat": "5b4a3c", "trousers": "4a4a50", "scarf": "3c5a68", "wear_coat": true, "wear_scarf": true, "mittens": true}},
 	"greta": {"name": "Greta Halvorsen", "kind": "woman_old", "pose": "stand", "weight": 3, "from_day": 1, "again": 48, "meetings": 99,
 		"look": {"hair": "a8a096", "head": "cap", "hat": "6a4a34", "coat": "6e5a42", "dress": "5a5048", "scarf": "8a7a5a", "wear_coat": true, "wear_scarf": true, "mittens": true}}
 }

@@ -1,7 +1,7 @@
 """Baut die Spielfigur und die Bewohner aus dem MakeHuman-Grundmodell (CC0).
 
 Aufruf: python make_player.py <makehuman/makehuman/data> <texturordner> <ziel.glb> <art> [vorschau.png]
-Arten: player, man_old, man_heavy, man_dark, woman, woman_old. Bewohner haben weniger Dreiecke.
+Arten: player, man_old, man_heavy, man_dark, woman, woman_old, man_river, woman_river_old. Bewohner haben weniger Dreiecke.
 Jedes Kleidungsstück ist ein eigenes Teil, damit das Spiel es zeigen, verstecken und färben kann.
 Braucht das Paket bpy (Blender als Python-Modul) und pillow.
 """
@@ -21,7 +21,7 @@ DETAIL = 1.0 if KIND == "player" else 0.5
 SEX = "female" if WOMAN else "male"
 AGE = "old" if KIND.endswith("old") else "young"
 BUILD = "maxweight" if KIND == "man_heavy" else "averageweight"
-SKIN = {"man_dark": (0.20, 0.115, 0.075), "man_old": (0.53, 0.395, 0.325)}.get(KIND, (0.55, 0.42, 0.35))
+SKIN = {"man_river": (0.43, 0.315, 0.25), "woman_river_old": (0.42, 0.315, 0.255), "man_dark": (0.20, 0.115, 0.075), "man_old": (0.53, 0.395, 0.325)}.get(KIND, (0.55, 0.42, 0.35))
 SCALE = 0.1  # MakeHuman rechnet in Dezimetern
 
 KEEP = {
@@ -60,7 +60,12 @@ def apply_target(verts, name, amount):
 
 
 verts, uvs, groups = load_obj(os.path.join(DATA, "3dobjs", "base.obj"))
-apply_target(verts, "%s-%s-%s" % ("african" if KIND == "man_dark" else "caucasian", SEX, AGE), 1.0)
+if "river" in KIND:
+    # Gesichter für Menschen aus dem Yukon: Mischung aus zwei Grundformen, kein Abbild einer echten Person.
+    apply_target(verts, "asian-%s-%s" % (SEX, AGE), 0.6)
+    apply_target(verts, "caucasian-%s-%s" % (SEX, AGE), 0.4)
+else:
+    apply_target(verts, "%s-%s-%s" % ("african" if KIND == "man_dark" else "caucasian", SEX, AGE), 1.0)
 apply_target(verts, "universal-%s-%s-averagemuscle-%s" % (SEX, AGE, BUILD), 0.65 if KIND == "man_heavy" else 1.0)
 
 rig = json.load(open(os.path.join(DATA, "rigs", "default.mhskel")))
@@ -225,6 +230,7 @@ leather = material("Leather", None, os.path.join(TEX, "leather.jpg"), 0.7)
 felt = material("Felt", (0.075, 0.05, 0.032), rough=0.95)
 
 face_center = joints["head"]
+BROW = 0.018 if "river" in KIND else 0.024  # Höhe der Brauen über der Augenmitte
 
 
 def skin_colors(pos, normal):
@@ -239,7 +245,7 @@ def skin_colors(pos, normal):
     lip = base * [0.75, 0.55, 0.58] if not WOMAN else base * [0.80, 0.42, 0.42]
     out = out * (1 - lips[:, None]) + lip * lips[:, None]
     for x in (EYE_L, EYE_R):
-        brow = np.exp(-(((pos - x - [0, 0.024, 0.012]) / [0.022, 0.0055, 0.03]) ** 2).sum(1))
+        brow = np.exp(-(((pos - x - [0, BROW, 0.012]) / [0.022, 0.0055, 0.03]) ** 2).sum(1))
         out = out * (1 - 0.9 * brow[:, None]) + np.array([0.06, 0.035, 0.02]) * 0.9 * brow[:, None]
     cheek = np.exp(-(((np.abs(pos[:, 0]) - 0.045) / 0.022) ** 2 + ((pos[:, 1] - mouth_y - 0.04) / 0.02) ** 2)) * front * is_face
     out += cheek[:, None] * np.array([0.02, -0.02, -0.018]) * SKIN[0] / 0.56
@@ -263,7 +269,7 @@ def eye_colors(pos, normal):
     for c in (EYE_L, EYE_R):
         r = np.hypot(pos[:, 0] - c[0], pos[:, 1] - c[1])
         front = pos[:, 2] > c[2]
-        out[front & (r < 0.0065)] = [0.10, 0.17, 0.22]
+        out[front & (r < 0.0065)] = [0.085, 0.045, 0.025] if "river" in KIND else [0.10, 0.17, 0.22]
         out[front & (r < 0.003)] = [0.01, 0.01, 0.01]
     return out
 

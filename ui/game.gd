@@ -12,6 +12,8 @@ const LOADING_TEXTS: Array[String] = [
 	"„Jeder Berg sieht aus, als läge dahinter noch einer.“\naus deinem Tagebuch",
 	"„Im Winter hörst du deine Schritte. Und die der anderen.“\naus deinem Tagebuch",
 ]
+## Mitte von Tr'ochëk an der Flussmündung.
+const TROCHEK := Vector2(-109.0, 834.0)
 const KEYS: Array[String] = ["use", "use_second"]
 
 @onready var _loading: Control = %Loading
@@ -149,6 +151,16 @@ func _play_film(shots: Array[Dictionary], done := Callable()) -> void:
 			done.call())
 
 
+## Auch an der Mündung bleibt Holzschlagen nicht ohne Folgen. Höchstens einmal am Tag.
+func _mind_the_trees() -> void:
+	var here := region.player.global_position
+	if Vector2(here.x, here.z).distance_to(TROCHEK) > 120.0 or state.flags.get("trochek_wood", "") == str(state.clock.day()):
+		return
+	state.flags["trochek_wood"] = str(state.clock.day())
+	state.fame["trondek"] = state.fame.get("trondek", 0) - 1
+	hud.say("Daniel sieht dir von Tr'ochëk aus zu. Hier stehen kaum noch Bäume.")
+
+
 ## Ein Ort wurde zum ersten Mal erreicht.
 func _arrive(index: int) -> void:
 	if cinema.is_playing:
@@ -214,6 +226,7 @@ func _start_work() -> void:
 	camp.setup(region, state)
 	camp.message.connect(hud.say)
 	camp.chopped.connect(sounds.play.bind("chop", 0.7))
+	camp.chopped.connect(_mind_the_trees)
 	camp.progress_worth_saving.connect(save)
 	camp.cook_requested.connect(_open_meal)
 	camp.sleep_requested.connect(_sleep)
@@ -246,13 +259,15 @@ func _start_town() -> void:
 	talk.wood_requested = _saw_wood
 	talk.hint_source = func() -> String: return finds.hint(region.player.global_position)
 	region.town.populate(state)
+	region.trochek.populate(state)
 	region.add_child(horse)
 	horse.setup(region, state)
 	horse.message.connect(hud.say)
 	region.player.stepped_on_hoof.connect(func(foot: Vector3, speed: float) -> void: _step_sound("", foot, Vector3.ZERO, speed + 1.5))
-	region.town.talk_requested.connect(func(resident: Resident) -> void:
-		resident.partner = region.player
-		_start_talk(resident.id, resident.info["name"], resident, resident.spot_name == "work"))
+	for place: Town in [region.town, region.trochek]:
+		place.talk_requested.connect(func(resident: Resident) -> void:
+			resident.partner = region.player
+			_start_talk(resident.id, resident.info["name"], resident, resident.spot_name == "work"))
 	region.town.service_requested.connect(func(_building: String) -> void: _sleep_in_hotel())
 	region.town.hammered.connect(func(place: Vector3) -> void:
 		var distance := place.distance_to(region.player.global_position)
@@ -555,7 +570,7 @@ func _find_options() -> Array[Dictionary]:
 	var here := region.player.global_position
 	var best: Interactable = null
 	var nearest := INF
-	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + quest_world.interactables + cave.interactables + claims.interactables + finds.interactables + encounters.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
+	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + region.trochek.interactables + quest_world.interactables + cave.interactables + claims.interactables + finds.interactables + encounters.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
 		var distance := entry.position.distance_to(here)
 		if distance < entry.radius and distance < nearest and not (entry.options.call() as Array).is_empty():
 			nearest = distance

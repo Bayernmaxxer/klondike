@@ -220,3 +220,22 @@ func test_z_sawing_wood_settles_the_fine() -> void:
 	await wait_until(func() -> bool: return game.state.fine == 0, 6.0)
 	assert_eq(game.state.fine, 0)
 	assert_gt(game.state.clock.hours, before + 4.5)
+
+
+func test_z_trochek_has_people_a_warm_fire_and_remembers_felled_trees() -> void:
+	var town := game.region.trochek
+	assert_eq(town.residents.size(), 4)
+	game.region.travel_to_point(-106.0, 850.0)
+	assert_eq(game.region.data.place_at(-106.0, 850.0), game.region.data.places.size() - 1)
+	assert_eq(town.fires.size(), 1)
+	assert_gt(game.camp.fire_near(town.fires[0].global_position + Vector3(1, 0, 0)), 0.9)
+	assert_eq(game.camp.fire_near(Vector3(600, 0, 62)), 0.0)
+	game.quests.start("rack")
+	var hodge: Resident = town.residents["hodge"]
+	assert_eq(game.quest_world.target("rack"), hodge.global_position)
+	var before: int = game.state.fame.get("trondek", 0)
+	game.camp.chopped.emit()
+	game.camp.chopped.emit()
+	assert_eq(game.state.fame["trondek"], before - 1, "höchstens einmal am Tag")
+	for resident: Resident in town.residents.values():
+		assert_eq(game.region.data.water_depth_at(resident.global_position.x, resident.global_position.z), 0.0, resident.id)

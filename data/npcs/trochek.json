@@ -1,0 +1,10 @@
+{
+	"elias": {"name": "Elias", "job": "Jäger", "kind": "man_river", "look": {"hair": "2a2422", "beard": 0.0, "head": "cap", "hat": "5a4632", "coat": "8a6a46", "trousers": "4f4a44", "scarf": "5c3a2c", "wear_coat": true, "wear_scarf": true, "mittens": true},
+		"spots": {"work": {"at": "elias", "side": 1.2, "out": 1.7, "turn": -15, "pose": "stand"}, "river": {"at": "elias", "side": -3.4, "out": 4.6, "turn": 40, "pose": "stand"}, "home": {"at": "elias", "side": 0, "out": -0.6, "turn": 0, "pose": "in"}}, "schedule": [[7, "work"], [12, "river"], [14, "work"], [20, "home"]]},
+	"ruth": {"name": "Ruth", "job": "Näherin", "kind": "woman_river_old", "look": {"hair": "8f8a86", "head": "cap", "hat": "6b3f3a", "coat": "5d6a78", "dress": "4a4f5c", "scarf": "a04a3a", "wear_coat": true, "wear_scarf": true},
+		"spots": {"work": {"at": "ruth", "side": 1.5, "out": 1.3, "turn": 10, "pose": "stand"}, "fire": {"at": "ruth", "side": -1.3, "out": 2.0, "turn": -90, "pose": "warm"}, "home": {"at": "ruth", "side": 0, "out": -0.6, "turn": 0, "pose": "in"}}, "schedule": [[7, "fire"], [9, "work"], [13, "fire"], [14.5, "work"], [19, "home"]]},
+	"daniel": {"name": "Daniel", "job": "Zimmermann", "kind": "man_river", "look": {"hair": "15110f", "beard": 0.0, "head": "hat", "hat": "3a3530", "vest": "4c5a4a", "shirt": "b9b2a2", "coat": "46525e", "trousers": "5a5148", "scarf": "8a7a4a", "wear_coat": true, "wear_scarf": true},
+		"spots": {"work": {"at": "cabin", "side": -5.6, "out": 2.4, "turn": -60, "pose": "stand"}, "talk": {"at": "elias", "side": -2.0, "out": 4.9, "turn": -60, "pose": "talk"}, "home": {"at": "elias", "side": 0.2, "out": -0.5, "turn": 0, "pose": "in"}}, "schedule": [[8, "work"], [12, "talk"], [13.5, "work"], [20, "home"]]},
+	"hodge": {"name": "Walter Hodge", "job": "Goldsucher aus Ohio", "kind": "man_heavy", "look": {"hair": "8a6a44", "beard": 0.6, "head": "hat", "hat": "4a3c30", "coat": "6a5444", "trousers": "77706a", "wear_coat": true},
+		"spots": {"work": {"at": "hodge", "side": 0.9, "out": 1.3, "turn": 0, "pose": "stand"}, "home": {"at": "hodge", "side": -0.75, "out": 0.3, "turn": 0, "pose": "in"}}, "schedule": [[8, "work"], [20, "home"]]}
+}

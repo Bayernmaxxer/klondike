@@ -439,3 +439,50 @@ p.box([0, 0.38, 0], [0.76, 0.10, 0.40], "Leather")
 for k in range(26):
     p.box([random.uniform(-0.33, 0.33), 0.44, random.uniform(-0.15, 0.15)], [0.05, 0.035, 0.045], "Nugget", rot("y", random.uniform(0, 3)))
 p.build()
+
+# --- Tr'ochëk: Gestelle zum Fischtrocknen und ein Rahmen zum Spannen von Elchhaut ---
+random.seed(1851)
+
+
+def fish_rack(name, broken):
+    p = Prop(name)
+    for z in (-1.5, 0.0, 1.5):
+        for x in (-0.9, 0.9):
+            if broken and (z, x) in ((1.5, 0.9), (0.0, -0.9)):
+                p.log([x, -0.1, z], [x + 0.03, 0.28, z], 0.05, "Bark", 7)
+                continue
+            p.log([x, -0.3, z], [x * 0.96, 1.72, z], 0.05, "Bark", 7, end_radius=0.038)
+    for x in (-0.87, 0.87):
+        if broken and x > 0:
+            p.log([x, 1.66, -1.7], [x + 0.25, 0.12, 1.2], 0.036, "Bark", 7)
+        else:
+            p.log([x, 1.70, -1.8], [x, 1.70, 1.8 if not broken else 0.2], 0.036, "Bark", 7)
+    for i in range(7 if not broken else 2):
+        z = -1.55 + i * 0.52
+        p.log([-1.1, 1.76, z], [1.1, 1.76 if not broken else 1.66, z + random.uniform(-0.05, 0.05)], 0.022, "Bark", 6)
+    if broken:
+        for i in range(4):
+            a = random.uniform(-0.9, 0.9)
+            p.log([-0.7 + i * 0.3, 0.06, 0.5 + a * 0.6], [0.2 + i * 0.3, 0.10, 1.5 + a * 0.5], 0.022, "Bark", 6)
+    p.build()
+
+
+fish_rack("fish_rack", False)
+fish_rack("fish_rack_broken", True)
+
+p = Prop("hide_frame")
+for x in (-0.85, 0.85):
+    p.log([x, -0.2, 0.0], [x, 1.9, -0.25], 0.042, "Bark", 7)
+for y in (0.28, 1.78):
+    p.log([-1.0, y, -0.035 - y * 0.1], [1.0, y, -0.035 - y * 0.1], 0.035, "Bark", 7)
+rows = []
+for i in range(9):
+    v = i / 8
+    wide = 0.52 + 0.14 * math.sin(v * 9.0) * (0.4 + 0.6 * abs(v - 0.5)) + 0.07 * abs(v - 0.5)
+    y = 0.42 + v * 1.2
+    rows.append([[u * wide, y, -0.035 - y * 0.1 + 0.03 * (1 - u * u)] for u in (-1, -0.5, 0, 0.5, 1)])
+p.sheet(rows, "Canvas", True, True)
+for i, row in enumerate(rows[::2]):
+    for end, x in ((row[0], -0.85), (row[-1], 0.85)):
+        p.log(end, [x, end[1] + 0.03, end[2]], 0.006, "Rope", 4)
+p.build()

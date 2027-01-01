@@ -28,8 +28,15 @@ func test_routine_handles_day_and_late_night() -> void:
 func test_all_residents_have_valid_places_and_dialogues() -> void:
 	var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Town.PEOPLE))
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Town.FILE))
-	var ids := (plan["buildings"] as Array).map(func(item: Dictionary) -> String: return item["id"])
 	assert_eq(people.size(), 12)
+	_check_people(people, plan)
+	people = JSON.parse_string(FileAccess.get_file_as_string("res://data/npcs/trochek.json"))
+	assert_eq(people.size(), 4)
+	_check_people(people, JSON.parse_string(FileAccess.get_file_as_string("res://data/town/trochek.json")))
+
+
+func _check_people(people: Dictionary, plan: Dictionary) -> void:
+	var ids := (plan["buildings"] as Array).map(func(item: Dictionary) -> String: return item["id"])
 	for id: String in people:
 		var info: Dictionary = people[id]
 		assert_true(ResourceLoader.exists(FOLDER + id + ".dialogue"), id)
@@ -46,7 +53,7 @@ func test_every_dialogue_can_be_played_to_the_end() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 11
 	var files := Array(DirAccess.get_files_at(FOLDER)).filter(func(name: String) -> bool: return name.ends_with(".dialogue"))
-	assert_eq(files.size(), 17)
+	assert_eq(files.size(), 22)
 	for file: String in files:
 		var resource: DialogueResource = load(FOLDER + file)
 		var ended := 0

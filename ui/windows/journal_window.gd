@@ -2,7 +2,7 @@ class_name JournalWindow
 extends GameWindow
 ## Tagebuch: laufende Aufträge, Ansehen und ein paar Zahlen.
 
-const GROUPS := {"miners": "Schürfer", "traders": "Händler", "police": "Polizei"}
+const GROUPS := {"miners": "Schürfer", "traders": "Händler", "police": "Polizei", "trondek": "Tr'ondëk Hwëch'in"}
 
 
 func _init(state: GameState, quests: QuestLog, way: Callable) -> void:

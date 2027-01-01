@@ -157,6 +157,19 @@ func buy(item: String, cents: int) -> bool:
 	return pay(cents)
 
 
+## Mehrere Stück auf einmal, etwa ein Päckchen Patronen.
+func buy_bundle(item: String, cents: int) -> bool:
+	if state.cents < cents or not state.backpack.add(item, Market.bundle(item)):
+		return false
+	return pay(cents)
+
+
+## Jemand zeichnet etwas in die Karte ein.
+func reveal(x: float, z: float, radius: float) -> void:
+	state.explored.reveal(x, z, radius)
+	_tell("Deine Karte wurde ergänzt")
+
+
 func fame(group: String) -> int:
 	return state.fame.get(group, 0)
 

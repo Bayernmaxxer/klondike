@@ -1,0 +1,60 @@
+~ start
+if talk.at("moose", 1)
+	Elias: Du warst beim Kaufmann.
+	if talk.flag("moose") == "paid"
+		- Achtzehn Dollar. Alles, was er dir schuldet.
+			Elias: Alles. Ich habe mit der Hälfte gerechnet und mit einer langen Geschichte dazu. Hier, drei davon sind für dich.
+			do talk.change_fame("trondek", 2)
+			do talk.finish("moose", 300)
+	else
+		- Er zahlt nicht. Er sagt, das Fleisch sei schlecht gewesen.
+			Elias: Das Fleisch war gut. Ganz Dawson hat davon gegessen, du wohl auch.
+			if talk.flag("moose") == "bribed"
+				Elias: Und du kannst mir dabei nicht in die Augen sehen. Ich frage nicht, was er dir gegeben hat.
+				do talk.change_fame("trondek", -3)
+			else
+				Elias: Du hast wenigstens gefragt. Nächstes Mal bekommt er sein Fleisch erst, wenn das Geld auf dem Tisch liegt.
+			do talk.finish("moose", 0)
+elif talk.first()
+	Elias: Langsam. Da vorn ist das Eis dünn. Der Letzte, der nicht gefragt hat, war bis zum Gürtel drin.
+	Elias: Elias. Ich jage. Was Dawson diesen Winter an Elch isst, haben zum großen Teil wir gebracht.
+elif talk.fame("trondek") < 0
+	Elias: Ich habe heute keine Zeit für dich.
+else
+	Elias: {{talk.greeting()}} Der Schnee war gestern besser.
+=> menu
+
+~ menu
+- Verkaufst du Fleisch? (1 Stück, 0,60 $) [if talk.can_pay(60) and talk.fame("trondek") >= 0 /]
+	if talk.buy("meat", 60)
+		Elias: Gut abgehangen. Brat es langsam. Die meisten von euch verbrennen es und schimpfen dann auf den Elch.
+	else
+		Elias: Das passt nicht mehr in deinen Rucksack.
+	=> menu
+- Wie läuft das Geschäft mit Dawson? [if talk.is_open("moose") /]
+	Elias: Hungrige Leute sind freundlich. Satte vergessen. Caldwell hat einen halben Elch genommen und achtzehn Dollar versprochen. Das war vor drei Wochen.
+	Elias: Wenn ich frage, hat er zu tun. Wenn einer von euch fragt, hat er vielleicht weniger zu tun.
+	- Ich frage ihn.
+		do talk.start("moose")
+		Elias: Achtzehn. Nicht fünfzehn, nicht „demnächst“. Achtzehn.
+	- Das ist eine Sache zwischen euch.
+		Elias: Das sagt er auch immer.
+	=> menu
+- Wo finde ich Karibus?
+	if talk.fame("trondek") >= 2
+		do talk.reveal(560.0, 300.0, 420.0)
+		Elias: Gib mir deine Karte. Hier oben, auf den offenen Flächen im Osten. Geh gegen den Wind und schieß nur, was du tragen kannst.
+	elif talk.fame("trondek") < 0
+		Elias: Such selbst.
+	else
+		Elias: Früher hätte ich gesagt: überall. Jetzt knallt es an jedem Bach. Geh weit weg von den Claims, hinauf ins Offene.
+	=> menu
+- Hast du nie nach Gold gegraben?
+	Elias: Dass es hier liegt, wussten wir längst. Man kann es nicht essen, und es hält nicht warm.
+	Elias: Ich sehe euch zu, wie ihr den Bach umdreht. Wo soll im Sommer der Fisch hin? Darauf hat mir noch keiner geantwortet. Hast du eine Antwort?
+	- Nein. Darüber habe ich nie nachgedacht.
+		Elias: Das ist ehrlich. Dann fang heute damit an.
+	- Ein paar Löcher mehr oder weniger ...
+		Elias: Ein paar. Zähl sie, wenn du zurückgehst.
+	=> menu
+- Gute Jagd. => END

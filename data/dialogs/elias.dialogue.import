@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ctr134nvnopue"
+path="res://.godot/imported/elias.dialogue-abf8de9e969896e2bd35fbe105f3108f.tres"
+
+[deps]
+
+source_file="res://data/dialogs/elias.dialogue"
+dest_files=["res://.godot/imported/elias.dialogue-abf8de9e969896e2bd35fbe105f3108f.tres"]
+
+[params]
+
+defaults=true

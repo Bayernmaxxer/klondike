@@ -14,6 +14,8 @@ var vegetation := Vegetation.new()
 var snow := Snow.new()
 var post := TradingPost.new()
 var town := Town.new()
+## Tr'ochëk an der Mündung, Ort der Tr'ondëk Hwëch'in.
+var trochek := Town.new()
 var daylight := Daylight.new()
 var water := Node3D.new()
 var player: Player
@@ -52,6 +54,10 @@ func _ready() -> void:
 	await budget.next_frame()
 	add_child(town)
 	town.build(self)
+	trochek.file = "res://data/town/trochek.json"
+	trochek.people_file = "res://data/npcs/trochek.json"
+	add_child(trochek)
+	trochek.build(self)
 	progress_changed.emit(0.92)
 	await budget.next_frame()
 	_add_player()
@@ -104,7 +110,7 @@ func travel_to_point(x: float, z: float) -> void:
 func set_underground(value: bool) -> void:
 	underground = value
 	daylight.set_underground(value)
-	for part: Node3D in [terrain, vegetation, water, post, town]:
+	for part: Node3D in [terrain, vegetation, water, post, town, trochek]:
 		part.visible = not value
 	snow.visible = not value and Settings.winter
 

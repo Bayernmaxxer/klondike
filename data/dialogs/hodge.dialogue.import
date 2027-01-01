@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c3hlp43kdg5k"
+path="res://.godot/imported/hodge.dialogue-71ec80c0b07147b309bd84897304af05.tres"
+
+[deps]
+
+source_file="res://data/dialogs/hodge.dialogue"
+dest_files=["res://.godot/imported/hodge.dialogue-71ec80c0b07147b309bd84897304af05.tres"]
+
+[params]
+
+defaults=true

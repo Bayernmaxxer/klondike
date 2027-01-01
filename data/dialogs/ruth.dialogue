@@ -1,0 +1,49 @@
+~ start
+if talk.at("rack", 1)
+	Ruth: Du warst bei dem Mann mit dem Schild. Was sagt er?
+	if talk.flag("rack") == "poles"
+		- Er bringt dir neue Stangen und baut das Gestell selbst wieder auf.
+			Ruth: Selbst? Mit diesen Händen? Ich werde danebenstehen und ihm sagen, was er falsch macht. Das wird ein guter Nachmittag.
+	else
+		- Er hat drei Dollar dafür gegeben. Hier.
+			Ruth: Drei Dollar. Davon trocknet kein Lachs. Aber du hast gefragt, und er hat zugeben müssen, dass es nicht seins war. Das ist etwas.
+	Ruth: Mähsį cho. Das heißt danke. Merk es dir, man braucht es öfter, als ihr denkt.
+	do talk.finish("rack")
+elif talk.first()
+	Ruth: Steh nicht im Wind, wenn du reden willst. Setz dich ans Feuer oder geh weiter. Beides ist in Ordnung.
+	Ruth: Ich bin Ruth. Ich komme aus Moosehide herüber, zum Nähen und zum Nachsehen, was von Tr'ochëk noch da ist.
+elif talk.fame("trondek") < 0
+	Ruth: Du wieder. Man hat mir von dir erzählt. Nichts Gutes.
+else
+	Ruth: {{talk.greeting()}} Deine Stiefel quietschen. Sie sind nass.
+=> menu
+
+~ menu
+- Ich brauche wärmere Schuhe. (Mokassins, 4,50 $) [if not talk.has("moccasins") and talk.fame("trondek") >= 0 and talk.can_pay(450) /]
+	if talk.buy("moccasins", 450)
+		Ruth: Elchhaut, innen Kaninchenfell. Zieh sie erst an, wenn die Füße trocken sind. Und handle nicht, der Preis ist gut.
+	else
+		Ruth: Dein Rucksack ist voll. Trag erst einmal weniger Unsinn herum.
+	=> menu
+- Was ist mit dem Gestell dort passiert? [if talk.is_open("rack") /]
+	Ruth: Darauf haben wir im Sommer Lachs getrocknet. Dann brauchte jemand Brennholz. Der Wald war ihm wohl zu weit.
+	Ruth: Ich weiß, wer es war. Der Mann mit dem Schild. Mir hört er nicht zu. Dir vielleicht.
+	- Ich rede mit ihm.
+		do talk.start("rack")
+		Ruth: Gut. Sei höflich. Das bringt sie mehr durcheinander als Geschrei.
+	- Damit will ich nichts zu tun haben.
+		Ruth: Das sagen viele. Dann wärm dich wenigstens, bevor du gehst.
+	=> menu
+- Was war das hier für ein Ort?
+	Ruth: War? Er ist es noch. Jeden Sommer kamen die Lachse, und wir waren hier. Meine Großmutter, ihre Großmutter, und weiter zurück, als ihr zählt.
+	Ruth: Ihr sagt Klondike, weil ihr Tr'ondëk nicht aussprechen könnt. Mit dem Hammerstein haben wir die Pfähle für die Lachsreusen in den Fluss geschlagen. Davon kommt der Name.
+	=> menu
+- Warum seid ihr nach Moosehide gegangen?
+	Ruth: Weil zwischen meinem Topf und meinem Bett plötzlich drei fremde Zelte standen.
+	Ruth: Isaac, unser Chief, hat verhandelt. Erst wollten wir hinüber auf die andere Seite. Die Polizei sagte nein. Dann hat er Moosehide durchgesetzt. Dort ist es ruhig, und dort bleiben wir.
+	=> menu
+- Darf ich mich aufwärmen? [if talk.is_cold() /]
+	do talk.warm_up()
+	Ruth: Ich habe dir doch gesagt, du sollst dich setzen.
+	=> menu
+- Auf Wiedersehen. => END

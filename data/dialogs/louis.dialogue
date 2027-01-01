@@ -1,0 +1,32 @@
+~ start
+if talk.first()
+	Louis: Nicht erschrecken. Louis, Tagish, von den Seen im Süden. Ich trage Post und was sonst noch bezahlt wird.
+	Louis: Meine Preise stehen fest. Ich trage die Sachen schließlich auch fest auf dem Rücken.
+else
+	Louis: {{talk.greeting()}} Noch am Leben, wie ich sehe. Brauchst du etwas?
+=> menu
+
+~ menu
+- Patronen. (0,40 $) [if talk.can_pay(40) /]
+	if talk.buy_bundle("cartridges", 40)
+		Louis: Trocken geblieben. Ich bin einmal damit durch einen Bach gefallen, aber das waren andere.
+	else
+		Louis: Dein Rucksack ist voll. Ich kenne das Gefühl.
+	=> menu
+- Ein Brot. (0,45 $) [if talk.can_pay(45) /]
+	if talk.buy("bread", 45)
+		Louis: Gefroren hält es ewig. Nur nicht damit werfen.
+	else
+		Louis: Dein Rucksack ist voll. Ich kenne das Gefühl.
+	=> menu
+- Warst du am Chilkoot-Pass?
+	Louis: Öfter als jeder, der darüber Bücher schreibt. Der Weg gehört den Tlingit, den Raben aus Chilkoot. Wer hinüberwollte, hat mit ihnen gehandelt. Meine Leute haben mitgetragen.
+	Louis: Dann kamen so viele, dass keiner mehr gefragt hat. Jetzt hängen sie dort Seile auf und lassen Kisten fliegen. Kisten fragen auch nicht.
+	=> menu
+- Wer hat hier eigentlich das erste Gold gefunden?
+	Louis: Frag drei Leute, und du hörst vier Namen. Eingetragen ist Carmack. Dabei waren auch seine Frau und ihre Verwandten, alle Tagish. Rate, wer im Buch steht und wer nicht.
+	=> menu
+- Was gibt es Neues?
+	Louis: {{talk.rumor()}}
+	=> menu
+- Gute Reise. => END
