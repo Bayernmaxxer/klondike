@@ -1,0 +1,27 @@
+{
+	"street_x": -35.7,
+	"street_half": 5.0,
+	"models": {"cabin": {"half_x": 2.35, "half_z": 2.05, "height": 3.0, "porch": 0.75, "floor": 0.07, "chimney": [1.2, 4.0, -0.8]}, "tent": {"half_x": 0.75, "half_z": 1.0, "height": 1.4, "porch": 0.0, "floor": 0.0}},
+	"buildings": [
+		{"id": "shop", "model": "cabin", "z": 486.0, "side": "west", "sign": "HARKERS LADEN", "sign_y": 2.62},
+		{"id": "hotel", "model": "cabin", "z": 500.0, "side": "west", "sign": "SCHLAFPLATZ", "sign_y": 2.62},
+		{"id": "joseph", "model": "tent", "z": 514.0, "side": "east"},
+		{"id": "sarah", "model": "tent", "z": 522.0, "side": "east"},
+		{"id": "row_a", "model": "tent", "z": 484.0, "side": "east"},
+		{"id": "row_b", "model": "tent", "z": 490.0, "side": "east"},
+		{"id": "row_c", "model": "tent", "z": 514.0, "side": "west"}
+	],
+	"props": [
+		{"model": "woodpile", "at": "hotel", "side": -4.2, "out": -0.6, "turn": 90, "block": [2.2, 1.1, 1.0]},
+		{"model": "barrel", "at": "shop", "side": 2.1, "out": 0.9, "block": [0.7, 0.9, 0.7]},
+		{"model": "crate_a", "at": "shop", "side": -2.9, "out": 0.5, "turn": 12, "block": [0.8, 0.7, 0.8]},
+		{"model": "sack", "at": "shop", "side": -3.0, "out": 1.4, "turn": 60},
+		{"model": "stump", "at": "row_c", "side": -3.4, "out": 1.8},
+		{"model": "stump", "at": "row_b", "side": 3.2, "out": -2.4, "turn": 80},
+		{"model": "campfire", "at": "joseph", "side": 3.2, "out": 1.9},
+		{"model": "sled", "at": "sarah", "side": -2.6, "out": 0.4, "turn": 12, "block": [0.7, 0.8, 2.6]},
+		{"model": "crate_b", "at": "joseph", "side": -2.0, "out": 0.2, "turn": 30},
+		{"model": "lamp_post", "at": "hotel", "side": 2.9, "out": 1.9, "light": true, "block": [0.2, 2.4, 0.2]}
+	],
+	"camp": [{"x": -52.0, "z": 528.0, "turn": 70}, {"x": -47.0, "z": 536.0, "turn": 110}, {"x": -18.0, "z": 502.0, "turn": -70}, {"x": -20.0, "z": 474.0, "turn": -110}, {"x": -50.0, "z": 470.0, "turn": 60}]
+}

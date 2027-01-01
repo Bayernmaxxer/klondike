@@ -1,0 +1,30 @@
+~ start
+if talk.at("tonne", 2)
+	Emil: Und? Sag nichts. Doch, sag es!
+	- Hollis hat alles abgestempelt. Du darfst weiter.
+		Emil: Eine ganze Tonne! Ich bin Schneider, weißt du? Das Schwerste, was ich je gehoben habe, war ein Wintermantel. Nimm das, und wenn du einmal einen Anzug brauchst, komm zu mir.
+	do talk.finish("tonne")
+elif talk.first()
+	Emil: Entschuldigung, ist die Treppe heute kürzer als gestern? Nein? Emil Huber, Schneider, aus Basel. Ich bin neunzehnmal hinaufgegangen. Zwanzigmal bringe ich nicht fertig.
+elif talk.is_done("tonne")
+	Emil: {{talk.greeting()}} Ich ruhe mich noch ein wenig aus. Seit Tagen. Es ist herrlich.
+else
+	Emil: {{talk.greeting()}} Ich sitze hier und schaue sie an. Sie schaut zurück.
+=> menu
+
+~ menu
+- Kann ich dir helfen? [if talk.is_open("tonne") /]
+	Emil: Drei Lasten fehlen mir noch, dann ist meine Tonne oben. Meine Knie machen nicht mehr mit. Olaf zahlt dich wie immer, und von mir bekommst du fünf Dollar dazu.
+	- Abgemacht. Bleib sitzen.
+		do talk.start("tonne")
+		Emil: Du bist ein Engel. Ein sehr breiter, hoffe ich.
+	- Ich habe selbst genug Sorgen.
+		Emil: Das verstehe ich. Ich habe auch welche. Ungefähr hundertfünfzig Kilo.
+	=> menu
+- Wozu braucht man eine ganze Tonne?
+	Emil: Essen für ein Jahr, Werkzeug, Kleidung. Sonst lässt dich die Polizei nicht hinein. Erst dachte ich, das sei gemein. Dann habe ich Leute gesehen, die ohne gegangen sind.
+	=> menu
+- Warum bist du hier?
+	Emil: In der Zeitung stand, das Gold liegt auf der Straße. Von Treppen stand da nichts.
+	=> menu
+- Kopf hoch, Emil. => END

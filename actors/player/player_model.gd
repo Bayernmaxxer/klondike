@@ -18,6 +18,8 @@ const POSES := {
 	"sit": {"lean": -0.04, "hip": 1.45, "knee": 1.45, "arm": 0.45, "elbow": 0.75, "inward": 0.16},
 	"ride": {"lean": 0.04, "hip": 1.15, "knee": 1.15, "arm": 0.30, "elbow": 0.95, "inward": 0.20, "spread": 0.42},
 	"paddle": {"lean": 0.10, "hip": 1.75, "knee": 2.45, "arm": 0.72, "elbow": 0.95, "inward": 0.16},
+	"load": {"lean": 0.42, "hip": 0.0, "knee": 0.0, "arm": 0.50, "elbow": 1.55, "inward": 0.16},
+	"slide": {"lean": -0.30, "hip": 1.38, "knee": 0.30, "arm": -0.25, "elbow": 0.35, "inward": -0.10},
 	"aim": {"lean": 0.02, "hip": 0.0, "knee": 0.0, "arm": 1.02, "elbow": 0.42, "inward": 0.40},
 	"counter": {"lean": 0.06, "hip": 0.0, "knee": 0.0, "arm": 0.42, "elbow": 1.47, "inward": 0.10},
 }

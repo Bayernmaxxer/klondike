@@ -69,7 +69,7 @@ for town in TOWN.split(","):
     for house in plan["buildings"]:
         m = plan["models"][house["model"]]
         out = plan.get("street_half", 8) + m["porch"] + m["half_z"]
-        x = house["x"] if "x" in house else plan["street_x"] - out
+        x = house["x"] if "x" in house else plan["street_x"] + (out if house["side"] == "east" else -out)
         z = house["z"] if "z" in house else plan["street_z"] + {"north": -out, "south": out}.get(house["side"], 0)
         px, pz = spot(x, z)
         draw.rectangle((px - 2.6, pz - 2.8, px + 2.6, pz + 2.8), fill=(96, 48, 32), outline=(48, 28, 18))

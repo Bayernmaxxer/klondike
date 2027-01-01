@@ -28,20 +28,23 @@ var _ground: PackedByteArray
 var _relief: PackedByteArray
 
 
-static func load_from(folder: String) -> RegionData:
+## `notes` ist der Ordner mit region.json. Nachgeladene Regionen haben sie im Spielpaket und den Rest daneben.
+static func load_from(folder: String, notes := "") -> RegionData:
+	if notes.is_empty():
+		notes = folder
 	var data := RegionData.new()
 	var raw_height := _read(folder.path_join("height.z"), SIDE * SIDE * 4)
 	var raw_far := _read(folder.path_join("far_height.z"), FAR_SIDE * FAR_SIDE * 4)
 	data._ground = _read(folder.path_join("ground.z"), SIDE * SIDE * 4)
 	data._relief = _read(folder.path_join("relief.z"), SIDE * SIDE * 4)
-	for street: Dictionary in info_streets(folder):
+	for street: Dictionary in info_streets(notes):
 		_tread(data._ground, street)
 	var far_relief := _read(folder.path_join("far_relief.z"), FAR_SIDE * FAR_SIDE * 4)
 	data.height = HeightField.new(raw_height.to_float32_array(), CELL)
 	data.far = HeightField.new(raw_far.to_float32_array(), FAR_CELL)
 	data.trees = _read(folder.path_join("trees.z"), 1 << 24).to_float32_array()
 	data.rocks = _read(folder.path_join("rocks.z"), 1 << 20).to_float32_array()
-	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("region.json")))
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(notes.path_join("region.json")))
 	data.inner_trees = int(info["inner_trees"])
 	data.places = info["places"]
 	data.waters = info["waters"]

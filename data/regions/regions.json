@@ -1,0 +1,6 @@
+{
+	"klondike": {"name": "Klondike", "where": "am Klondike", "data": "res://world/regions/creek/data", "map": "res://assets/map/klondike.jpg",
+		"towns": [["dawson", "residents"], ["trochek", "trochek"], ["landing", "landing"]]},
+	"chilkoot": {"name": "Chilkoot-Pass", "where": "am Chilkoot-Pass", "data": "res://world/regions/chilkoot/data", "map": "res://assets/map/chilkoot.jpg",
+		"towns": [["sheep_camp", "sheep_camp"], ["scales", "scales"], ["summit", "summit"], ["crater", "crater"]]}
+}

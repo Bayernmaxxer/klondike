@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://btquej3agdos7"
+path="res://.godot/imported/sarah.dialogue-e08f99b1f667ad090bdaa3a7b2f64aa7.tres"
+
+[deps]
+
+source_file="res://data/dialogs/sarah.dialogue"
+dest_files=["res://.godot/imported/sarah.dialogue-e08f99b1f667ad090bdaa3a7b2f64aa7.tres"]
+
+[params]
+
+defaults=true

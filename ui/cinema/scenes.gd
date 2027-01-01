@@ -12,6 +12,11 @@ const WORDS := {
 	"Aussichtsgipfel": "Das ganze Land liegt dir zu Füßen",
 	"Hochwiese": "Offener Himmel, frische Fährten",
 	"Quelle des Goldbachs": "Hier fängt alles an",
+	"Kratersee": "Hinter dem Pass liegt ein stilles, weißes Meer",
+	"Sheep Camp": "Der letzte Ort mit Bäumen",
+	"Die Waage": "Hier wird jede Last noch einmal gewogen",
+	"Chilkoot-Pass": "Stufe um Stufe in den Himmel",
+	"Taiya-Schlucht": "Unter dem Eis redet der Fluss weiter",
 }
 
 

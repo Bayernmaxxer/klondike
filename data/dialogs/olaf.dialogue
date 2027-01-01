@@ -1,0 +1,24 @@
+~ start
+if talk.first()
+	Olaf: Steh nicht im Weg, trag etwas! Olaf Brandt, Frachtmeister. Die Kisten da müssen hinauf, und der Gipfel kommt nicht herunter. Ich habe gefragt.
+elif talk.carried() >= 10
+	Olaf: Da kommt mein bester Esel! Das ist ein Lob. Frag die anderen.
+else
+	Olaf: {{talk.greeting()}} Hände frei? Das lässt sich ändern.
+=> menu
+
+~ menu
+- Wie läuft das mit den Lasten?
+	Olaf: Nimm dir eine vom Stapel an der Treppe. Leicht gibt einen Dollar fünfzig, schwer zwei achtzig. Gezahlt wird oben, beim Sergeant seinen Kisten.
+	Olaf: Mit Last wird nicht gerannt. Wer hinfällt, rollt den anderen in die Waden.
+	=> menu
+- Und wie komme ich wieder herunter?
+	Olaf: Rechts neben der Treppe ist eine Rinne. Hinsetzen, Füße hoch, schreien. Das Schreien ist freiwillig.
+	=> menu
+- Wie viele habe ich schon getragen? [if talk.carried() > 0 /]
+	Olaf: {{talk.carried()}}. Ich schreibe alles auf. Auch wer unterwegs geflucht hat.
+	=> menu
+- Warum heißt das hier „Die Waage“?
+	Olaf: Weil hier noch einmal gewogen wird. Unten im Tal kostet das Pfund wenig, ab hier kostet es mehr. Plötzlich braucht dann keiner mehr sein Klavier.
+	=> menu
+- Dann trage ich mal. => END

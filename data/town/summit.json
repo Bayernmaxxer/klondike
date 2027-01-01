@@ -1,0 +1,17 @@
+{
+	"street_x": 1.0,
+	"street_half": 7.5,
+	"models": {"cabin": {"half_x": 2.35, "half_z": 2.05, "height": 3.0, "porch": 0.75, "floor": 0.07, "chimney": [1.2, 4.0, -0.8]}, "tent": {"half_x": 0.75, "half_z": 1.0, "height": 1.4, "porch": 0.0, "floor": 0.0}},
+	"buildings": [
+		{"id": "post", "model": "cabin", "z": -268.0, "side": "west", "sign": "N.W.M.P.  ZOLL", "sign_y": 2.62},
+		{"id": "tent", "model": "tent", "z": -270.0, "side": "east"}
+	],
+	"props": [
+		{"model": "flagpole", "at": "post", "side": -3.4, "out": 2.6, "block": [0.3, 3.0, 0.3]},
+		{"model": "woodpile", "at": "post", "side": 3.6, "out": -0.8, "turn": 90, "block": [1.0, 1.1, 2.2]},
+		{"model": "campfire", "at": "tent", "side": 2.9, "out": 1.6},
+		{"model": "crate_a", "at": "tent", "side": -2.0, "out": 0.4, "turn": 10, "block": [0.8, 0.7, 0.8]},
+		{"model": "barrel", "at": "post", "side": 2.1, "out": 0.9, "block": [0.7, 0.9, 0.7]}
+	],
+	"camp": []
+}

@@ -11,7 +11,7 @@ var _names: Array[Dictionary] = []
 
 
 ## marks: [{"x", "z", "kind": player|horse|camp|goal|post, "turn"}], names: [{"x", "z", "name"}]
-func _init(explored: Explored, marks: Array[Dictionary], names: Array[Dictionary]) -> void:
+func _init(explored: Explored, marks: Array[Dictionary], names: Array[Dictionary], paper := "res://assets/map/klondike.jpg") -> void:
 	super("Karte", SIZE)
 	_marks = marks
 	_names = names
@@ -19,7 +19,7 @@ func _init(explored: Explored, marks: Array[Dictionary], names: Array[Dictionary
 	_sheet.clip_contents = true
 	content.add_child(_sheet)
 	var picture := TextureRect.new()
-	picture.texture = preload("res://assets/map/klondike.jpg")
+	picture.texture = load(paper)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.size = Vector2(SIZE, SIZE)
 	_sheet.add_child(picture)
@@ -61,6 +61,11 @@ static func _grain() -> ImageTexture:
 
 func _draw_marks(ink: Control) -> void:
 	var font := get_theme_default_font()
+	# Nordpfeil
+	var rose := Vector2(SIZE - 32.0, 46.0)
+	ink.draw_colored_polygon(PackedVector2Array([rose + Vector2(0, -16), rose + Vector2(6, 10), rose + Vector2(0, 5), rose + Vector2(-6, 10)]), INK)
+	ink.draw_string_outline(font, rose + Vector2(-10, -19), "N", HORIZONTAL_ALIGNMENT_CENTER, 20, 18, 5, Color(0.88, 0.81, 0.66, 0.85))
+	ink.draw_string(font, rose + Vector2(-10, -19), "N", HORIZONTAL_ALIGNMENT_CENTER, 20, 18, INK)
 	for item in _names:
 		var at := to_sheet(item["x"], item["z"])
 		var width := font.get_string_size(item["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x

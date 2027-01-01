@@ -14,6 +14,9 @@ var volume := 0.8
 var music := 0.7
 ## Dunkle Ränder, Filmkorn und kräftigere Farben.
 var film := true
+## Zuletzt gespielte Version, damit Neues einmal angekündigt wird.
+var seen_version := ""
+var is_first_start := true
 
 
 func _ready() -> void:
@@ -22,6 +25,8 @@ func _ready() -> void:
 		quality = Quality.Level.LOW
 	var file := ConfigFile.new()
 	if file.load(PATH) == OK:
+		is_first_start = false
+		seen_version = str(file.get_value("game", "seen_version", ""))
 		quality = clampi(file.get_value("graphics", "quality", quality), 0, 2) as Quality.Level
 		auto_quality = file.get_value("graphics", "auto", auto_quality)
 		show_stats = file.get_value("graphics", "show_stats", show_stats)
@@ -80,6 +85,7 @@ func save() -> void:
 	file.set_value("sound", "music", music)
 	file.set_value("graphics", "film", film)
 	file.set_value("game", "last_slot", last_slot)
+	file.set_value("game", "seen_version", seen_version)
 	file.save(PATH)
 	changed.emit()
 

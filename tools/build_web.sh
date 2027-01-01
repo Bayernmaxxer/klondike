@@ -19,10 +19,18 @@ fi
 test -s build/web/index.wasm
 test -s build/web/index.pck
 
+# Danach sucht das laufende Spiel, siehe core/updates.gd.
+cp data/news.json build/web/version.json
+
+# Weitere Regionen lädt das Spiel erst bei der ersten Reise nach, siehe core/region_store.gd.
+mkdir -p build/web/regions/chilkoot
+cp world/regions/chilkoot/data/*.z build/web/regions/chilkoot/
+echo "Nachgeladen: Chilkoot $(du -sk build/web/regions/chilkoot | cut -f1) KB"
+
 total=0
 while IFS= read -r -d '' file; do
   total=$((total + $(gzip -c "$file" | wc -c)))
-done < <(find build/web -type f -print0)
+done < <(find build/web -type f -not -path "*/regions/*" -print0)
 echo "Download (gzip): $((total / 1024)) KB, Grenze: $((LIMIT_MB * 1024)) KB"
 if ((total > LIMIT_MB * 1024 * 1024)); then
   echo "FEHLER: Download ist zu groß"

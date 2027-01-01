@@ -66,7 +66,7 @@ func surroundings() -> Dictionary:
 	return {
 		"temperature": temperature, "wind": _now["wind"], "water": region.player.water_depth(),
 		"fire": camp.fire_near(here), "shelter": camp.shelter_near(here), "clothing": state.clothing(),
-		"running": region.player.ground_speed() > 3.5 and region.player.horse == null and region.player.canoe == null,
+		"running": (region.player.ground_speed() > 3.5 or region.player.load_factor < 1.0) and not region.player.is_sliding and region.player.horse == null and region.player.canoe == null,
 	}
 
 
@@ -133,6 +133,11 @@ func _process(delta: float) -> void:
 func _update_surroundings() -> void:
 	_now = weather.at(state.clock.hours)
 	temperature = weather.temperature(state.clock.hours, Settings.winter)
+	if not region.is_home() and region.player:
+		# Oben am Pass pfeift es und ist kälter als im Tal.
+		var high := smoothstep(110.0, 265.0, region.player.global_position.y)
+		_now["wind"] += 1.1 * high
+		temperature -= 6.0 * high
 
 
 func _warn(delta: float) -> void:

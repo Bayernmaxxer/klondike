@@ -14,6 +14,13 @@ else
 	Samuel: Spring auf. Halt dich fest und lass die Füße nicht hängen.
 	do talk.ride(100)
 	=> END
+- Kommt man im Winter von hier weg?
+	Samuel: Mit dem Postschlitten. Ferris fährt über den Fluss und die Seen bis zum Chilkoot-Pass, da, wo alle herkommen. Fünfzehn Dollar, hin und zurück. Drei Tage auf dem Eis.
+	- Dann fahre ich mit. (15,00 $) [if talk.can_pay(1500) /]
+		Samuel: Er wartet schon hinter dem Stall. Pferd, Kanu und Lager bleiben hier, auf die passe ich auf.
+		do talk.journey("chilkoot", 1500)
+		=> END
+	- Später vielleicht. => menu
 - Ist das Pferd da drüben zu haben? [if not talk.has_horse() /]
 	Samuel: Der Braune? Ein gutes Tier, geht auch im tiefen Schnee. {{talk.horse_price()}}, mit Sattel.
 	- Abgemacht. Hier ist das Geld. [if talk.can_pay(4000) /]

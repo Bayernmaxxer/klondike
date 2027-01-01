@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cy3oj0qkla2ah"
+path="res://.godot/imported/olaf.dialogue-5e4f65f53a8e465460f3cecdec475cb6.tres"
+
+[deps]
+
+source_file="res://data/dialogs/olaf.dialogue"
+dest_files=["res://.godot/imported/olaf.dialogue-5e4f65f53a8e465460f3cecdec475cb6.tres"]
+
+[params]
+
+defaults=true

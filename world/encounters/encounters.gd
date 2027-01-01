@@ -44,6 +44,8 @@ static func candidates(state: GameState) -> Array[String]:
 		var info: Dictionary = data()[id]
 		var seen := met(state, id)
 		var last := float(str(state.flags.get("meet_" + id, "0:0")).get_slice(":", 1))
+		if state.region not in info.get("regions", [RegionStore.HOME]):
+			continue
 		if state.clock.day() < info["from_day"] or seen >= info["meetings"]:
 			continue
 		if seen > 0 and state.clock.hours - last < info["again"]:
@@ -75,12 +77,18 @@ func _process(delta: float) -> void:
 		_state.flags["last_meeting"] = str(last)
 	if _state.clock.hours - last < PAUSE or _state.clock.sun() < 0.05 or not is_free.call():
 		return
-	var post := _region.post.global_position
-	if Law.in_town(here) or Vector2(here.x - post.x, here.z - post.z).length() < 110.0 or _region.underground:
+	if _region.underground or _near_people(here):
 		return
 	var choices := candidates(_state)
 	if not choices.is_empty():
 		appear(choices.pick_random())
+
+
+## In Siedlungen und am Handelsposten sind genug andere Leute.
+func _near_people(at: Vector3) -> bool:
+	if _region.is_home():
+		return Law.in_town(at) or Vector2(at.x - _region.post.global_position.x, at.z - _region.post.global_position.z).length() < 110.0
+	return _region.data.place_at(at.x, at.z) >= 0
 
 
 ## Stellt die Person ein Stück voraus an den Weg. Falsch, wenn dort kein Platz ist.
@@ -91,7 +99,7 @@ func appear(id: String) -> bool:
 	for try_number in 14:
 		var way := ahead.rotated(Vector3.UP, randf_range(-0.5, 0.5))
 		var at := here + way * randf_range(42.0, 62.0)
-		if maxf(absf(at.x), absf(at.z)) > RegionData.PLAY_RADIUS - 15.0 or Law.in_town(at):
+		if maxf(absf(at.x), absf(at.z)) > RegionData.PLAY_RADIUS - 15.0 or _near_people(at):
 			continue
 		at.y = _region.data.height_at(at.x, at.z)
 		var slope := absf(_region.data.height_at(at.x + 1.5, at.z) - at.y) + absf(_region.data.height_at(at.x, at.z + 1.5) - at.y)

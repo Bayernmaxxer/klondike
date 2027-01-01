@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b16whnj2crwqm"
+path="res://.godot/imported/tom.dialogue-1c0538825d49472274c5fca979bd00c8.tres"
+
+[deps]
+
+source_file="res://data/dialogs/tom.dialogue"
+dest_files=["res://.godot/imported/tom.dialogue-1c0538825d49472274c5fca979bd00c8.tres"]
+
+[params]
+
+defaults=true

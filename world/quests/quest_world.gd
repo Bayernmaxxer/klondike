@@ -24,9 +24,11 @@ func setup(region: CreekRegion, state: GameState, quests: QuestLog) -> void:
 ## Ziel eines Auftrags in der Welt oder INF, wenn es keines gibt.
 func target(id: String) -> Vector3:
 	var now := _quests.current(id)
+	if now.has("x") and QuestLog.region(id) != _region.id:
+		return Vector3.INF
 	if now.has("x"):
 		return Vector3(now["x"], 0, now["z"])
-	if now.get("npc", "") == "ole":
+	if now.get("npc", "") == "ole" and _region.post:
 		return _region.post.global_position
 	if now.has("npc"):
 		for town: Town in _region.towns():
@@ -49,13 +51,15 @@ func _process(delta: float) -> void:
 	if _wait > 0.0 or _quests == null:
 		return
 	_wait = 0.5
-	var found := _quests.arrive(_region.player.global_position)
+	var found := _quests.arrive(_region.player.global_position, _region.id)
 	if found:
 		message.emit(found)
 
 
 func _refresh() -> void:
-	for id in QuestLog.data():
+	for id: String in QuestLog.data():
+		if QuestLog.region(id) != _region.id:
+			continue
 		var now := _quests.current(id)
 		if now.has("item") and not _finds.has(id):
 			var ground := _region.terrain.top_at(now["x"], now["z"])

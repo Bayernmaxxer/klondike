@@ -461,4 +461,5 @@ def main():
         preview(sys.argv[2], near, far16, trees, places)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,40 @@
+~ start
+if talk.at("marks", 3)
+	Joseph: Ich habe die Stangen von unten gesehen. Alle drei. Gerade sogar.
+	Joseph: Meine Leute gehen diesen Weg, seit es Geschichten gibt. Wer ihn pflegt, darf ihn auch leichter gehen. Hier.
+	if talk.give("tumpline")
+		Joseph: Das Band kommt an die Stirn, nicht an die Schultern. Dann trägt der ganze Rücken und nicht nur dein Stolz.
+		do talk.finish("marks")
+	else
+		Joseph: Dein Rucksack platzt ja. Mach erst Platz, dann reden wir weiter.
+elif talk.first()
+	Joseph: Du schnaufst, als wärst du schon oben gewesen. Ich bin Joseph. Meine Gruppe trägt Lasten über den Pass. Wir sind Tlingit, aus dem Dorf Chilkoot. Ja, wie der Pass. Er heißt nach uns, nicht umgekehrt.
+elif talk.fame("tlingit") > 0
+	Joseph: {{talk.greeting()}} {{talk.name}}. Setz dich, das Feuer kostet nichts.
+else
+	Joseph: {{talk.greeting()}} Noch beide Füße? Gut.
+=> menu
+
+~ menu
+- Brauchst du Hilfe? [if talk.is_open("marks") /]
+	Joseph: Entlang des alten Wegs standen Stangen, damit man ihn im Sturm findet. Die Neuen haben drei davon umgehauen. Feuerholz. Neben einem Wald.
+	- Ich stelle sie wieder auf.
+		do talk.start("marks")
+		Joseph: Die erste steht, nein, liegt gleich oberhalb vom Lager. Tritt den Schnee fest, sonst war es umsonst.
+	- Ich habe genug zu tragen.
+		Joseph: Das sagen sie alle. Meistens bevor sie etwas getragen haben.
+	=> menu
+- Wem gehört der Weg?
+	Joseph: Der Weg gehört dem Raben-Clan aus unserem Dorf. Wer hinüber wollte, hat gefragt und gezahlt. Lange war das ganz einfach.
+	Joseph: Dann kamen so viele auf einmal, dass keiner mehr gefragt hat. Ein Recht hört nicht auf, nur weil eine Menge darüberläuft.
+	=> menu
+- Was verdient ein Träger?
+	Joseph: Kommt darauf an, was der andere zahlt. Wenn einer mehr bietet, stellen wir die Lasten ab und reden. Mitten am Hang redet es sich besonders gut.
+	=> menu
+- Was hältst du von der Seilbahn?
+	Joseph: Sie wird nicht müde und verlangt nicht mehr Lohn. Noch nimmt sie uns nicht alles weg. Ich lerne gerade, wie man die Maschine repariert. Irgendwer muss es ja können.
+	=> menu
+- Wie trägt man am besten?
+	Joseph: Langsam. Wer rennt, sitzt nach zwanzig Stufen im Schnee, und die ganze Kette wartet. Und nie etwas mitnehmen, das man nur vielleicht braucht.
+	=> menu
+- Guten Weg. => END

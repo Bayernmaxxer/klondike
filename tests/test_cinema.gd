@@ -107,7 +107,7 @@ func test_5_every_place_has_words() -> void:
 
 
 func test_6_finds_lie_on_free_ground() -> void:
-	assert_eq(game.finds.spots.size(), FindsWorld.data().size())
+	assert_eq(game.finds.spots.size(), FindsWorld.data().values().filter(func(info: Dictionary) -> bool: return not info.has("region")).size())
 	for id: String in game.finds.spots:
 		var spot: Vector3 = game.finds.spots[id]
 		assert_eq(game.region.data.water_depth_at(spot.x, spot.z), 0.0, id)

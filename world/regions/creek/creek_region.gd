@@ -1,23 +1,27 @@
 class_name CreekRegion
 extends Node3D
-## Die Hauptregion am Klondike: lädt Landschaft, Wasser, Wald, Licht und setzt die Figur hinein.
+## Eine Region: lädt Landschaft, Wasser, Wald, Licht und setzt die Figur hinein. Welche, steht in data/regions/regions.json.
+## Nur am Klondike (`is_home`) gibt es Handelsposten, Dawson, Tr'ochëk und die Anlegestelle.
 
 signal built
+## Die Landschaft konnte nicht nachgeladen werden.
+signal failed
 signal progress_changed(value: float)
 signal place_entered(place_name: String)
 
-const DATA_FOLDER := "res://world/regions/creek/data"
-
+## Vor add_child setzen.
+var id := RegionStore.HOME
 var data: RegionData
 var terrain := Terrain.new()
 var vegetation := Vegetation.new()
 var snow := Snow.new()
-var post := TradingPost.new()
-var town := Town.new()
+## Nur am Klondike, sonst null.
+var post: TradingPost
+var town: Town
 ## Tr'ochëk an der Mündung, Ort der Tr'ondëk Hwëch'in.
-var trochek := Town.new()
+var trochek: Town
 ## Anlegestelle der Dampfer vor Dawson.
-var landing := Town.new()
+var landing: Town
 var daylight := Daylight.new()
 var water := Node3D.new()
 var player: Player
@@ -32,6 +36,7 @@ var focus := Vector3.INF
 var _winter_shown := -1
 var _water_material := ShaderMaterial.new()
 var _place := -1
+var _towns: Array[Town] = []
 
 
 func _ready() -> void:
@@ -39,7 +44,10 @@ func _ready() -> void:
 	daylight.show_time(9.0, 1, Weather.TABLE["clear"], Settings.winter, 99.0)
 	var budget := FrameBudget.new(get_tree())
 	await budget.next_frame()
-	data = RegionData.load_from(DATA_FOLDER)
+	if not RegionStore.is_ready(id) and not await RegionStore.fetch(id, self, func(share: float) -> void: progress_changed.emit(share * 0.3)):
+		failed.emit()
+		return
+	data = RegionData.load_from(RegionStore.folder(id), RegionStore.info(id)["data"])
 	progress_changed.emit(0.35)
 	await budget.next_frame()
 	add_child(terrain)
@@ -51,19 +59,22 @@ func _ready() -> void:
 	await vegetation.build(data, budget)
 	progress_changed.emit(0.8)
 	await budget.next_frame()
-	add_child(post)
-	post.build(self)
-	await budget.next_frame()
-	add_child(town)
-	town.build(self)
-	trochek.file = "res://data/town/trochek.json"
-	trochek.people_file = "res://data/npcs/trochek.json"
-	add_child(trochek)
-	trochek.build(self)
-	landing.file = "res://data/town/landing.json"
-	landing.people_file = "res://data/npcs/landing.json"
-	add_child(landing)
-	landing.build(self)
+	if is_home():
+		post = TradingPost.new()
+		add_child(post)
+		post.build(self)
+		await budget.next_frame()
+	for entry: Array in RegionStore.info(id)["towns"]:
+		var place := Town.new()
+		place.file = "res://data/town/%s.json" % entry[0]
+		place.people_file = "res://data/npcs/%s.json" % entry[1]
+		add_child(place)
+		place.build(self)
+		_towns.append(place)
+	if is_home():
+		town = _towns[0]
+		trochek = _towns[1]
+		landing = _towns[2]
 	progress_changed.emit(0.92)
 	await budget.next_frame()
 	_add_player()
@@ -115,14 +126,19 @@ func travel_to_point(x: float, z: float) -> void:
 
 ## Alle Siedlungen mit Bewohnern.
 func towns() -> Array[Town]:
-	return [town, trochek, landing]
+	return _towns
+
+
+func is_home() -> bool:
+	return id == RegionStore.HOME
 
 
 func set_underground(value: bool) -> void:
 	underground = value
 	daylight.set_underground(value)
-	for part: Node3D in [terrain, vegetation, water, post, town, trochek, landing]:
-		part.visible = not value
+	for part: Node3D in [terrain, vegetation, water, post] + _towns:
+		if part:
+			part.visible = not value
 	snow.visible = not value and Settings.winter
 
 

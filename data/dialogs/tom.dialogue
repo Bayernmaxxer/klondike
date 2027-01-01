@@ -1,0 +1,20 @@
+~ start
+if talk.first()
+	Tom: Abgestiegen, durchgezählt, alle Zehen noch dran? Tom Ferris. Ich fahre die Post. Manchmal auch Leute, die jammern weniger laut als die Hunde.
+	Tom: Da vorn geht es zum Pass hinauf und drüben wieder hinunter. Wenn du zurück nach Dawson willst, komm zu mir. Die Rückfahrt ist schon bezahlt.
+else
+	Tom: {{talk.greeting()}} Die Hunde schlafen, die Post wartet. Wohin?
+=> menu
+
+~ menu
+- Zurück nach Dawson, bitte.
+	Tom: Dann rauf auf den Schlitten. Drei Tage, wenn der Wind mitspielt. Decke über den Kopf und nicht mit den Hunden reden, die hören sonst nur noch auf dich.
+	do talk.journey("klondike", 0)
+	=> END
+- Wo sind deine Hunde?
+	Tom: Eingegraben, da hinter dem Zelt. Nur die Nasen schauen heraus. Klug, oder? Ich überlege jeden Abend, ob ich mich dazulege.
+	=> menu
+- Was gibt es hier zu tun?
+	Tom: Oben am Pass die Polizei, drüben die Treppe. Unten in Sheep Camp ein Laden, ein Bett und die Träger. Die Tlingit kennen den Weg am besten, hör auf sie.
+	=> menu
+- Ich sehe mich um. => END

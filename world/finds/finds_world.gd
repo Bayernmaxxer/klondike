@@ -38,7 +38,8 @@ func setup(region: CreekRegion, state: GameState) -> void:
 	_state = state
 	add_child(ravens)
 	for id: String in data():
-		_build(id)
+		if data()[id].get("region", RegionStore.HOME) == region.id:
+			_build(id)
 
 
 static func has_seen(state: GameState, id: String) -> bool:

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ojsr6h30nvf8"
+path="res://.godot/imported/emil.dialogue-6920c58ed8e14dfa2f57ac6497382b36.tres"
+
+[deps]
+
+source_file="res://data/dialogs/emil.dialogue"
+dest_files=["res://.godot/imported/emil.dialogue-6920c58ed8e14dfa2f57ac6497382b36.tres"]
+
+[params]
+
+defaults=true

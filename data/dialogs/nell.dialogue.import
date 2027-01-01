@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ywn6wfmyabc6"
+path="res://.godot/imported/nell.dialogue-c3c04747112c73cd2c8c6c8330bf56aa.tres"
+
+[deps]
+
+source_file="res://data/dialogs/nell.dialogue"
+dest_files=["res://.godot/imported/nell.dialogue-c3c04747112c73cd2c8c6c8330bf56aa.tres"]
+
+[params]
+
+defaults=true

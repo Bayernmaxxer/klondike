@@ -26,7 +26,8 @@ Jede fremde Datei steht hier mit Quelle und Lizenz, bevor sie ins Repository kom
 | `assets/fonts/IMFe*.ttf` | IM Fell English von Igino Marini, [Google Fonts](https://github.com/google/fonts/tree/main/ofl/imfellenglish) | SIL OFL 1.1 | Text liegt bei | Ja |
 | `assets/animals/*.glb` | Pferd, Karibu, Wolf, Hase, eigene Modelle mit `tools/blender/make_animals.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/cave/*` | Stollen, eigenes Modell mit `tools/blender/make_cave.py` | Eigene Arbeit | wie das Projekt | Ja |
-| `assets/map/klondike.jpg` | Papierkarte, gezeichnet mit `tools/world/make_map.py` | Eigene Arbeit | wie das Projekt | Ja |
+| `assets/map/*.jpg` | Papierkarten je Region, gezeichnet mit `tools/world/make_map.py` | Eigene Arbeit | wie das Projekt | Ja |
+| `assets/props/climber_*.glb` | Kletterer der Menschenkette, vereinfacht aus der eigenen Figur mit `tools/blender/bake_climbers.gd` und `make_climbers.py` (Grundkörper MakeHuman, siehe Figuren) | Eigene Arbeit auf CC0-Grundlage | CC0 | Ja |
 | `assets/props/*.glb` | Handelsposten, Waschrinne, Pfanne, Schaufel, Zelt, Lagerfeuer, Holzstapel, Sack, Häuser und Straßendinge von Dawson, Gewehr, Spitzhacke, Stolleneingang, Quarz, Fundorte (Steinmann, Stoßzähne, Grabkreuz, Boot, Blitzbaum, Geweihe, Schatzkiste), Trockengestelle und Spannrahmen in Tr'ochëk, Kanu, Paddel, Dampfer und Steg, eigene Modelle mit `tools/blender/make_props.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/props/planks.jpg`, `grey.jpg`, `wood.jpg` | Bretter und altes Holz | https://polyhaven.com/a/weathered_planks, https://polyhaven.com/a/wood_planks_grey, https://polyhaven.com/a/rough_wood | CC0 | Ja |
 | `assets/props/metal.jpg`, `bark.jpg`, `stone.jpg`, `gravel.jpg` | Blech, Rinde, Fels, Kies | https://polyhaven.com/a/metal_plate_02, https://polyhaven.com/a/pine_bark, https://polyhaven.com/a/rock_face_03, https://polyhaven.com/a/ganges_river_pebbles | CC0 | Ja |

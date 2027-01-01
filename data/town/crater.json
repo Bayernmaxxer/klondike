@@ -1,0 +1,16 @@
+{
+	"street_x": 4.0,
+	"street_half": 6.0,
+	"models": {"tent": {"half_x": 0.75, "half_z": 1.0, "height": 1.4, "porch": 0.0, "floor": 0.0}},
+	"buildings": [
+		{"id": "tom", "model": "tent", "z": -624.0, "side": "west"},
+		{"id": "row_a", "model": "tent", "z": -634.0, "side": "west"}
+	],
+	"props": [
+		{"model": "sled", "at": "tom", "side": 3.0, "out": 3.4, "turn": 90, "block": [2.6, 0.8, 0.7]},
+		{"model": "campfire", "at": "tom", "side": -2.6, "out": 1.9},
+		{"model": "crate_a", "at": "row_a", "side": 2.0, "out": 0.4, "turn": 10, "block": [0.8, 0.7, 0.8]},
+		{"model": "sack", "at": "row_a", "side": 2.1, "out": 1.3, "turn": 50}
+	],
+	"camp": []
+}

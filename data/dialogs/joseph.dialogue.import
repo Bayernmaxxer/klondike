@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dljvno2c22ks5"
+path="res://.godot/imported/joseph.dialogue-f63c1f411c1f58fd615dd1f5209cd32e.tres"
+
+[deps]
+
+source_file="res://data/dialogs/joseph.dialogue"
+dest_files=["res://.godot/imported/joseph.dialogue-f63c1f411c1f58fd615dd1f5209cd32e.tres"]
+
+[params]
+
+defaults=true

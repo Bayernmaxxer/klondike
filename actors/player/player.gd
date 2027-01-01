@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## Spielfigur: Bewegung relativ zur Kamera. Die Darstellung übernimmt PlayerModel.
 
 signal stepped(side: String, foot: Vector3, direction: Vector3, speed: float)
+signal slide_ended
 signal stepped_on_hoof(foot: Vector3, speed: float)
 
 const ACCELERATION := 9.0
@@ -21,6 +22,10 @@ var scripted_move := Vector3.ZERO
 
 ## Faktor auf das Lauftempo, sinkt bei Kälte und Hunger.
 var strength := 1.0
+## Mit einer Last auf dem Rücken geht es langsamer und nur im Schritt.
+var load_factor := 1.0
+## Rutscht gerade auf dem Hosenboden einen Hang hinunter.
+var is_sliding := false
 ## Während einer Arbeit bleibt die Figur stehen und blickt in diese Richtung (NAN = frei).
 var work_facing := NAN
 ## Blickrichtung beim Zielen (NAN = nicht).
@@ -33,6 +38,9 @@ var canoe: Canoe
 var wants_to_paddle := false
 ## Blickrichtung des Pferdes oder Kanus.
 var heading := 0.0
+
+var _slide_time := 0.0
+var _slide_step := 0.0
 
 @onready var model: PlayerModel = $Model
 
@@ -89,15 +97,18 @@ func _physics_process(delta: float) -> void:
 	if not is_nan(work_facing):
 		direction = Vector3.ZERO
 		model.rotation.y = lerp_angle(model.rotation.y, work_facing, 1.0 - exp(-6.0 * delta))
+	if is_sliding:
+		_slide(direction.limit_length(1.0), delta)
+		return
 	if canoe:
 		_paddle(direction.limit_length(1.0), run, delta)
 		return
 	if horse:
 		_ride(direction.limit_length(1.0), run, delta)
 		return
-	var speed := (Gait.RUN_SPEED if run else Gait.WALK_SPEED) * minf(direction.length(), 1.0)
+	var speed := (Gait.RUN_SPEED if run and load_factor >= 1.0 else Gait.WALK_SPEED) * minf(direction.length(), 1.0)
 	speed *= lerpf(1.0, 0.45, clampf(water_depth() / 0.7, 0.0, 1.0))
-	speed *= _snow_factor() * strength
+	speed *= _snow_factor() * strength * load_factor
 	if not is_nan(aim_yaw):
 		speed = minf(speed, 1.1)
 	var target := direction.normalized() * speed
@@ -114,6 +125,60 @@ func _physics_process(delta: float) -> void:
 	# Der Schnee trägt etwas: Die Figur sinkt nicht bis auf den Boden ein.
 	model.position.y = lerpf(model.position.y, sink(), 1.0 - exp(-8.0 * delta))
 	model.advance(ground_speed(), delta)
+
+
+func start_slide() -> void:
+	is_sliding = true
+	_slide_time = 0.0
+	model.set_pose("slide")
+	var down := -_gradient().normalized()
+	velocity = Vector3(down.x, 0, down.y) * 2.5
+
+
+func stop_slide() -> void:
+	if not is_sliding:
+		return
+	is_sliding = false
+	model.set_pose("stand")
+	model.rotation.x = 0.0
+	velocity = Vector3.ZERO
+	slide_ended.emit()
+
+
+## Steigung des Geländes in x und z.
+func _gradient() -> Vector2:
+	var here := global_position
+	return Vector2(
+		region.data.height_at(here.x + 1.0, here.z) - region.data.height_at(here.x - 1.0, here.z),
+		region.data.height_at(here.x, here.z + 1.0) - region.data.height_at(here.x, here.z - 1.0)) * 0.5
+
+
+## Rutschen: Der Hang zieht, Schnee und Luft bremsen, mit links und rechts lenkt man ein wenig.
+func _slide(direction: Vector3, delta: float) -> void:
+	_slide_time += delta
+	var slope := _gradient()
+	var flat := Vector3(velocity.x, 0, velocity.z)
+	flat += Vector3(-slope.x, 0, -slope.y) * 9.8 / (1.0 + slope.length_squared()) * delta
+	if flat.length() > 0.5:
+		var side := flat.normalized().cross(Vector3.UP)
+		flat += side * side.dot(direction) * 4.5 * delta
+	var speed := flat.length()
+	flat = flat.normalized() * maxf(0.0, speed - (1.3 + 0.019 * speed * speed) * delta)
+	velocity = Vector3(flat.x, slope.dot(Vector2(flat.x, flat.z)) - 1.0, flat.z)
+	move_and_slide()
+	_keep_in_bounds()
+	if flat.length() > 0.5:
+		model.rotation.y = lerp_angle(model.rotation.y, atan2(flat.x, flat.z), 1.0 - exp(-7.0 * delta))
+		var fall := -slope.dot(Vector2(flat.x, flat.z).normalized())
+		model.rotation.x = lerp_angle(model.rotation.x, atan(fall), 1.0 - exp(-7.0 * delta))
+	model.position.y = lerpf(model.position.y, 0.05, 1.0 - exp(-8.0 * delta))
+	model.advance(0.0, delta)
+	_slide_step -= delta
+	if _slide_step <= 0.0:
+		_slide_step = 0.11
+		stepped.emit("L", global_position, flat.normalized(), speed * 0.5)
+	if _slide_time > 1.0 and (ground_speed() < 1.0 or not is_nan(work_facing)) or _slide_time > 60.0:
+		stop_slide()
 
 
 ## So weit trägt der Schnee über dem Boden.

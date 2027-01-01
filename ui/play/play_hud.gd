@@ -11,6 +11,7 @@ var _message_fade: Tween
 var _meter := PanMeter.new()
 var _fish_meter := FishMeter.new()
 var _pan_text := Label.new()
+var _compass := Compass.new()
 var _day := Label.new()
 var _quest := Label.new()
 var _vitals := VitalsView.new()
@@ -44,6 +45,7 @@ func _init() -> void:
 		_style(line, 22)
 		_lines.append(line)
 		_prompt.add_child(line)
+	_place(_compass, Vector4(0.5, 0, 0.5, 0), Rect2(-190, 10, 380, 44))
 	_style(_day, 18)
 	_day.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_place(_day, Vector4(1, 0, 1, 0), Rect2(-560, 56, 420, 28))
@@ -74,6 +76,11 @@ func _init() -> void:
 
 func show_purse(state: GameState) -> void:
 	_purse.text = "%s   ·   %s Gold" % [Market.money(state.cents), Market.weight(state.gold)]
+
+
+## Blickrichtung und Ziel des Auftrags (NAN = keines), im Bogenmaß von Norden aus im Uhrzeigersinn.
+func show_compass(bearing: float, goal: float) -> void:
+	_compass.point(bearing, goal)
 
 
 func show_day(text: String) -> void:

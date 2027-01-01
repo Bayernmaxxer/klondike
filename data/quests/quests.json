@@ -1,4 +1,25 @@
 {
+	"tonne": {
+		"title": "Der Rest der Tonne", "giver": "emil", "cents": 500, "fame": {"miners": 2}, "region": "chilkoot",
+		"steps": [
+			{"text": "Trag drei Lasten die Goldene Treppe hinauf. Jede zählt für Emil.", "x": 5.5, "z": -56.0, "loads": 3,
+				"found": "Das war die dritte. Emils Tonne ist oben!"},
+			{"text": "Lass dir von Sergeant Hollis am Gipfel die Tonne bestätigen.", "npc": "hollis"},
+			{"text": "Bring Emil an der Waage die gute Nachricht.", "npc": "emil"}
+		]
+	},
+	"marks": {
+		"title": "Der alte Weg", "giver": "joseph", "cents": 200, "fame": {"tlingit": 2}, "region": "chilkoot",
+		"steps": [
+			{"text": "Richte die erste Wegstange oberhalb von Sheep Camp wieder auf.", "x": -8.0, "z": 356.0, "radius": 9.0,
+				"found": "Die Stange lag im Schnee, halb zu Feuerholz zerhackt. Jetzt steht sie wieder."},
+			{"text": "Richte die zweite Wegstange am langen Hügel auf.", "x": 20.0, "z": 210.0, "radius": 9.0,
+				"found": "Von hier aus siehst du die erste Stange. Genau so war es gedacht."},
+			{"text": "Richte die letzte Wegstange unterhalb der Waage auf.", "x": -22.0, "z": 72.0, "radius": 9.0,
+				"found": "Die letzte steht. Auch im Schneesturm findet hier nun jeder den Weg."},
+			{"text": "Sag Joseph in Sheep Camp Bescheid.", "npc": "joseph"}
+		]
+	},
 	"sounding": {
 		"title": "Eine Handbreit Wasser", "giver": "reed", "cents": 900, "fame": {"traders": 1, "trondek": 1},
 		"steps": [

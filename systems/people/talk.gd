@@ -8,6 +8,7 @@ var shop_requested := Callable()
 var ride_requested := Callable()
 var horse_bought := Callable()
 var canoe_taken := Callable()
+var journey_requested := Callable()
 ## Liefert einen Hinweis auf den nächsten unentdeckten Ort oder "".
 var hint_source := Callable()
 var wood_requested := Callable()
@@ -318,6 +319,22 @@ func open_shop(prices: String) -> void:
 func ride(cents: int) -> void:
 	if pay(cents):
 		afterwards = ride_requested
+
+
+## Reise in eine andere Region. Bezahlt wird erst bei der Abfahrt.
+func journey(to: String, cents: int) -> void:
+	afterwards = journey_requested.bind(to, cents)
+
+
+func carried() -> int:
+	return state.stats.get("loads", 0)
+
+
+func give(item: String) -> bool:
+	if not state.backpack.add(item):
+		return false
+	_tell("Erhalten: %s" % Backpack.info(item)["name"])
+	return true
 
 
 func news() -> String:

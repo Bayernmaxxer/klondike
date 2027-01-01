@@ -1,0 +1,27 @@
+~ start
+if talk.first()
+	Sarah: Du bist jung und hast kalte Ohren. Ich bin Sarah, Josephs Tante. Ich handle hier, seit ich eine Kiste heben kann.
+elif talk.is_done("marks")
+	Sarah: Da ist ja der mit den geraden Stangen. {{talk.greeting()}}
+else
+	Sarah: {{talk.greeting()}} Deine Ohren sind immer noch kalt.
+=> menu
+
+~ menu
+- Darf ich mich bei dir aufwärmen?
+	do talk.warm_up()
+	Sarah: Setz dich. Aber rede nicht von Gold. Davon wird niemand warm.
+	=> menu
+- Womit handelst du?
+	Sarah: Früher mit Fischöl, Muscheln und Decken. Über den Berg kamen Felle zurück. Meine Großmutter kannte auf der anderen Seite jede Familie mit Namen.
+	Sarah: Heute wollen alle nur Mehl und Nägel. Das ist einfacher, aber langweilig.
+	=> menu
+- Wie waren die ersten Goldsucher?
+	Sarah: Höflich! Sie haben gefragt. Unsere Leute haben sie hinübergeführt und ihre Sachen getragen, gegen Lohn. So hat das mit dem Tragen angefangen.
+	Sarah: Joseph denkt, er hätte es erfunden. Lass ihn.
+	=> menu
+- Was muss ich über das Wetter wissen?
+	Sarah: {{talk.forecast()}}
+	Sarah: Und wenn es warm wird nach viel Schnee, dann bleib vom Hang weg. Der Berg schüttelt sich dann.
+	=> menu
+- Danke, Sarah. => END

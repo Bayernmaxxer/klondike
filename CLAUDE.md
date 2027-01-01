@@ -39,6 +39,9 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Augenblicke (erstes Polarlicht, erster Sturm …): Texte in `data/finds/moments.json`, Bedingungen in `Moments`, Bild in `Scenes.moment`.
 - Gesetz: `Law` (Buße, Holzsägen, Preise nach Ansehen). Begegnungen: Personen in `data/npcs/strangers.json`, Ablauf in `Encounters`, Gespräch in `data/dialogs/<id>.dialogue`.
 - Fluss: `world/river/` – `Canoe` (wie das Pferd: `Player` bewegt sich, das Kanu folgt), `Fishing` mit den Regeln in `FishRun`, `RiverWorld` baut den begehbaren Dampfer. Kapitän Reed wohnt in der dritten `Town` (`region.landing`). Alle Siedlungen: `region.towns()`.
+- Regionen: `data/regions/regions.json`, geladen über `RegionStore`. `chilkoot` liegt im Browser nicht im Startpaket, sondern wird bei der ersten Reise geholt (`build/web/regions/`). Erzeugt mit `make_chilkoot.py`. `region.is_home()` = Klondike; nur dort gibt es `post`, `town`, `trochek`, `landing`, Pferd, Kanu, Stollen und Claims. Aufträge und Funde haben dafür ein Feld `region`. Reise: `talk.journey` → `Game._travel`.
+- Chilkoot-Pass: `world/pass/` – `PassWorld` (Lasten, Rutschbahn), `Climbers` (Menschenkette), `Stairs` (Stufen, Seil, Lastenseilbahn).
+- Neue Version: Nummer in `project.godot` **und** Nummer und Text in `data/news.json` ändern. `Updates` zeigt dann laufenden Spielen die Meldung und nach dem Neuladen einmal, was neu ist.
 - Tr'ochëk: zweite `Town` (`region.trochek`) mit `data/town/trochek.json` und `data/npcs/trochek.json`, Straße von Nord nach Süd (`street_x`). Ansehen in `state.fame["trondek"]`.
 - Indigene Völker: vor jedem Inhalt `docs/RECHERCHE_M7.md` und GDD Abschnitt 7 lesen.
 - Claims: Regeln in `Claim`/`ClaimBook` (reine Zeitrechnung in Stunden, auch über Schlaf hinweg), Aussehen in `ClaimSite`. Preise schwanken über `Demand`; `Market` ohne `demand` hat feste Preise.

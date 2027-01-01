@@ -133,6 +133,8 @@ func _add_building(item: Dictionary) -> void:
 			z += out
 			node.rotation.y = PI
 		"east":
+			if not item.has("x"):
+				x = _plan["street_x"] + out
 			node.rotation.y = -PI / 2.0
 		"west":
 			x = _plan["street_x"] - out

@@ -92,7 +92,7 @@ func _spawn(here: Vector3) -> void:
 		var spot := _find_spot(here, 40.0, 75.0, 2.0)
 		if spot.is_finite():
 			add_animal("hare", spot)
-	if town > TOWN_DISTANCE and _count("caribou") == 0 and _random.randf() < 0.16:
+	if region.is_home() and town > TOWN_DISTANCE and _count("caribou") == 0 and _random.randf() < 0.16:
 		var spot := _find_spot(here, 110.0, 170.0, 5.0)
 		if spot.is_finite():
 			for i in _random.randi_range(3, 5):

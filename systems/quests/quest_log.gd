@@ -22,6 +22,11 @@ static func data() -> Dictionary:
 	return _data
 
 
+## In dieser Region liegen die Orte des Auftrags.
+static func region(id: String) -> String:
+	return data()[id].get("region", RegionStore.HOME)
+
+
 func is_open(id: String) -> bool:
 	return not _state.quests.has(id)
 
@@ -97,8 +102,10 @@ func done_count() -> int:
 
 
 ## Prüft Ortsziele. Liefert den Fundtext, wenn die Figur gerade angekommen ist.
-func arrive(place: Vector3) -> String:
+func arrive(place: Vector3, here := RegionStore.HOME) -> String:
 	for id in active():
+		if region(id) != here:
+			continue
 		var now := current(id)
 		if now.has("radius") and Vector2(now["x"] - place.x, now["z"] - place.z).length() < now["radius"]:
 			advance(id)

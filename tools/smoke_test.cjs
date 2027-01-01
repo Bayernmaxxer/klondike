@@ -11,6 +11,11 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "applic
 // Bewusst ohne besondere Header, genau wie GitHub Pages.
 const server = http.createServer((req, res) => {
   const name = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (name === "/version.json") {
+    // Tut so, als wäre schon die nächste Version online.
+    res.writeHead(200, { "Content-Type": "application/json" }).end('{"version": "99.0.0", "text": "Test"}');
+    return;
+  }
   const file = path.join(ROOT, name === "/" ? "index.html" : name);
   if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file)) {
     res.writeHead(404).end();
@@ -27,9 +32,9 @@ async function main() {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const problems = [];
     const seen = [];
-    const until = async (word, seconds) => {
+    const until = async (word, seconds, times = 1) => {
       for (let i = 0; i < seconds * 5; i++) {
-        if (seen.some((t) => t.includes(word))) return;
+        if (seen.filter((t) => t.includes(word)).length >= times) return;
         await page.waitForTimeout(200);
       }
       problems.push(`${word} kam nicht innerhalb von ${seconds} s`);
@@ -67,6 +72,17 @@ async function main() {
       return seen.size;
     }, png.toString("base64"));
     if (colors < 1000) problems.push(`Bild wirkt leer (${colors} Farben)`);
+    // Reise an den Chilkoot-Pass: lädt die Landschaft nach.
+    const fetched = [];
+    page.on("request", (r) => r.url().includes("/regions/") && fetched.push(r.url()));
+    await page.evaluate(() => window.klondikeJourney("chilkoot"));
+    await until("KLONDIKE_WORLD_READY", 90, 2);
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: SHOT.replace(".png", "_pass.png") });
+    if (fetched.length !== 7) problems.push(`${fetched.length} statt 7 Landschaftsdateien geladen`);
+    // Neue Version: U speichert und lädt die Seite neu.
+    await page.keyboard.press("u");
+    await until("KLONDIKE_READY", 60, 2);
     if (problems.length) throw new Error(problems.join("\n"));
     console.log(`Browser-Start in Ordnung (${colors} Farben, Bild: ${SHOT})`);
   } finally {

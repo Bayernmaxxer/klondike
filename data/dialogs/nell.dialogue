@@ -1,0 +1,27 @@
+~ start
+if talk.first()
+	Nell: Tür zu! Ach so, es gibt keine. Nell Harker. Alles, was du hier kaufst, habe ich selbst heraufgetragen. Das erklärt die Preise.
+else
+	Nell: {{talk.greeting()}} Lebst du noch, oder kaufst du nur ein?
+=> menu
+
+~ menu
+- Zeig mir deine Waren. [if talk.at_work() /]
+	Nell: Schau dich um. Wer feilscht, trägt mir die nächste Kiste herauf.
+	do talk.open_shop("sheep_camp")
+	=> END
+- Hast du etwas Warmes? (0,50 $) [if talk.can_pay(50) /]
+	do talk.meal(50)
+	Nell: Bohnen mit Speck. Gestern waren es Bohnen ohne Speck. Du hast Glück.
+	=> menu
+- Warum heißt das hier Sheep Camp?
+	Nell: Jäger haben hier früher Bergschafe geschossen, sagt man. Seit hier tausend Leute mit Töpfen klappern, habe ich kein einziges mehr gesehen.
+	=> menu
+- Wie komme ich über den Pass?
+	Nell: Das Tal hinauf bis zur Waage, dann siehst du die Treppe. Du siehst sie von selbst. Alle bleiben davor stehen und sagen dasselbe Wort.
+	Nell: Oben sitzt die Polizei. Wer weiter nach Kanada will, braucht Vorräte für ein Jahr. Ungefähr eine Tonne.
+	=> menu
+- Wie verdient man hier Geld?
+	Nell: Tragen. Olaf an der Waage zahlt nach Gewicht. Geh zu Fuß hinauf und auf dem Hintern wieder herunter, das machen alle so.
+	=> menu
+- Bis später. => END

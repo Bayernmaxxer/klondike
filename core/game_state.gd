@@ -28,6 +28,10 @@ var gold_seed := 0
 var gold_taken := {}
 var sluices: Array[SluiceRun] = []
 var played := 0.0
+## Region, in der die Figur gerade ist, siehe RegionStore.
+var region := RegionStore.HOME
+## Ort, Karte und Lager je verlassener Region: {id: {"position", "explored", "camp"}}.
+var away := {}
 ## x, z und Blickrichtung. Leer = Startort.
 var position: Array = []
 var clock := GameClock.new()
@@ -87,6 +91,18 @@ func _use_seed() -> void:
 	claims.prepare(gold_seed)
 
 
+## Wechselt die Region. Ort, Karte und Lager bleiben zurück und warten.
+func move_to(id: String) -> void:
+	away[region] = {"position": position, "explored": explored.save_state(), "camp": camp.duplicate(true)}
+	var kept: Dictionary = away.get(id, {})
+	away.erase(id)
+	region = id
+	position = kept.get("position", [])
+	camp.assign(kept.get("camp", []))
+	explored = Explored.new()
+	explored.load_state(kept.get("explored", {}))
+
+
 func add_gold(grams: float) -> void:
 	gold += grams
 	stats["gold"] += grams
@@ -107,7 +123,7 @@ func to_dictionary() -> Dictionary:
 		"version": VERSION, "name": player_name, "origin": origin, "look": look, "quests": quests, "fame": fame, "fine": fine, "flags": flags, "met": met, "cents": cents, "gold": snappedf(gold, 0.001),
 		"items": backpack.save_state(), "gold_seed": gold_seed, "gold_taken": gold_taken,
 		"sluices": sluices.map(func(run: SluiceRun) -> Dictionary: return run.save_state()),
-		"played": roundi(played), "position": position, "stats": stats,
+		"played": roundi(played), "region": region, "away": away, "position": position, "stats": stats,
 		"hours": snappedf(clock.hours, 0.001), "vitals": vitals.save_state(), "difficulty": difficulty, "camp": camp,
 		"horse": horse, "canoe": canoe, "explored": explored.save_state(), "demand": demand.save_state(), "claims": claims.save_state(),
 	}
@@ -133,6 +149,10 @@ static func from_dictionary(data: Variant) -> GameState:
 	state.gold_seed = int(data.get("gold_seed", 0))
 	state.gold_taken = data.get("gold_taken", {})
 	state.played = float(data.get("played", 0.0))
+	state.region = str(data.get("region", RegionStore.HOME))
+	if not RegionStore.data().has(state.region):
+		return null
+	state.away = data.get("away", {})
 	state.position = data.get("position", [])
 	state.stats.merge(data.get("stats", {}), true)
 	state.backpack.load_state(data["items"])

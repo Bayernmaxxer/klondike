@@ -37,8 +37,9 @@ func setup(new_region: CreekRegion, new_state: GameState) -> void:
 	_random.randomize()
 	field = GoldField.new(region.data.waters, state.gold_seed)
 	field.load_taken(state.gold_taken)
-	for sluice in state.sluices:
-		_show_sluice(sluice)
+	if region.is_home():
+		for sluice in state.sluices:
+			_show_sluice(sluice)
 
 
 func is_busy() -> bool:
@@ -49,7 +50,7 @@ func is_busy() -> bool:
 func ground_options() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var here := region.player.global_position
-	if not can_wash_at(here):
+	if not region.is_home() or not can_wash_at(here):
 		return result
 	if state.backpack.has("gold_pan"):
 		result.append({"text": "Gold waschen", "call": start_panning, "note": GoldField.describe(field.grade_at(here.x, here.z))})

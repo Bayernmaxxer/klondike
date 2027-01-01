@@ -1,0 +1,29 @@
+~ start
+if talk.at("tonne", 1)
+	Hollis: Huber, Emil. Einen Moment. Mehl, Bohnen, Speck, Werkzeug. Und ein Bügeleisen. Nun gut. Macht zusammen eine Tonne.
+	Hollis: Sagen Sie dem Mann, er darf weiter. Und er soll vorher schlafen.
+	do talk.advance("tonne")
+elif talk.first()
+	Hollis: Halt. Sergeant Hollis, North-West Mounted Police. Hinter mir ist Kanada, vor Ihnen ist Wind. Etwas zu verzollen außer roten Ohren?
+else
+	Hollis: {{talk.greeting()}} Der Wind hat heute Dienst. Ich auch.
+=> menu
+
+~ menu
+- Was kontrollieren Sie hier?
+	Hollis: Vorräte und Zoll. Jeder braucht genug für ein Jahr. Das ist keine Schikane. Ich möchte im Frühjahr niemanden aus dem Schnee graben.
+	=> menu
+- Was liegt auf der anderen Seite?
+	Hollis: Der Kratersee, zurzeit ein großes Stück Eis. Dahinter weitere Seen und dann der Fluss, bis Dawson. Am Ufer hält der Postschlitten von Ferris.
+	=> menu
+- Kann ich mich hier aufwärmen?
+	Hollis: Das Feuer gegenüber ist staatlich. Setzen Sie sich, aber lassen Sie die Flagge in Ruhe. Zwei haben versucht, sich darin einzuwickeln.
+	=> menu
+- Wie wird das Wetter?
+	Hollis: {{talk.forecast()}} Hier oben immer eine Nummer schlimmer.
+	=> menu
+- Ich möchte eine Buße bezahlen ({{talk.fine_text()}}). [if talk.fine() > 0 and talk.can_pay(talk.fine()) /]
+	do talk.pay_fine()
+	Hollis: Constable Pike wird sich freuen. Innerlich.
+	=> menu
+- Ruhigen Dienst. => END

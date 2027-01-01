@@ -1,0 +1,45 @@
+{
+	"hollis": {
+		"name": "Sergeant Hollis",
+		"job": "Grenzposten der N.W.M.P.",
+		"kind": "man_old",
+		"look": {
+			"wear_coat": true,
+			"wear_scarf": false,
+			"hair": "8c8478",
+			"beard": 0.35,
+			"head": "hat",
+			"hat": "6d563c",
+			"coat": "b3301f",
+			"trousers": "3c4560",
+			"scarf": "2c3444",
+			"mittens": true
+		},
+		"spots": {
+			"work": {
+				"at": "post",
+				"side": -1.9,
+				"out": 2.6,
+				"turn": 8,
+				"pose": "stand"
+			},
+			"home": {
+				"at": "post",
+				"side": -0.75,
+				"out": 0.3,
+				"turn": 0,
+				"pose": "in"
+			}
+		},
+		"schedule": [
+			[
+				6,
+				"work"
+			],
+			[
+				21,
+				"home"
+			]
+		]
+	}
+}

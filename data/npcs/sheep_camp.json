@@ -1,0 +1,130 @@
+{
+	"nell": {
+		"name": "Nell Harker",
+		"job": "Ladenbesitzerin",
+		"kind": "woman",
+		"look": {
+			"wear_coat": true,
+			"wear_scarf": true,
+			"hair": "8a4a2a",
+			"head": "cap",
+			"dress": "4e5a4a",
+			"shirt": "d9d0c0",
+			"vest": "5a4636",
+			"coat": "5d4a5e",
+			"scarf": "b08a50",
+			"hat": "6a4a34"
+		},
+		"spots": {
+			"work": {
+				"at": "shop",
+				"side": -0.9,
+				"out": 1.1,
+				"turn": 0,
+				"pose": "stand"
+			},
+			"home": {
+				"at": "shop",
+				"side": -0.75,
+				"out": 0.3,
+				"turn": 0,
+				"pose": "in"
+			}
+		},
+		"schedule": [
+			[
+				7,
+				"work"
+			],
+			[
+				20.5,
+				"home"
+			]
+		]
+	},
+	"joseph": {
+		"name": "Joseph",
+		"job": "Anführer der Träger",
+		"kind": "man_river",
+		"look": {
+			"wear_coat": true,
+			"wear_scarf": true,
+			"hair": "17120f",
+			"beard": 0.0,
+			"head": "cap",
+			"hat": "3a2c22",
+			"coat": "3c4a58",
+			"trousers": "4a443c",
+			"scarf": "9a3a2a",
+			"mittens": true
+		},
+		"spots": {
+			"work": {
+				"at": "joseph",
+				"side": 1.6,
+				"out": 1.2,
+				"turn": 10,
+				"pose": "stand"
+			},
+			"home": {
+				"at": "joseph",
+				"side": 3.6,
+				"out": 0.7,
+				"turn": -20,
+				"pose": "warm"
+			}
+		},
+		"schedule": [
+			[
+				6.5,
+				"work"
+			],
+			[
+				21,
+				"home"
+			]
+		]
+	},
+	"sarah": {
+		"name": "Sarah",
+		"job": "Händlerin aus dem Dorf Chilkoot",
+		"kind": "woman_river_old",
+		"look": {
+			"wear_coat": true,
+			"wear_scarf": true,
+			"hair": "6f6a66",
+			"head": "cap",
+			"hat": "4a3526",
+			"dress": "5a3434",
+			"coat": "2f3c46",
+			"scarf": "c0a878",
+			"mittens": true
+		},
+		"spots": {
+			"work": {
+				"at": "sarah",
+				"side": 0.9,
+				"out": 1.1,
+				"turn": -10,
+				"pose": "stand"
+			},
+			"home": {
+				"at": "joseph",
+				"side": 2.6,
+				"out": 3.2,
+				"turn": 160,
+				"pose": "warm"
+			}
+		},
+		"schedule": [
+			[
+				7.5,
+				"work"
+			],
+			[
+				20,
+				"home"
+			]
+		]
+	}
+}

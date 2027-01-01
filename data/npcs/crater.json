@@ -1,0 +1,45 @@
+{
+	"tom": {
+		"name": "Tom Ferris",
+		"job": "Fahrer des Postschlittens",
+		"kind": "man_old",
+		"look": {
+			"wear_coat": true,
+			"wear_scarf": true,
+			"hair": "a89a86",
+			"beard": 1.0,
+			"head": "cap",
+			"hat": "6a4a34",
+			"coat": "6e5436",
+			"trousers": "4a4640",
+			"scarf": "6a2f28",
+			"mittens": true
+		},
+		"spots": {
+			"work": {
+				"at": "tom",
+				"side": 1.5,
+				"out": 2.0,
+				"turn": 20,
+				"pose": "stand"
+			},
+			"home": {
+				"at": "tom",
+				"side": -1.9,
+				"out": 1.0,
+				"turn": -20,
+				"pose": "warm"
+			}
+		},
+		"schedule": [
+			[
+				6,
+				"work"
+			],
+			[
+				21,
+				"home"
+			]
+		]
+	}
+}

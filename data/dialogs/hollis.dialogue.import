@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cwdb5qg60ihc2"
+path="res://.godot/imported/hollis.dialogue-724f1800b28bdf4a7a94665115e11c67.tres"
+
+[deps]
+
+source_file="res://data/dialogs/hollis.dialogue"
+dest_files=["res://.godot/imported/hollis.dialogue-724f1800b28bdf4a7a94665115e11c67.tres"]
+
+[params]
+
+defaults=true
