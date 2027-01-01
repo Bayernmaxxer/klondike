@@ -27,7 +27,11 @@ var work_facing := NAN
 var aim_yaw := NAN
 ## Das Pferd unter der Figur oder null.
 var horse: Horse
-## Blickrichtung des Pferdes beim Reiten.
+## Das Kanu unter der Figur oder null.
+var canoe: Canoe
+## Will gerade vorwärts, für den Paddelschlag.
+var wants_to_paddle := false
+## Blickrichtung des Pferdes oder Kanus.
 var heading := 0.0
 
 @onready var model: PlayerModel = $Model
@@ -55,6 +59,25 @@ func dismount() -> void:
 	velocity = Vector3.ZERO
 
 
+func board(new_canoe: Canoe) -> void:
+	canoe = new_canoe
+	heading = canoe.rotation.y
+	model.set_pose("paddle")
+	(($Shape as CollisionShape3D).shape as CapsuleShape3D).radius = 0.5
+	velocity = Vector3.ZERO
+
+
+func disembark() -> void:
+	canoe = null
+	wants_to_paddle = false
+	model.set_pose("stand")
+	model.hand_sway = Vector2.ZERO
+	(($Shape as CollisionShape3D).shape as CapsuleShape3D).radius = 0.28
+	model.position = Vector3.ZERO
+	model.rotation.y = heading
+	velocity = Vector3.ZERO
+
+
 func _physics_process(delta: float) -> void:
 	var direction := scripted_move
 	var run := false
@@ -66,6 +89,9 @@ func _physics_process(delta: float) -> void:
 	if not is_nan(work_facing):
 		direction = Vector3.ZERO
 		model.rotation.y = lerp_angle(model.rotation.y, work_facing, 1.0 - exp(-6.0 * delta))
+	if canoe:
+		_paddle(direction.limit_length(1.0), run, delta)
+		return
 	if horse:
 		_ride(direction.limit_length(1.0), run, delta)
 		return
@@ -121,6 +147,44 @@ func _ride(direction: Vector3, run: bool, delta: float) -> void:
 	model.global_position += seat - model.bone_transform("Hips").origin
 
 
+## Paddeln: träge in der Kurve, gleitet aus, und der Fluss schiebt ein wenig mit.
+func _paddle(direction: Vector3, run: bool, delta: float) -> void:
+	wants_to_paddle = direction.length_squared() > 0.01
+	var resting := not is_nan(work_facing)
+	var ahead := Vector3(sin(heading), 0, cos(heading))
+	var flat := Vector3(velocity.x, 0, velocity.z)
+	var stream := Vector3(Canoe.CURRENT, 0, 0) if region.data.water_depth_at(global_position.x, global_position.z) > 1.3 and not resting else Vector3.ZERO
+	var now := maxf(0.0, (flat - stream).dot(ahead))
+	var speed := 0.0
+	if wants_to_paddle:
+		var angle := wrapf(atan2(direction.x, direction.z) - heading, -PI, PI)
+		heading = wrapf(rotate_toward(heading, heading + angle, lerpf(0.75, 1.05, clampf(now / Canoe.CRUISE, 0.0, 1.0)) * delta), -PI, PI)
+		speed = (Canoe.HARD if run else Canoe.CRUISE) * strength * direction.length() * lerpf(1.0, 0.25, smoothstep(0.5, 2.2, absf(angle)))
+		ahead = Vector3(sin(heading), 0, cos(heading))
+	now = move_toward(now, speed, (1.5 if speed > now else (2.5 if resting else 0.7)) * delta)
+	flat = _keep_afloat(ahead * now + stream)
+	velocity = flat
+	move_and_slide()
+	_keep_in_bounds()
+	velocity.y = 0.0
+	global_position.y = lerpf(global_position.y, canoe.surface(global_position), 1.0 - exp(-5.0 * delta))
+	model.rotation.y = heading
+	model.advance(0.0, delta)
+	model.global_position += global_position + Vector3.UP * 0.20 - ahead * 0.55 - model.bone_transform("Hips").origin
+
+
+func _keep_afloat(flat: Vector3) -> Vector3:
+	var now := region.data.water_depth_at(global_position.x, global_position.z)
+	for option: Vector3 in [flat, Vector3(flat.x, 0, 0), Vector3(0, 0, flat.z)]:
+		if option.length_squared() < 0.0001:
+			continue
+		var at := global_position + option.normalized() * 1.3
+		var depth := region.data.water_depth_at(at.x, at.z)
+		if depth >= Canoe.MIN_DEPTH or depth > now:
+			return option
+	return Vector3.ZERO
+
+
 ## Der Pferdekopf ragt weit vor die Figur.
 func _is_blocked(ahead: Vector3) -> bool:
 	var from := global_position + Vector3.UP * 1.1
@@ -151,14 +215,22 @@ func _water_at(point: Vector3) -> float:
 
 
 func _keep_out_of_deep_water(flat: Vector3) -> Vector3:
-	var now := region.data.water_depth_at(global_position.x, global_position.z) if region else 0.0
+	var now := water_depth()
 	if region and region.underground:
 		return flat
 	for option: Vector3 in [flat, Vector3(flat.x, 0, 0), Vector3(0, 0, flat.z)]:
 		var ahead := global_position + option.normalized() * 0.7
-		if region == null or region.data.water_depth_at(ahead.x, ahead.z) <= maxf(Horse.MAX_WADING if horse else MAX_WADING, now):
+		if region == null or region.data.water_depth_at(ahead.x, ahead.z) <= maxf(Horse.MAX_WADING if horse else MAX_WADING, now) or _is_bridged(ahead):
 			return option
 	return Vector3.ZERO
+
+
+## Liegt dort ein Steg oder Deck über dem Wasser?
+func _is_bridged(at: Vector3) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.9, at + Vector3.DOWN * 0.9)
+	ray.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return not hit.is_empty() and hit["position"].y > region.data.height_at(at.x, at.z) + region.data.water_depth_at(at.x, at.z)
 
 
 func _snow_depth() -> float:

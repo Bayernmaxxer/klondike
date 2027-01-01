@@ -38,6 +38,7 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Fundorte: `data/finds/finds.json` (Text, Modell, Belohnung), Stand in `state.flags["find_<id>"]`, Aufbau in `FindsWorld`. Raben kreisen über dem nächsten unentdeckten Ort.
 - Augenblicke (erstes Polarlicht, erster Sturm …): Texte in `data/finds/moments.json`, Bedingungen in `Moments`, Bild in `Scenes.moment`.
 - Gesetz: `Law` (Buße, Holzsägen, Preise nach Ansehen). Begegnungen: Personen in `data/npcs/strangers.json`, Ablauf in `Encounters`, Gespräch in `data/dialogs/<id>.dialogue`.
+- Fluss: `world/river/` – `Canoe` (wie das Pferd: `Player` bewegt sich, das Kanu folgt), `Fishing` mit den Regeln in `FishRun`, `RiverWorld` baut den begehbaren Dampfer. Kapitän Reed wohnt in der dritten `Town` (`region.landing`). Alle Siedlungen: `region.towns()`.
 - Tr'ochëk: zweite `Town` (`region.trochek`) mit `data/town/trochek.json` und `data/npcs/trochek.json`, Straße von Nord nach Süd (`street_x`). Ansehen in `state.fame["trondek"]`.
 - Indigene Völker: vor jedem Inhalt `docs/RECHERCHE_M7.md` und GDD Abschnitt 7 lesen.
 - Claims: Regeln in `Claim`/`ClaimBook` (reine Zeitrechnung in Stunden, auch über Schlaf hinweg), Aussehen in `ClaimSite`. Preise schwanken über `Demand`; `Market` ohne `demand` hat feste Preise.

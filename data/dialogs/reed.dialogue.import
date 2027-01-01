@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://d0gmery4s6cff"
+path="res://.godot/imported/reed.dialogue-23ce0847be2b933ee38579f7170bf1eb.tres"
+
+[deps]
+
+source_file="res://data/dialogs/reed.dialogue"
+dest_files=["res://.godot/imported/reed.dialogue-23ce0847be2b933ee38579f7170bf1eb.tres"]
+
+[params]
+
+defaults=true

@@ -486,3 +486,149 @@ for i, row in enumerate(rows[::2]):
     for end, x in ((row[0], -0.85), (row[-1], 0.85)):
         p.log(end, [x, end[1] + 0.03, end[2]], 0.006, "Rope", 4)
 p.build()
+
+# --- Der Yukon: Kanu aus Birkenrinde, Paddel, Flussdampfer und Landungssteg ---
+# Wasserlinie bei y = 0, der Bug zeigt nach +z.
+random.seed(1899)
+
+
+def hull_rows(half, length, depth, rise, power, flat):
+    rows = []
+    for side in range(-5, 6):
+        t, row = side / 5, []
+        for i in range(17):
+            z = -length + i * length / 8
+            full = max(0.015, 1 - abs(z / length) ** power)
+            row.append([t * half * full, -depth * full ** 0.5 + (depth + 0.24) * abs(t) ** flat + rise * abs(z / length) ** 4, z])
+        rows.append(row)
+    return rows
+
+
+p = Prop("canoe")
+rows = hull_rows(0.43, 2.35, 0.12, 0.26, 2.2, 2.6)
+p.sheet(rows, "Birch", True, True)
+for row in (rows[0], rows[-1]):
+    curve(p, row, [0.022] * 17, "Wood", 6)
+for z in (-1.35, -0.45, 0.55, 1.45):
+    wide = 0.43 * (1 - abs(z / 2.35) ** 2.2)
+    p.log([-wide, 0.13, z], [wide, 0.13, z], 0.018, "Wood", 6)
+for i in range(1, 16):
+    for a, b in zip(rows[:-1], rows[1:]):
+        if i % 2:
+            q, r = np.array(a[i]) + [0, 0.008, 0], np.array(b[i]) + [0, 0.008, 0]
+            p.log(q, r, 0.011, "Wood", 4, None)
+p.build()
+
+p = Prop("paddle")
+p.log([0, 0.62, 0], [0, -0.42, 0], 0.016, "Wood", 7)
+p.box([0, 0.63, 0], [0.13, 0.035, 0.03], "Wood", along=0)
+p.sheet([[[x * w, y, 0.0] for x in (-1, 0, 1)] for y, w in ((-0.38, 0.02), (-0.50, 0.062), (-0.72, 0.075), (-0.90, 0.055), (-0.95, 0.01))], "Wood", False, True)
+p.build()
+
+p = Prop("gangplank")
+for x in (-0.42, 0, 0.42):
+    p.box([x, -0.03, 0], [0.4, 0.06, 10.6], "Planks", along=2)
+for i in range(26):
+    p.box([0, 0.015, -5.1 + i * 0.41], [1.2, 0.03, 0.06], "Wood", along=0)
+p.build()
+
+
+def railing(p, x0, z0, x1, z1, y, height=0.95):
+    a, b = np.array([x0, y, z0]), np.array([x1, y, z1])
+    steps = max(1, int(np.linalg.norm(b - a) / 1.5))
+    axis = 0 if abs(x1 - x0) > abs(z1 - z0) else 2
+    size = [0.055, 0.06, 0.055]
+    size[axis] = float(np.linalg.norm(b - a))
+    for h in (0.5, 1.0):
+        p.box((a + b) / 2 + [0, height * h, 0], size, "White", along=axis)
+    for i in range(steps + 1):
+        q = a + (b - a) * i / steps
+        p.box(q + [0, height / 2, 0], [0.07, height, 0.07], "White", along=1)
+
+
+def deckhouse(p, hx, z0, z1, y0, y1, doors, windows):
+    """Aufbau mit weißen Brettern. doors und windows: z-Mitten an beiden Seiten."""
+    p.box([0, (y0 + y1) / 2, (z0 + z1) / 2], [hx * 2, y1 - y0, z1 - z0], "White", along=2, faces="xX")
+    p.box([0, (y0 + y1) / 2, (z0 + z1) / 2], [hx * 2, y1 - y0, z1 - z0], "White", along=0, faces="zZ")
+    for sign in (-1, 1):
+        for z in doors:
+            p.box([sign * (hx + 0.02), y0 + 0.98, z], [0.06, 1.96, 0.85], "Paint", along=1)
+        for z in windows:
+            p.box([sign * (hx + 0.015), y0 + 1.5, z], [0.05, 0.74, 0.66], "Paint", along=1)
+            p.box([sign * (hx + 0.03), y0 + 1.5, z], [0.05, 0.6, 0.52], "Glass", along=1)
+
+
+p = Prop("steamer")
+DECK, UPPER, ROOF = 0.95, 3.55, 6.0
+# Rumpf: flach, vorn rund zulaufend
+outline = [(-13.2, 3.4), (-8, 3.6), (0, 3.6), (8, 3.55), (12, 3.0), (14.5, 2.0), (16.2, 0.8), (16.9, 0.05)]
+for sign in (-1, 1):
+    p.sheet([[[sign * w * k, y, z] for z, w in outline] for y, k in ((-0.8, 0.86), (0.0, 0.97), (DECK - 0.1, 1.0), (DECK + 0.05, 1.03))], "White", False, True)
+    p.sheet([[[sign * w * 1.035, y, z] for z, w in outline] for y in (DECK - 0.22, DECK + 0.02)], "Paint", False, True)
+p.sheet([[[-3.4 * 0.95, y, -13.2], [3.4 * 0.95, y, -13.2]] for y in (-0.8, DECK)], "White", False, True)
+for (za, wa), (zb, wb) in zip(outline[:-1], outline[1:]):
+    p.sheet([[[-wa, DECK, za], [wa, DECK, za]], [[-wb, DECK, zb], [wb, DECK, zb]]][::-1], "Grey", False, True)
+deckhouse(p, 2.55, -11.5, 7.5, DECK, UPPER - 0.1, (-8.5, 4.5), (-5.5, -3.0, -0.5, 2.0))
+p.box([0, DECK + 1.0, 7.53], [1.5, 2.0, 0.08], "Dark", along=1)
+p.box([0, DECK + 0.55, 7.0 + 0.62], [1.2, 1.0, 0.06], "Metal")
+# Oberdeck auf Stützen, darauf Kabinen und Ruderhaus
+p.box([0, UPPER - 0.06, -1.0], [7.5, 0.12, 24.0], "Grey", along=2)
+p.box([0, UPPER - 0.13, -1.0], [7.56, 0.16, 24.06], "White", along=2, faces="xXzZ")
+for z in (-12.6, -8.6, -4.6, -0.6, 3.4, 7.4, 10.6):
+    for x in (-3.55, 3.55):
+        if z == 10.6:
+            x *= 0.93
+        p.box([x, (DECK + UPPER) / 2, z], [0.11, UPPER - DECK, 0.11], "White", along=1)
+deckhouse(p, 1.95, -10.0, 5.0, UPPER, ROOF - 0.08, (-8.9, -5.3, -1.7, 1.9), (-7.1, -3.5, 0.1, 3.7))
+p.box([0, ROOF - 0.04, -2.5], [4.9, 0.09, 16.0], "Grey", along=2)
+p.sheet([[[x / 4 * 2.5, ROOF + 0.02 + (0.10 if abs(x) < 4 and t not in (0, 8) else 0.0) + 0.02 * math.sin(x * 2.1 + t), -10.55 + t * 1.95] for x in range(-4, 5)] for t in range(8)], "Snow")
+for z0, z1 in ((-12.95, 10.9),):
+    for x in (-3.68, 3.68):
+        railing(p, x, z0, x, z1, UPPER)
+railing(p, -3.68, -12.95, 3.68, -12.95, UPPER)
+railing(p, -3.68, 10.9, -0.75, 10.9, UPPER)
+railing(p, 0.75, 10.9, 3.68, 10.9, UPPER)
+# Ruderhaus
+p.box([0, ROOF + 0.5, 3.4], [2.5, 1.0, 2.3], "White", along=0, faces="xXzZ")
+for x in (-1.2, 1.2):
+    for z in (2.3, 4.5):
+        p.box([x, ROOF + 1.5, z], [0.12, 1.1, 0.12], "White", along=1)
+p.box([0, ROOF + 1.5, 4.5], [2.3, 0.95, 0.03], "Glass")
+p.box([0, ROOF + 1.5, 2.3], [2.3, 0.95, 0.03], "Glass")
+for x in (-1.2, 1.2):
+    p.box([x, ROOF + 1.5, 3.4], [0.03, 0.95, 2.1], "Glass")
+p.box([0, ROOF + 2.1, 3.4], [3.0, 0.1, 2.8], "White", along=0)
+p.sheet([[[x / 3 * 1.48, ROOF + 2.16 + (0.11 if abs(x) < 3 and t in (1, 2) else 0.0), 2.05 + t * 0.9] for x in range(-3, 4)] for t in range(4)], "Snow")
+# Treppe vom Vorschiff aufs Oberdeck
+for i in range(11):
+    k = (i + 1) / 12
+    p.box([0, DECK + (UPPER - DECK) * k, 14.4 - 3.4 * k], [1.3, 0.05, 0.32], "Wood", along=0)
+for x in (-0.68, 0.68):
+    a, b = np.array([x, DECK, 14.4]), np.array([x, UPPER, 11.0])
+    p.log(a, b, 0.05, "Trim", 4)
+    p.log(a + [0, 0.9, 0], b + [0, 0.9, 0], 0.03, "Trim", 5)
+    p.log(a, a + [0, 0.9, 0], 0.035, "Trim", 5)
+# Schornstein, Masten, Schaufelrad
+for x in (-1.25, 1.25):
+    p.log([x, UPPER, 7.2], [x, 10.6, 7.2], 0.24, "Char", 12, "Char")
+    p.log([x, 10.3, 7.2], [x, 10.7, 7.2], 0.31, "Char", 12, "Char")
+p.log([-1.25, 9.4, 7.2], [1.25, 9.4, 7.2], 0.04, "Metal", 6)
+p.log([0, DECK, 15.0], [0, 6.4, 15.0], 0.08, "Wood", 7, end_radius=0.05)
+for x in (-2.6, 2.6):
+    p.box([x, 0.95, -14.7], [0.24, 0.3, 4.4], "Trim", along=2)
+p.log([-2.6, 1.15, -15.4], [2.6, 1.15, -15.4], 0.11, "Metal", 8)
+for i in range(12):
+    a = i * math.tau / 12
+    way = np.array([0, math.cos(a), math.sin(a)])
+    for x in (-2.3, 0, 2.3):
+        p.log(np.array([x, 1.15, -15.4]), np.array([x, 1.15, -15.4]) + way * 1.95, 0.045, "Paint", 5)
+    p.box(np.array([0, 1.15, -15.4]) + way * 1.78, [4.9, 0.42, 0.06], "Paint", rot("x", a), along=0)
+for x in (-2.3, 2.3):
+    ring = [[x, 1.15 + 1.6 * math.cos(k * math.tau / 24), -15.4 + 1.6 * math.sin(k * math.tau / 24)] for k in range(25)]
+    curve(p, ring, [0.04] * 25, "Paint", 5)
+# Glocke am Oberdeck
+p.box([0, UPPER + 1.15, 10.2], [0.5, 0.06, 0.06], "Wood", along=0)
+for x in (-0.25, 0.25):
+    p.box([x, UPPER + 0.57, 10.2], [0.06, 1.14, 0.06], "Wood", along=1)
+p.log([0, UPPER + 0.82, 10.2], [0, UPPER + 1.08, 10.2], 0.15, "Nugget", 12, "Nugget", 0.07)
+p.build()

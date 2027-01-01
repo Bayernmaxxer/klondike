@@ -1,4 +1,17 @@
 {
+	"sounding": {
+		"title": "Eine Handbreit Wasser", "giver": "reed", "cents": 900, "fame": {"traders": 1, "trondek": 1},
+		"steps": [
+			{"text": "Lote mit dem Kanu die Tiefe flussaufwärts von Tr'ochëk.", "x": -430.0, "z": 905.0, "radius": 24.0,
+				"found": "Das Lot verschwindet im grünen Wasser. Zwei Meter vierzig."},
+			{"text": "Lote die Tiefe im Fluss vor Dawson.", "x": 20.0, "z": 925.0, "radius": 24.0,
+				"found": "Zwei Meter vierzig, fester Kies."},
+			{"text": "Lote die Tiefe weiter flussabwärts.", "x": 560.0, "z": 925.0, "radius": 24.0,
+				"found": "Wieder zwei Meter vierzig. Das war die letzte Stelle."},
+			{"text": "Zeig Daniel in Tr'ochëk die Zahlen. Er kennt den Fluss.", "npc": "daniel"},
+			{"text": "Bring Kapitän Reed an der Anlegestelle die Karte.", "npc": "reed"}
+		]
+	},
 	"rack": {
 		"title": "Das verheizte Gestell", "giver": "ruth", "cents": 0, "fame": {"trondek": 2},
 		"steps": [

@@ -180,3 +180,17 @@ for delay, g in ((0.31, 0.22), (0.66, 0.12)):
     k = int(delay * RATE)
     raven[k:] += band(raven, 0, 1400)[:-k] * g
 save("raven", raven, 0.4)
+
+# Schiffsglocke: unharmonische Teiltöne, die verschieden schnell verklingen, dazu ein Echo vom anderen Ufer.
+t = np.arange(int(3.4 * RATE)) / RATE
+bell = sum(g * np.sin(2 * np.pi * 620 * r * t + r) * np.exp(-t * d) for r, g, d in ((0.5, 0.5, 0.9), (1.0, 1.0, 1.3), (1.19, 0.7, 1.7), (1.5, 0.4, 2.2), (2.0, 0.6, 2.8), (2.74, 0.35, 4.5), (4.1, 0.2, 8.0)))
+bell[:len(t) // 2] += 0.0
+k = int(0.62 * RATE)
+bell[k:] += band(bell, 0, 1500)[:-k] * 0.25
+save("bell", bell * np.clip((3.4 - t) / 0.5, 0, 1), 0.5)
+
+# Paddelschlag oder Fisch: kurzes Gluckern und Spritzen.
+t = np.arange(int(0.7 * RATE)) / RATE
+drops = grains(0.7, 90, 0.02, 700, 4200) * np.exp(-t * 4)
+gulp = np.sin(2 * np.pi * np.cumsum(150 + 190 * t) / RATE) * np.exp(-((t - 0.09) / 0.07) ** 2)
+save("splash", band(noise(0.7), 250, 2400) * np.exp(-t * 9) * np.clip(t / 0.02, 0, 1) + drops * 0.5 + gulp * 0.8, 0.5)

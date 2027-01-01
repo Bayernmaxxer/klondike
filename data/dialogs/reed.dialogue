@@ -1,0 +1,40 @@
+~ start
+if talk.at("sounding", 4)
+	Reed: Du hast die Karte. Und wessen Handschrift ist das am Rand?
+	- Daniels. Aus Tr'ochëk. Er kennt jede Bank auf diesem Stück.
+		Reed: Die da hätte mich den Rumpf gekostet. Seit zwei Jahren fahre ich haarscharf daran vorbei und halte mich für einen guten Kapitän.
+		Reed: Wenn das Eis geht, steht er neben mir am Ruder. Mit Lohn, nicht als Gefallen. Sag ihm das.
+	do talk.finish("sounding")
+elif talk.first()
+	Reed: Bleib auf den Brettern, daneben ist es nass. Amos Reed, Kapitän der „Prairie Rose“. Ein Name aus dem Flachland für ein Schiff am Ende der Welt. Ich habe sie so gekauft.
+	Reed: Bis zum Frühjahr geht sie nirgendwohin. Sieh dich ruhig an Bord um, solange du nichts abmontierst.
+else
+	Reed: {{talk.greeting()}} Das Schiff liegt noch da. Gutes Zeichen.
+=> menu
+
+~ menu
+- Feuerholz für den Kessel. (10 Stück für 0,90 $) [if talk.has("firewood", 10) /]
+	do talk.take("firewood", 10)
+	do talk.earn(90)
+	Reed: Trocken? Trocken genug. Ein Dampfer frisst im Sommer mehr Holz als eine Kleinstadt im Winter. Ich nehme alles.
+	=> menu
+- Warum fährst du nicht? Der Fluss ist doch offen.
+	Reed: In der Mitte, ja. Aber sieh dir den Rand an. Ein Kanu schlüpft da durch. Mir schneidet das Eis die Planken auf wie Brot.
+	=> menu
+- Brauchst du Hilfe? [if talk.is_open("sounding") /]
+	Reed: Hast du ein Kanu? Ich brauche Tiefen. An drei Stellen im Fluss, mit dem Lot. Im Herbst hat sich der Grund verschoben, und meine Karte ist ein Märchenbuch.
+	- Gib mir das Lot. Ich fahre hinaus.
+		do talk.start("sounding")
+		Reed: Erst flussaufwärts, dann hier vor der Stadt, dann weiter unten. Ins Wasser fallen ist nicht vorgesehen.
+		if not talk.has_canoe()
+			Reed: Kein Kanu? In Tr'ochëk haben sie die besten am Fluss. Sprich mit Elias.
+	- Auf dem Eiswasser? Nein danke.
+		Reed: Vernünftig. Ärgerlich, aber vernünftig.
+	=> menu
+- Wie ist das Leben an Bord?
+	Reed: Im Sommer: kein Schlaf. Im Winter: nur Schlaf. Und alle fünfzig Meilen ein Holzplatz, an dem jemand steht, der seit drei Wochen mit keinem Menschen geredet hat.
+	=> menu
+- Was gibt es Neues?
+	Reed: {{talk.rumor()}}
+	=> menu
+- Immer eine Handbreit Wasser. => END

@@ -1,7 +1,7 @@
 {
 	"gold_cents_per_ounce": 1600,
 	"sell_share": 0.5,
-	"wanted": {"hide": 320, "wolf_pelt": 480, "hare_fur": 40, "meat": 35},
+	"wanted": {"hide": 320, "wolf_pelt": 480, "hare_fur": 40, "meat": 35, "grayling": 25, "whitefish": 45, "pike": 90},
 	"goods": {
 		"shovel": 450,
 		"sluice": 2400,
@@ -10,6 +10,7 @@
 		"tent": 900,
 		"coat": 1200,
 		"mittens": 250,
+		"fishing_line": 65,
 		"beans": 25,
 		"bacon": 40,
 		"flour": 60,

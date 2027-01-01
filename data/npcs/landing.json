@@ -1,0 +1,4 @@
+{
+	"reed": {"name": "Kapitän Reed", "job": "Kapitän der Prairie Rose", "kind": "man_old", "look": {"hair": "c9c4ba", "beard": 1.0, "head": "cap", "hat": "1f2733", "coat": "232c3a", "trousers": "33363c", "scarf": "8a2f28", "wear_coat": true, "wear_scarf": true},
+		"spots": {"work": {"at": "office", "side": -22.3, "out": 9.6, "turn": 10, "pose": "stand"}, "door": {"at": "office", "side": 0.9, "out": 1.4, "turn": 0, "pose": "stand"}, "home": {"at": "office", "side": -0.75, "out": 0.3, "turn": 0, "pose": "in"}}, "schedule": [[7, "work"], [13, "door"], [14.5, "work"], [21, "home"]]}
+}

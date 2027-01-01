@@ -29,7 +29,7 @@ func target(id: String) -> Vector3:
 	if now.get("npc", "") == "ole":
 		return _region.post.global_position
 	if now.has("npc"):
-		for town: Town in [_region.town, _region.trochek]:
+		for town: Town in _region.towns():
 			if town.residents.has(now["npc"]):
 				return (town.residents[now["npc"]] as Resident).global_position
 	return Vector3.INF

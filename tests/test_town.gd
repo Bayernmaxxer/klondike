@@ -53,7 +53,7 @@ func test_every_dialogue_can_be_played_to_the_end() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 11
 	var files := Array(DirAccess.get_files_at(FOLDER)).filter(func(name: String) -> bool: return name.ends_with(".dialogue"))
-	assert_eq(files.size(), 22)
+	assert_eq(files.size(), 23)
 	for file: String in files:
 		var resource: DialogueResource = load(FOLDER + file)
 		var ended := 0

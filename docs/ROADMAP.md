@@ -18,7 +18,8 @@ Jeder Meilenstein ist für sich spielbar. Du kannst nach jedem aufhören, umplan
 | **Kino und Entdecken** (Wunsch, 31.12.2026) | Vorspann, Kamerafahrten zu neuen Orten, Kinokamera (C), Bildlook, Titelbild, eigene Musik, 10 Fundorte mit Raben als Wegweiser und Schatzkarte | Fühlt es sich nach Abenteuer an? |
 | **M7a** Gesetz und Begegnungen | Buße, Holzsägen, Ansehen mit Folgen, Fremde unterwegs | Sind die Begegnungen spannend und nicht zu häufig? |
 | **M7b** Völker | Tr'ochëk mit drei Tr'ondëk Hwëch'in, drei Aufträge, eigenes Ansehen, ein Tagish-Händler unterwegs. Tlingit folgen mit dem Chilkoot Pass in M8 | Wirken die Menschen glaubwürdig und respektvoll? |
-| **M8** Große Welt | Nacheinander: Yukon River (Kanu, Dampfer), Chilkoot Pass, hoher Norden (Inuit, Hundeschlitten, Polarlicht), weitere Geschäfte, Feinschliff | Region für Region |
+| **M8a** Yukon River | Kanu, Angeln, Dampfer im Winterlager, das andere Ufer | Fühlt sich das Paddeln gut an? Macht Angeln Spaß? |
+| **M8b** Große Welt | Nacheinander: Chilkoot Pass (dann auch Dampferfahrten zwischen den Regionen), hoher Norden (Inuit, Hundeschlitten, Polarlicht), weitere Geschäfte, Feinschliff | Region für Region |
 
 ## Änderungen gegenüber deinem ersten Plan
 

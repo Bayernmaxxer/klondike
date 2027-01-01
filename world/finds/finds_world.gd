@@ -61,17 +61,20 @@ static func map_pieces(state: GameState) -> int:
 func hint(here: Vector3) -> String:
 	var nearest := INF
 	var goal := Vector3.ZERO
+	var over := false
 	for id: String in spots:
 		var spot: Vector3 = spots[id]
 		var distance := Vector2(spot.x - here.x, spot.z - here.z).length()
 		if not has_seen(_state, id) and is_open(id) and distance < nearest:
 			nearest = distance
 			goal = spot
+			over = data()[id].get("boat", false)
 	if nearest == INF:
 		return ""
 	var names := ["Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten"]
 	var turn := atan2(goal.x - here.x, here.z - goal.z)
-	return "Geh nach %s, etwa %d Meter. Da steht etwas, das nicht von allein dort hingekommen ist." % [names[posmod(roundi(turn / (PI / 4.0)), 8)], maxi(50, roundi(nearest / 50.0) * 50)]
+	var boat := " Du brauchst ein Kanu, es liegt auf der anderen Seite des Flusses." if over else ""
+	return "Geh nach %s, etwa %d Meter. Da steht etwas, das nicht von allein dort hingekommen ist." % [names[posmod(roundi(turn / (PI / 4.0)), 8)], maxi(50, roundi(nearest / 50.0) * 50)] + boat
 
 
 ## Der Schatzort zählt erst, wenn die Karte vollständig ist.
@@ -209,6 +212,8 @@ func _find_spot(x: float, z: float, high: bool, size: float) -> Vector3:
 				var turn := TAU * i / 6.0
 				var beside := Vector2(at.x + cos(turn) * size, at.z + sin(turn) * size)
 				cost += absf(_region.data.height_at(beside.x, beside.y) - at.y) * (0.3 if high else 1.0)
+				if maxf(absf(beside.x), absf(beside.y)) > RegionData.PLAY_RADIUS - 20.0:
+					cost += 50.0
 				if _region.data.water_depth_at(beside.x, beside.y) > 0.01:
 					cost += 50.0
 			var tree := _region.vegetation.nearest_tree(at, size + 2.5)

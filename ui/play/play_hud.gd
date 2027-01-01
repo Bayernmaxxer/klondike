@@ -9,6 +9,7 @@ var _lines: Array[Label] = []
 var _message := Label.new()
 var _message_fade: Tween
 var _meter := PanMeter.new()
+var _fish_meter := FishMeter.new()
 var _pan_text := Label.new()
 var _day := Label.new()
 var _quest := Label.new()
@@ -55,6 +56,8 @@ func _init() -> void:
 	_message.modulate.a = 0.0
 	_place(_message, Vector4(0, 0.22, 1, 0.22), Rect2(0, 0, 0, 40))
 	_place(_meter, Vector4(0.5, 1, 0.5, 1), Rect2(-220, -170, 440, 74))
+	_place(_fish_meter, Vector4(0.5, 1, 0.5, 1), Rect2(-220, -170, 440, 74))
+	_fish_meter.hide()
 	_style(_pan_text, 20)
 	_place(_pan_text, Vector4(0, 1, 1, 1), Rect2(0, -84, 0, 60))
 	_meter.hide()
@@ -147,6 +150,13 @@ func say(text: String) -> void:
 func show_pan(run: PanRun) -> void:
 	_meter.run = run
 	_meter.visible = run != null
+	_pan_text.visible = run != null
+	_prompt.visible = run == null
+
+
+func show_fish(run: FishRun) -> void:
+	_fish_meter.run = run
+	_fish_meter.visible = run != null
 	_pan_text.visible = run != null
 	_prompt.visible = run == null
 

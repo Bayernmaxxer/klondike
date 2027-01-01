@@ -7,6 +7,7 @@ var afterwards := Callable()
 var shop_requested := Callable()
 var ride_requested := Callable()
 var horse_bought := Callable()
+var canoe_taken := Callable()
 ## Liefert einen Hinweis auf den nächsten unentdeckten Ort oder "".
 var hint_source := Callable()
 var wood_requested := Callable()
@@ -349,6 +350,22 @@ func buy_horse() -> void:
 		if horse_bought.is_valid():
 			horse_bought.call()
 		_tell("Du hast jetzt ein Pferd. Mit H rufst du es.")
+
+
+func has_canoe() -> bool:
+	return not state.canoe.is_empty()
+
+
+func canoe_price() -> String:
+	return Market.money(Canoe.PRICE)
+
+
+## Gekauft oder, unter Freunden, geliehen (cents 0).
+func take_canoe(cents: int) -> void:
+	if not has_canoe() and pay(cents):
+		if canoe_taken.is_valid():
+			canoe_taken.call()
+		_tell("Das Kanu liegt am Ufer vor Tr'ochëk.")
 
 
 func _counter(cents_per_ounce: int) -> Market:

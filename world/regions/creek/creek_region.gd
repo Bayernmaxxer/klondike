@@ -16,6 +16,8 @@ var post := TradingPost.new()
 var town := Town.new()
 ## Tr'ochëk an der Mündung, Ort der Tr'ondëk Hwëch'in.
 var trochek := Town.new()
+## Anlegestelle der Dampfer vor Dawson.
+var landing := Town.new()
 var daylight := Daylight.new()
 var water := Node3D.new()
 var player: Player
@@ -58,6 +60,10 @@ func _ready() -> void:
 	trochek.people_file = "res://data/npcs/trochek.json"
 	add_child(trochek)
 	trochek.build(self)
+	landing.file = "res://data/town/landing.json"
+	landing.people_file = "res://data/npcs/landing.json"
+	add_child(landing)
+	landing.build(self)
 	progress_changed.emit(0.92)
 	await budget.next_frame()
 	_add_player()
@@ -107,10 +113,15 @@ func travel_to_point(x: float, z: float) -> void:
 	_place = -1
 
 
+## Alle Siedlungen mit Bewohnern.
+func towns() -> Array[Town]:
+	return [town, trochek, landing]
+
+
 func set_underground(value: bool) -> void:
 	underground = value
 	daylight.set_underground(value)
-	for part: Node3D in [terrain, vegetation, water, post, town, trochek]:
+	for part: Node3D in [terrain, vegetation, water, post, town, trochek, landing]:
 		part.visible = not value
 	snow.visible = not value and Settings.winter
 
@@ -141,7 +152,7 @@ func _add_player() -> void:
 	terrain.update_focus(player.position)
 	camera_rig.yaw = 0.55
 	add_child(camera_rig)
-	camera_rig.ground_height = func(x: float, z: float) -> float: return -INF if underground else terrain.top_at(x, z)
+	camera_rig.ground_height = func(x: float, z: float) -> float: return -INF if underground else terrain.top_at(x, z) + data.water_depth_at(x, z)
 	camera_rig.attach(player)
 	player.camera_rig = camera_rig
 	player.get_node("Model").rotation.y = camera_rig.yaw + PI

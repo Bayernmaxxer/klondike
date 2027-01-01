@@ -14,6 +14,11 @@ else
 => menu
 
 ~ menu
+- Kennst du die Sandbänke vor der Mündung? Das hier sind Kapitän Reeds Zahlen. [if talk.at("sounding", 3) /]
+	Daniel: Zeig. Zwei Meter, zwei Meter, gut. Und hier? Hier fehlt etwas. Genau hier sitzt im Juni jedes zweite Schiff auf.
+	Daniel: Ich zeichne es ihm ein. Aber schreib meinen Namen dazu. Beim letzten Kapitän hieß es nachher, er habe es im Gefühl gehabt.
+	do talk.advance("sounding")
+	=> menu
 - Du schreibst? [if talk.is_open("notice") /]
 	Daniel: Englisch, ja. Unser Chief redet mit den Zeitungen, und sie drucken ihn. Da dachte ich, das kann ich auch.
 	Daniel: Es geht um das Holz. Hier stand Wald bis ans Wasser. Jetzt zähle ich Stümpfe. Bringst du den Text zu der Frau vom Dawson-Boten? Mich lässt der Setzer im Flur stehen.

@@ -40,6 +40,25 @@ else
 	- Das ist eine Sache zwischen euch.
 		Elias: Das sagt er auch immer.
 	=> menu
+- Wem gehört das Kanu am Ufer? [if not talk.has_canoe() and talk.fame("trondek") >= 0 /]
+	Elias: Mir. Birkenrinde, Fichtenwurzel, Harz. Es wiegt fast nichts und trägt einen halben Elch.
+	if talk.fame("trondek") >= 4
+		Elias: Nimm es. Du hast für uns geredet, als es dir nichts gebracht hat. Ich baue mir ein neues, die Winter sind lang.
+		do talk.take_canoe(0)
+		Elias: Bleib weg vom Randeis. Und steig nie im Stehen um.
+	else
+		Elias: Ich gebe es für {{talk.canoe_price()}}. Ein Winter Arbeit steckt darin.
+		- Abgemacht. [if talk.can_pay(1800) /]
+			do talk.take_canoe(1800)
+			Elias: Bleib weg vom Randeis. Und steig nie im Stehen um.
+			=> menu
+		- So viel habe ich nicht übrig.
+			Elias: Der Fluss läuft nicht weg. Das heißt, doch. Aber er kommt wieder.
+	=> menu
+- Was fängt man hier?
+	Elias: In den Bächen Äschen, draußen Renken und Hechte. In der Dämmerung am besten. Zieh, wenn er müde ist, und lass ihn laufen, wenn er zieht.
+	Elias: Und lass welche drin. Sechs am Tag reichen jedem.
+	=> menu
 - Wo finde ich Karibus?
 	if talk.fame("trondek") >= 2
 		do talk.reveal(560.0, 300.0, 420.0)

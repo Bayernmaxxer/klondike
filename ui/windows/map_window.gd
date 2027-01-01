@@ -83,6 +83,8 @@ func _draw_marks(ink: Control) -> void:
 				ink.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -6), at + Vector2(5, 0), at + Vector2(0, 6), at + Vector2(-5, 0)]), Color(0.16, 0.30, 0.36))
 			"horse":
 				ink.draw_arc(at, 5.5, -0.6 + PI, TAU + 0.6, 16, Color(0.42, 0.22, 0.10), 3.5, true)
+			"canoe":
+				ink.draw_arc(at - Vector2(0, 5), 9.0, 0.5, PI - 0.5, 12, Color(0.42, 0.22, 0.10), 3.5, true)
 			"player":
 				var turn: float = item["turn"]
 				var ahead := Vector2(sin(turn), cos(turn))

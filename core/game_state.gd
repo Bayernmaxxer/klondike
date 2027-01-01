@@ -35,6 +35,8 @@ var vitals := Vitals.new()
 var difficulty := 1
 ## Ort des eigenen Pferdes {"x", "z", "turn"}, leer = noch keines.
 var horse := {}
+## Ort des eigenen Kanus {"x", "z", "turn", "aboard"}, leer = noch keines.
+var canoe := {}
 var explored := Explored.new()
 var demand := Demand.new()
 var claims := ClaimBook.new()
@@ -107,7 +109,7 @@ func to_dictionary() -> Dictionary:
 		"sluices": sluices.map(func(run: SluiceRun) -> Dictionary: return run.save_state()),
 		"played": roundi(played), "position": position, "stats": stats,
 		"hours": snappedf(clock.hours, 0.001), "vitals": vitals.save_state(), "difficulty": difficulty, "camp": camp,
-		"horse": horse, "explored": explored.save_state(), "demand": demand.save_state(), "claims": claims.save_state(),
+		"horse": horse, "canoe": canoe, "explored": explored.save_state(), "demand": demand.save_state(), "claims": claims.save_state(),
 	}
 
 
@@ -139,6 +141,7 @@ static func from_dictionary(data: Variant) -> GameState:
 	state.difficulty = clampi(int(data.get("difficulty", 1)), 0, 2)
 	state.camp.assign(data.get("camp", []))
 	state.horse = data.get("horse", {})
+	state.canoe = data.get("canoe", {})
 	state.explored.load_state(data.get("explored", {}))
 	state._use_seed()
 	state.demand.load_state(data.get("demand", {}))

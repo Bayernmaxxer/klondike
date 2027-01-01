@@ -26,6 +26,12 @@
 	"hut": {"title": "Die Hütte am Ende der Welt", "at": [-690, 470], "place": "flat", "prop": "cabin", "size": 6.0,
 		"text": "Eine Hütte, kein Rauch, die Tür nur angelehnt. Auf dem Tisch ein Zettel: „Wer friert, soll bleiben. Lass Holz da.“",
 		"action": "Hineingehen und ausruhen", "rest": true},
+	"across": {"title": "Das andere Ufer", "at": [-330, 978], "place": "flat", "prop": "tent", "extra": "campfire", "boat": true,
+		"text": "Von hier aus ist Dawson nur ein Strich Rauch. Jemand ist herübergekommen, um genau das zu sehen.",
+		"action": "Das Zelt durchsuchen", "after": "Ein Beutelchen unter der Matte, darin Goldstaub. Und ein Zettel: „Hier drüben ist es wenigstens still.“", "gold": 4.5},
+	"drift": {"title": "Strandgut", "at": [640, 972], "place": "flat", "prop": "crate_a", "tilt": 0.2, "boat": true,
+		"text": "Eine Kiste, halb im Schnee. Irgendwo weiter oben ist ein Boot nicht angekommen.",
+		"action": "Die Kiste aufbrechen", "after": "Speck, in Wachspapier gewickelt. Noch gut. Ich hoffe, sein Besitzer ist es auch.", "item": "bacon", "count": 4},
 	"treasure": {"title": "Unter den Steinen", "at": [-250, -760], "place": "flat", "prop": "treasure", "needs_map": true,
 		"text": "Drei Stücke Papier, ein Ort. Die Steine liegen genau so, wie er sie gezeichnet hat.",
 		"action": "Graben", "after": "Eine Kiste, schwer wie ein Versprechen. Er ist nie zurückgekommen, um sie zu holen.", "gold": 62.0, "cents": 1200, "tool": "shovel"}

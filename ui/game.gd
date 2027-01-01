@@ -14,7 +14,7 @@ const LOADING_TEXTS: Array[String] = [
 ]
 ## Mitte von Tr'ochëk an der Flussmündung.
 const TROCHEK := Vector2(-109.0, 834.0)
-const KEYS: Array[String] = ["use", "use_second"]
+const KEYS: Array[String] = ["use", "use_second", "use_third"]
 
 @onready var _loading: Control = %Loading
 @onready var _bar: ProgressBar = %Bar
@@ -41,6 +41,7 @@ var cave := Cave.new()
 var claims := ClaimsWorld.new()
 var finds := FindsWorld.new()
 var encounters := Encounters.new()
+var river := RiverWorld.new()
 var cinema := Cinema.new()
 var score := Score.new()
 ## Vorspann und Ankunftsfahrten. Das Startbild schaltet sie ein, Tests laufen ohne.
@@ -161,6 +162,15 @@ func _mind_the_trees() -> void:
 	hud.say("Daniel sieht dir von Tr'ochëk aus zu. Hier stehen kaum noch Bäume.")
 
 
+## Erste Fahrt mit dem Kanu: kurze Einblendung, danach nie wieder.
+func _cast_off() -> void:
+	if state.flags.has("afloat"):
+		return
+	state.flags["afloat"] = "yes"
+	score.play("vista")
+	cinema.announce("Yukon River", "Der Weg, der alle hergebracht hat", 5.5)
+
+
 ## Ein Ort wurde zum ersten Mal erreicht.
 func _arrive(index: int) -> void:
 	if cinema.is_playing:
@@ -180,7 +190,7 @@ func _arrive(index: int) -> void:
 
 ## Ruhig genug für eine Kamerafahrt?
 func _is_calm() -> bool:
-	return wildlife.hunters() == 0 and not (_is_working() or horse.is_ridden or cinema.is_following or cinema.is_playing or cinema.is_announcing() or hunting.is_aiming)
+	return wildlife.hunters() == 0 and not (_is_working() or horse.is_ridden or river.canoe.is_boarded or cinema.is_following or cinema.is_playing or cinema.is_announcing() or hunting.is_aiming)
 
 
 ## Erstes Polarlicht, erster Sturm und so weiter, nur wenn die Kamera freie Sicht hat.
@@ -256,15 +266,17 @@ func _start_town() -> void:
 	talk.shop_requested = _open_shop
 	talk.ride_requested = _ride_to_creek
 	talk.horse_bought = horse.buy
+	talk.canoe_taken = river.canoe.take
 	talk.wood_requested = _saw_wood
 	talk.hint_source = func() -> String: return finds.hint(region.player.global_position)
 	region.town.populate(state)
 	region.trochek.populate(state)
+	region.landing.populate(state)
 	region.add_child(horse)
 	horse.setup(region, state)
 	horse.message.connect(hud.say)
 	region.player.stepped_on_hoof.connect(func(foot: Vector3, speed: float) -> void: _step_sound("", foot, Vector3.ZERO, speed + 1.5))
-	for place: Town in [region.town, region.trochek]:
+	for place: Town in region.towns():
 		place.talk_requested.connect(func(resident: Resident) -> void:
 			resident.partner = region.player
 			_start_talk(resident.id, resident.info["name"], resident, resident.spot_name == "work"))
@@ -287,7 +299,7 @@ func _start_wild() -> void:
 	region.add_child(hunting)
 	hunting.setup(region, state, wildlife)
 	hunting.is_free = func() -> bool:
-		return not (_menu.visible or _window or _conversation or _is_working() or horse.is_ridden)
+		return not (_menu.visible or _window or _conversation or _is_working() or horse.is_ridden or river.canoe.is_boarded)
 	hunting.message.connect(hud.say)
 	hunting.shot.connect(sounds.play.bind("shot", 0.9, 0.03))
 	hunting.shot.connect(func() -> void:
@@ -317,6 +329,20 @@ func _start_wild() -> void:
 	finds.gold_found.connect(func(_grams: float) -> void: sounds.play("gold", 0.9))
 	finds.progress_worth_saving.connect(save)
 	finds.ravens.called.connect(func(distance: float) -> void: sounds.play("raven", 0.5 * (1.0 - smoothstep(30.0, 420.0, distance)), 0.12))
+	region.add_child(river)
+	river.setup(region, state)
+	river.message.connect(hud.say)
+	river.bell_rung.connect(sounds.play.bind("bell", 0.8, 0.0))
+	river.canoe.message.connect(hud.say)
+	river.canoe.boarded.connect(_cast_off)
+	river.canoe.stroked.connect(func() -> void: sounds.play("splash", randf_range(0.10, 0.18), 0.15))
+	river.canoe.progress_worth_saving.connect(save)
+	river.fishing.message.connect(hud.say)
+	river.fishing.started.connect(hud.show_fish)
+	river.fishing.ended.connect(hud.show_fish.bind(null))
+	river.fishing.bitten.connect(sounds.play.bind("splash", 0.5))
+	river.fishing.landed.connect(sounds.play.bind("splash", 0.7))
+	river.fishing.progress_worth_saving.connect(save)
 	region.add_child(encounters)
 	encounters.setup(region, state)
 	encounters.is_free = func() -> bool:
@@ -337,7 +363,7 @@ func _start_wild() -> void:
 
 ## Die Figur ist mit etwas beschäftigt, das nicht unterbrochen werden soll.
 func _is_working() -> bool:
-	return _resting or gold_work.is_busy() or camp.is_busy() or hunting.is_busy() or cave.is_busy() or claims.is_busy()
+	return _resting or gold_work.is_busy() or camp.is_busy() or hunting.is_busy() or cave.is_busy() or claims.is_busy() or river.is_busy()
 
 
 func _dress_player() -> void:
@@ -444,6 +470,7 @@ func _ride_to_creek() -> void:
 	hud.fade_through(func() -> void:
 		life.sleep_through(1.0)
 		horse.dismount()
+		river.canoe.drop()
 		region.travel_to(0)
 		_resting = false
 		save()
@@ -458,6 +485,7 @@ func save() -> void:
 		here = cave.outside()
 	if horse.is_ridden:
 		state.horse = {"x": snappedf(here.x, 0.01), "z": snappedf(here.z, 0.01), "turn": snappedf(region.player.heading, 0.01)}
+	river.canoe.note()
 	state.position = [snappedf(here.x, 0.01), snappedf(here.z, 0.01), snappedf(region.camera_rig.yaw, 0.01)]
 	_since_save = 0.0
 	if not SaveManager.save():
@@ -541,6 +569,8 @@ func _pass_out() -> void:
 	gold_work.stop_panning()
 	hud.fade_through(func() -> void:
 		horse.dismount()
+		river.fishing.stop()
+		river.canoe.drop()
 		cave.leave()
 		wildlife.clear()
 		state.clock.hours += 10.0
@@ -559,7 +589,8 @@ func _pass_out() -> void:
 
 func _step_sound(_side: String, foot: Vector3, _direction: Vector3, speed: float) -> void:
 	var kind := "ground"
-	if region.data.water_depth_at(foot.x, foot.z) > 0.08:
+	var depth := region.data.water_depth_at(foot.x, foot.z)
+	if depth > 0.08 and foot.y < region.data.height_at(foot.x, foot.z) + depth + 0.1:
 		kind = "water"
 	elif region.terrain.snow_depth_at(foot.x, foot.z) > 0.03:
 		kind = "snow"
@@ -570,7 +601,7 @@ func _find_options() -> Array[Dictionary]:
 	var here := region.player.global_position
 	var best: Interactable = null
 	var nearest := INF
-	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + region.trochek.interactables + quest_world.interactables + cave.interactables + claims.interactables + finds.interactables + encounters.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
+	for entry: Interactable in gold_work.interactables + camp.interactables + region.town.interactables + region.trochek.interactables + region.landing.interactables + river.interactables + quest_world.interactables + cave.interactables + claims.interactables + finds.interactables + encounters.interactables + wildlife.interactables() + [region.post.interactable, horse.interactable]:
 		var distance := entry.position.distance_to(here)
 		if distance < entry.radius and distance < nearest and not (entry.options.call() as Array).is_empty():
 			nearest = distance
@@ -578,8 +609,11 @@ func _find_options() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if horse.is_ridden:
 		return horse.interactable.options.call()
+	if river.canoe.is_boarded:
+		found.assign(river.fishing.options() + river.canoe.interactable.options.call())
+		return found
 	if best or not region.underground:
-		found.assign(best.options.call() if best else gold_work.ground_options())
+		found.assign(best.options.call() if best else gold_work.ground_options().slice(0, 1) + river.fishing.options() + gold_work.ground_options().slice(1))
 	if found.is_empty() and not region.underground:
 		found.assign(camp.wood_options())
 	return found
@@ -594,6 +628,12 @@ func _use(index: int) -> void:
 		elif index == 1:
 			gold_work.stop_panning()
 			save()
+		return
+	if river.fishing.run:
+		if index == 0:
+			river.fishing.run.strike()
+		elif index == 1:
+			river.fishing.stop()
 		return
 	if _is_working() or index >= _options.size():
 		return
@@ -622,6 +662,8 @@ func _open_map() -> void:
 			marks.append({"x": finds.spots[id].x, "z": finds.spots[id].z, "kind": "goal" if id == "treasure" and not FindsWorld.is_done(state, id) else "find"})
 	if horse.is_owned():
 		marks.append({"x": horse.global_position.x, "z": horse.global_position.z, "kind": "horse"})
+	if river.canoe.is_owned():
+		marks.append({"x": river.canoe.global_position.x, "z": river.canoe.global_position.z, "kind": "canoe"})
 	for id in quests.active():
 		var goal := quest_world.target(id)
 		if goal.is_finite():
@@ -701,6 +743,9 @@ func _process(delta: float) -> void:
 		_hint.hide()
 		%Place.modulate.a = 0.0
 		hud.set_pan_text(_pan_text())
+	elif river.fishing.run:
+		_hint.hide()
+		hud.set_pan_text(river.fishing.text())
 	else:
 		_options.clear()
 		if not _is_working() and not hunting.is_aiming and not cinema.is_following:
@@ -734,7 +779,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_open_journal()
 	elif event.is_action_pressed("map") and not _is_working():
 		_open_map()
-	elif event.is_action_pressed("whistle") and horse.is_owned() and not horse.is_ridden and not region.underground and not _resting:
+	elif event.is_action_pressed("whistle") and horse.is_owned() and not horse.is_ridden and not river.canoe.is_boarded and not region.underground and not _resting:
 		sounds.play("whistle", 0.5, 0.03)
 		horse.whistle()
 	else:
@@ -813,6 +858,8 @@ func _setup_menu() -> void:
 	%TravelChoice.item_selected.connect(func(index: int) -> void:
 		_close_menu()
 		cave.leave()
+		river.fishing.stop()
+		river.canoe.drop()
 		region.travel_to(index)
 		%TravelChoice.select(-1))
 	%MenuButton.pressed.connect(_open_menu)
