@@ -4,6 +4,8 @@ extends Node3D
 
 const INNER_CELL := 0.0625
 const OUTER_CELL := 0.25
+## Der Wind weht immer aus derselben Richtung.
+const WIND := Vector3(0.891, 0.0, 0.454)
 
 var tracks: SnowTracks
 
@@ -20,6 +22,9 @@ var _breath: CPUParticles3D
 var _last_step := {}
 var _flake_limit := 1600
 var _snowfall := 0.0
+var _drift := Vector3.ZERO
+## Schneeschwaden, die im Sturm über den Boden jagen.
+var _veils: CPUParticles3D
 
 
 func build(region: CreekRegion) -> void:
@@ -32,7 +37,7 @@ func build(region: CreekRegion) -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		add_child(node)
-	var dot := _soft_dot()
+	var dot := soft_dot()
 	for i in 6:
 		var puff := _particles(dot, 16, 0.75, Color(0.93, 0.95, 1.0, 0.75))
 		puff.one_shot = true
@@ -55,6 +60,14 @@ func build(region: CreekRegion) -> void:
 	_breath.gravity = Vector3(0, 0.12, 0)
 	_breath.scale_amount_min = 0.09
 	_breath.scale_amount_max = 0.2
+	_veils = _particles(dot, 46, 1.9, Color(0.90, 0.93, 0.98, 0.20))
+	_veils.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_veils.emission_box_extents = Vector3(15, 0.9, 15)
+	_veils.direction = Vector3(WIND.x, 0.02, WIND.z)
+	_veils.spread = 5.0
+	_veils.gravity = Vector3.ZERO
+	_veils.scale_amount_min = 2.2
+	_veils.scale_amount_max = 5.0
 	var timer := Timer.new()
 	timer.wait_time = 3.4
 	timer.autostart = true
@@ -82,6 +95,7 @@ func apply_quality(profile: Dictionary) -> void:
 		node.custom_aabb = AABB(Vector3(-radius, -80, -radius), Vector3(radius * 2, 260, radius * 2))
 	_region.terrain.material.set_shader_parameter("patch_radius", radius)
 	_flake_limit = profile["flakes"]
+	_veils.amount = clampi(_flake_limit / 35, 18, 60)
 
 
 func update_focus(focus: Vector3, camera: Vector3) -> void:
@@ -94,13 +108,21 @@ func update_focus(focus: Vector3, camera: Vector3) -> void:
 		tracks.dirty = false
 		_texture.update(tracks.image)
 	_flake_material.set_shader_parameter("center", camera)
+	_veils.global_position = Vector3(camera.x, focus.y + 0.9, camera.z) - WIND * 9.0
 
 
-## `amount` = Stärke des Schneefalls (0 bis 1).
-func set_weather(amount: float, wind: float) -> void:
+## `amount` = Stärke des Schneefalls, `storm` = Stärke des Sturms samt Böen (je 0 bis 1).
+func set_weather(amount: float, wind: float, storm := 0.0) -> void:
 	_snowfall = lerpf(_snowfall, amount, 0.02)
-	_flakes.multimesh.visible_instance_count = int(_flake_limit * _snowfall)
-	_flake_material.set_shader_parameter("wind", Vector3(0.55 * wind, -1.0 - 0.25 * wind, 0.28 * wind))
+	_flakes.multimesh.visible_instance_count = mini(_flakes.multimesh.instance_count, int(_flake_limit * _snowfall * (1.0 + 0.9 * storm)))
+	var speed := 0.617 * wind * (1.0 + 2.4 * storm)
+	_drift += (WIND * speed + Vector3.DOWN * (1.0 + 0.25 * wind)) * get_process_delta_time()
+	_flake_material.set_shader_parameter("drift", _drift)
+	_flake_material.set_shader_parameter("streak", (WIND * speed + Vector3.DOWN * 1.6) * 0.1 * storm)
+	_flake_material.set_shader_parameter("size", 1.0 + 0.55 * storm)
+	_veils.emitting = storm > 0.15
+	_veils.initial_velocity_min = 7.0 + 5.0 * storm
+	_veils.initial_velocity_max = 10.0 + 8.0 * storm
 
 
 ## Ein Fuß setzt auf: Abdruck, Schleifspur vom letzten Schritt desselben Fußes und Schneestaub.
@@ -184,7 +206,7 @@ func _particles(texture: Texture2D, amount: int, lifetime: float, color: Color) 
 	return particles
 
 
-static func _soft_dot() -> Texture2D:
+static func soft_dot() -> Texture2D:
 	var texture := GradientTexture2D.new()
 	texture.width = 32
 	texture.height = 32

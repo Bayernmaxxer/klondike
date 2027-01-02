@@ -91,7 +91,10 @@ func sell_gold(state: GameState) -> int:
 
 
 static func money(cents: int) -> String:
-	return "%d,%02d $" % [cents / 100, cents % 100]
+	var whole := str(cents / 100)
+	for i in range(whole.length() - 3, 0, -3):
+		whole = whole.insert(i, ".")
+	return "%s,%02d $" % [whole, cents % 100]
 
 
 static func weight(grams: float) -> String:

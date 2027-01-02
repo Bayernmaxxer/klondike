@@ -24,6 +24,7 @@ Jeder Meilenstein ist für sich spielbar. Du kannst nach jedem aufhören, umplan
 | **M8c** Hoher Norden | Dritte Region mit Meereis, tiefer Sonne und Polarlicht, eigenes Hundegespann, Walfangschiffe, Inuvialuit-Siedlung, Rennen, Eisangeln, Polarfüchse | Fährt sich das Gespann gut? Ist es zu kalt oder zu dunkel? |
 | **v0.17** | Fort Halloran mit ganzem Regiment, US-Kavallerie in Camp Garrett, Winterlager am Steinbach, Dienst mit Rang, Gefechte, Waffenruhe | erledigt |
 | **v0.18** | Belebte Wildnis: 21 neue Fundorte, darunter drei begehbare Minen und drei verlassene Gebäude, sechs Einsiedler mit Gesprächen und Aufträgen | erledigt |
+| **v0.19** | Schneestürme mit Vorwarnung, Gegenwind und Schneeloch; sechs eigene Geschäfte in der neuen Weststraße; sechs Ränge des Reichtums, Salon Fontaine, Villa, Denkmal | erledigt |
 | **Danach** | Weitere Geschäfte und Räume, Feinschliff | |
 
 ## Änderungen gegenüber deinem ersten Plan

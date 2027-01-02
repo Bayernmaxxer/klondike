@@ -9,6 +9,8 @@ const SOLID := {
 	"lumber": Vector3(1.0, 0.7, 2.6), "stump": Vector3(0.6, 0.6, 0.6), "sled": Vector3(0.7, 0.8, 2.4), "sack": Vector3(0.6, 0.5, 0.5),
 	"woodpile": Vector3(1.0, 0.7, 0.5), "bed": Vector3(1.1, 0.6, 2.0), "press": Vector3(1.3, 1.6, 1.1), "oven": Vector3(1.9, 2.0, 1.4),
 	"cell": Vector3(2.8, 2.6, 3.2), "piano": Vector3(1.5, 1.3, 0.7), "altar": Vector3(1.6, 1.0, 0.7), "hearth": Vector3(2.0, 3.0, 0.9),
+	"sofa": Vector3(1.9, 0.9, 0.85), "billiard": Vector3(2.5, 0.9, 1.4), "bath": Vector3(1.7, 0.75, 0.85), "gramophone": Vector3(0.6, 1.2, 0.5),
+	"grand_piano": Vector3(1.6, 1.1, 2.0), "vault": Vector3(2.4, 2.6, 0.8),
 }
 const GOODS: Array[String] = ["Paint#8a4a36", "Paint#4f6277", "Paint#8f7a4e", "Tex_Bark", "Metal", "White", "Paint#3f5a44", "Canvas"]
 
@@ -117,6 +119,113 @@ static func add(room: Node3D, thing: Array, cold := false) -> void:
 					box(node, Vector3(-0.6 + i * 0.07, 0.795, 0.21), Vector3(0.03, 0.03, 0.1), "Dark")
 			for side: float in [-0.65, 0.65]:
 				box(node, Vector3(side, 0.34, 0.28), Vector3(0.09, 0.68, 0.09), "Paint#3a2418")
+		"sofa":
+			for part: Array in [[0.0, 0.32, 0.05, 1.9, 0.24, 0.8], [0.0, 0.72, -0.32, 1.9, 0.62, 0.16], [-0.88, 0.5, 0.05, 0.16, 0.42, 0.8], [0.88, 0.5, 0.05, 0.16, 0.42, 0.8]]:
+				box(node, Vector3(part[0], part[1], part[2]), Vector3(part[3], part[4], part[5]), "Cloth#6e2430")
+			for side: float in [-0.43, 0.43]:
+				box(node, Vector3(side, 0.47, 0.1), Vector3(0.8, 0.1, 0.66), "Cloth#82303c")
+			box(node, Vector3(0, 1.06, -0.32), Vector3(2.0, 0.07, 0.2), "Paint#3a2418")
+			for corner: Vector2 in [Vector2(-0.85, -0.3), Vector2(0.85, -0.3), Vector2(-0.85, 0.38), Vector2(0.85, 0.38)]:
+				box(node, Vector3(corner.x, 0.1, corner.y), Vector3(0.08, 0.2, 0.08), "Paint#3a2418")
+		"billiard":
+			box(node, Vector3(0, 0.74, 0), Vector3(2.4, 0.2, 1.3), "Paint#4a2a18")
+			box(node, Vector3(0, 0.85, 0), Vector3(2.16, 0.02, 1.06), "Cloth#1f5a3a")
+			for side: float in [-1.0, 1.0]:
+				box(node, Vector3(0, 0.88, side * 0.59), Vector3(2.4, 0.08, 0.12), "Paint#4a2a18")
+				box(node, Vector3(side * 1.14, 0.88, 0), Vector3(0.12, 0.08, 1.3), "Paint#4a2a18")
+				for end: float in [-1.0, 1.0]:
+					box(node, Vector3(side * 1.0, 0.33, end * 0.5), Vector3(0.16, 0.66, 0.16), "Paint#4a2a18")
+			for i in 6:
+				ball(node, Vector3(0.45 + 0.07 * (i % 3), 0.89, -0.12 + 0.11 * (i / 2)), 0.032, ["White", "Cloth#a3262b", "Nugget"][i % 3])
+			ball(node, Vector3(-0.55, 0.89, 0.1), 0.032, "White")
+			box(node, Vector3(-0.3, 0.94, 0.25), Vector3(1.4, 0.025, 0.025), "Birch", 0.25)
+		"chandelier":
+			box(node, Vector3(0, 0.62, 0), Vector3(0.03, 1.0, 0.03), "Nugget")
+			for ring: Array in [[0.55, 0.1, 10], [0.3, 0.34, 6]]:
+				for i in int(ring[2]):
+					var angle: float = TAU * i / float(ring[2])
+					var out := Vector3(sin(angle), 0, cos(angle)) * float(ring[0])
+					box(node, out * 0.5 + Vector3.UP * ring[1], Vector3(0.025, 0.025, ring[0]), "Nugget", angle)
+					box(node, out + Vector3.UP * (ring[1] + 0.07), Vector3(0.03, 0.12, 0.03), "White")
+					box(node, out + Vector3.UP * (ring[1] + 0.15), Vector3(0.022, 0.05, 0.022), "Embers")
+					box(node, out + Vector3.UP * (ring[1] - 0.09), Vector3(0.03, 0.12, 0.03), "Quartz", 0.7)
+			ball(node, Vector3(0, 0.0, 0), 0.07, "Nugget")
+			_glow(node, Vector3(0, -0.15, 0), 8.0, Color(1.0, 0.80, 0.50))
+		"bath":
+			for side: float in [-1.0, 1.0]:
+				box(node, Vector3(0, 0.45, side * 0.38), Vector3(1.6, 0.5, 0.07), "Quartz")
+				box(node, Vector3(side * 0.8, 0.5, 0), Vector3(0.07, 0.6, 0.8), "Quartz")
+				for end: float in [-1.0, 1.0]:
+					box(node, Vector3(side * 0.62, 0.1, end * 0.28), Vector3(0.12, 0.2, 0.12), "Nugget")
+			box(node, Vector3(0, 0.23, 0), Vector3(1.6, 0.06, 0.76), "White")
+			box(node, Vector3(0, 0.56, 0), Vector3(1.54, 0.02, 0.7), "Quartz")
+			box(node, Vector3(0.84, 0.95, 0), Vector3(0.05, 0.36, 0.05), "Nugget")
+			box(node, Vector3(0.74, 1.1, 0), Vector3(0.24, 0.05, 0.05), "Nugget")
+		"gramophone":
+			box(node, Vector3(0, 0.38, 0), Vector3(0.56, 0.76, 0.46), "Paint#3a2418")
+			box(node, Vector3(0, 0.84, 0), Vector3(0.4, 0.15, 0.36), "Wood")
+			box(node, Vector3(0, 0.925, 0), Vector3(0.28, 0.015, 0.28), "Dark")
+			for i in 7:
+				var wide := 0.05 + 0.065 * i
+				box(node, Vector3(0.02 * i, 1.05 + 0.055 * i, -0.1 + 0.05 * i), Vector3(wide, wide, 0.055), "Nugget")
+		"grand_piano":
+			box(node, Vector3(0, 0.78, -0.1), Vector3(1.5, 0.3, 1.5), "Paint#16120f")
+			box(node, Vector3(-0.28, 0.78, -1.05), Vector3(0.94, 0.3, 0.5), "Paint#16120f")
+			box(node, Vector3(-0.5, 1.35, -0.3), Vector3(0.05, 1.2, 1.6), "Paint#16120f", 0.0, 0.62)
+			box(node, Vector3(0, 0.74, 0.78), Vector3(1.5, 0.1, 0.34), "Paint#16120f")
+			box(node, Vector3(0, 0.81, 0.8), Vector3(1.3, 0.03, 0.2), "White")
+			for i in 18:
+				if i % 7 not in [2, 6]:
+					box(node, Vector3(-0.6 + i * 0.07, 0.835, 0.76), Vector3(0.03, 0.03, 0.11), "Dark")
+			for leg: Vector2 in [Vector2(-0.62, 0.6), Vector2(0.62, 0.6), Vector2(-0.3, -1.1)]:
+				box(node, Vector3(leg.x, 0.33, leg.y), Vector3(0.12, 0.66, 0.12), "Paint#16120f")
+		"portrait":
+			box(node, Vector3.ZERO, Vector3(0.95, 1.2, 0.05), "Nugget")
+			box(node, Vector3(0, 0, 0.02), Vector3(0.78, 1.03, 0.04), "Cloth#3a3328")
+			box(node, Vector3(0, -0.3, 0.035), Vector3(0.5, 0.42, 0.03), "Cloth#23262e")
+			box(node, Vector3(0, -0.16, 0.045), Vector3(0.1, 0.14, 0.03), "White")
+			box(node, Vector3(0, 0.07, 0.045), Vector3(0.2, 0.27, 0.03), "Birch")
+			box(node, Vector3(0, 0.0, 0.055), Vector3(0.15, 0.07, 0.03), "Cloth#3b2a1d")
+			box(node, Vector3(0, 0.22, 0.055), Vector3(0.42, 0.04, 0.03), "Cloth#1d1a18")
+			box(node, Vector3(0, 0.3, 0.05), Vector3(0.24, 0.15, 0.03), "Cloth#1d1a18")
+		"bear_rug":
+			box(node, Vector3(0, 0.05, 0), Vector3(1.1, 0.07, 1.5), "Cloth#4a3020")
+			box(node, Vector3(0, 0.055, 0.1), Vector3(0.7, 0.09, 1.7), "Cloth#543626")
+			for side: float in [-1.0, 1.0]:
+				box(node, Vector3(side * 0.66, 0.045, 0.6), Vector3(0.62, 0.06, 0.3), "Cloth#4a3020", -side * 0.5)
+				box(node, Vector3(side * 0.62, 0.045, -0.62), Vector3(0.56, 0.06, 0.3), "Cloth#4a3020", side * 0.5)
+				ball(node, Vector3(side * 0.16, 0.34, 0.98), 0.07, "Cloth#3e281a")
+				ball(node, Vector3(side * 0.08, 0.27, 1.27), 0.018, "Dark")
+			ball(node, Vector3(0, 0.18, 1.08), 0.2, "Cloth#543626")
+			ball(node, Vector3(0, 0.14, 1.29), 0.1, "Cloth#7a5a40")
+			ball(node, Vector3(0, 0.17, 1.385), 0.03, "Dark")
+		"hides":
+			box(node, Vector3(0, 2.1, 0), Vector3(length, 0.06, 0.06), "Wood")
+			for i in int(length / 0.55):
+				var tall := 1.0 + 0.25 * ((i * 5) % 3)
+				box(node, Vector3(-length / 2.0 + 0.35 + i * 0.55, 2.08 - tall / 2.0, 0.05), Vector3(0.44, tall, 0.06), ["Hide", "Cloth#5c4632", "Cloth#8b8378", "Cloth#4a3020", "White"][i % 5])
+		"stage":
+			box(node, Vector3(0, 0.22, 0), Vector3(length, 0.44, 2.4), "Planks")
+			box(node, Vector3(0, 0.46, 1.16), Vector3(length, 0.06, 0.12), "Nugget")
+			for i in int(length / 0.34):
+				box(node, Vector3(-length / 2.0 + 0.17 + i * 0.34, 2.0, -1.1 + 0.05 * (i % 2)), Vector3(0.34, 3.1, 0.06), "Cloth#7c1f2a" if i % 2 == 0 else "Cloth#651822")
+			solid = Vector3(length, 0.9, 2.4)
+		"bars":
+			for i in int(length / 0.16):
+				if absf(fposmod(i * 0.16, 2.1) - 1.05) > 0.3:
+					box(node, Vector3(-length / 2.0 + 0.08 + i * 0.16, 1.62, 0), Vector3(0.025, 1.14, 0.025), "Nugget")
+			for y: float in [1.1, 2.2]:
+				box(node, Vector3(0, y, 0), Vector3(length, 0.07, 0.08), "Paint#4a2a18")
+		"vault":
+			box(node, Vector3(0, 1.3, 0), Vector3(2.4, 2.6, 0.6), "Stone")
+			box(node, Vector3(0, 1.25, 0.33), Vector3(1.7, 2.1, 0.12), "Metal")
+			for i in 10:
+				var angle := TAU * i / 10.0
+				box(node, Vector3(sin(angle) * 0.34, 1.3 + cos(angle) * 0.34, 0.44), Vector3(0.24, 0.05, 0.05), "Nugget", 0.0, -angle)
+			for roll: float in [0.0, PI / 3.0, -PI / 3.0]:
+				box(node, Vector3(0, 1.3, 0.44), Vector3(0.7, 0.035, 0.035), "Nugget", 0.0, roll)
+			for y: float in [0.5, 1.3, 2.1]:
+				box(node, Vector3(-0.86, y, 0.38), Vector3(0.12, 0.3, 0.16), "Nugget")
 		"altar":
 			box(node, Vector3(0, 0.5, 0), Vector3(1.5, 1.0, 0.6), "Wood")
 			box(node, Vector3(0, 1.02, 0), Vector3(1.7, 0.04, 0.75), "White")
@@ -175,9 +284,23 @@ static func _laundry(node: Node3D, length: float) -> void:
 		box(node, Vector3(-length / 2.0 + 0.55 + i * 0.85, 2.24 - high / 2.0, 0), Vector3(0.62, high, 0.02), ["Cloth#e8e4da", "Canvas", "Cloth#7c3a32", "Cloth#5c7286"][i % 4])
 
 
-static func _glow(node: Node3D, at: Vector3, reach: float) -> void:
+## Kleine Kugel.
+static func ball(parent: Node3D, center: Vector3, radius: float, kind: String) -> void:
+	var shape := SphereMesh.new()
+	shape.radius = radius
+	shape.height = radius * 2.0
+	shape.radial_segments = 12
+	shape.rings = 6
+	var part := MeshInstance3D.new()
+	part.mesh = shape
+	part.set_surface_override_material(0, Props.material(kind))
+	part.position = center
+	parent.add_child(part)
+
+
+static func _glow(node: Node3D, at: Vector3, reach: float, color := Color(1.0, 0.50, 0.20)) -> void:
 	var light := OmniLight3D.new()
-	light.light_color = Color(1.0, 0.50, 0.20)
+	light.light_color = color
 	light.light_energy = 1.3
 	light.omni_range = reach
 	light.position = at

@@ -16,6 +16,7 @@ var wood_requested := Callable()
 var duty_requested := Callable()
 ## Kurze Rückmeldung für den Spieler ("+2,50 $").
 var notice := Callable()
+var luxury_requested := Callable()
 
 var id := ""
 var name: String:
@@ -75,6 +76,8 @@ func greeting() -> String:
 		return "So spät noch wach?"
 	if hour < 10.5:
 		return "Guten Morgen."
+	if wealth() >= 4 and id.hash() % 2 == 0:
+		return "%s! Die ganze Stadt redet von dir." % state.player_name
 	return "Guten Tag." if hour < 17.5 else "Guten Abend."
 
 
@@ -376,13 +379,28 @@ func open_shop(prices: String) -> void:
 	afterwards = shop_requested.bind(prices)
 
 
+## Rang des Reichtums, 0 bis 5.
+func wealth() -> int:
+	return Wealth.best(state)
+
+
+func open_luxury() -> void:
+	afterwards = luxury_requested
+
+
 func ride(cents: int) -> void:
+	if weather.kind_at(state.clock.hours) == "storm":
+		_tell("Bei diesem Sturm fährt niemand. Warte, bis er vorbei ist.")
+		return
 	if pay(cents):
 		afterwards = ride_requested
 
 
 ## Reise in eine andere Region. Bezahlt wird erst bei der Abfahrt.
 func journey(to: String, cents: int) -> void:
+	if weather.kind_at(state.clock.hours) == "storm":
+		_tell("Bei diesem Sturm fährt niemand. Warte, bis er vorbei ist.")
+		return
 	afterwards = journey_requested.bind(to, cents)
 
 

@@ -48,9 +48,19 @@ func test_every_door_leads_into_a_room_with_free_floor() -> void:
 	var player := game.region.player
 	for key: String in rooms["doors"]:
 		assert_true(rooms["rooms"].has(rooms["doors"][key]), key)
+	# Auch volle Räume müssen begehbar sein: alle Geschäfte und der ganze Luxus.
+	for id: String in Business.data():
+		var shop := game.state.business.at(id)
+		shop.owned = true
+		shop.level = 2
+		shop.staff = shop.max_staff()
+		shop.stock = shop.capacity()
+	game.state.stashes["villa"] = {}
+	for group: Dictionary in Luxury.data().values():
+		game.state.luxuries.append_array((group["items"] as Dictionary).keys())
 	var seen := {}
-	for key: String in rooms["doors"].keys() + ["house/eldorado", "house/west"] + game.finds.with_rooms().map(func(id: String) -> String: return "finds/" + id):
-		var kind: String = FindsWorld.data()[key.get_slice("/", 1)]["room"] if key.begins_with("finds") else Interiors.houses()[key.get_slice("/", 1)]["room"] if key.begins_with("house") else rooms["doors"][key]
+	for key: String in rooms["doors"].keys() + ["house/eldorado", "house/west", "house/villa"] + Business.data().keys().map(func(id: String) -> String: return "biz/" + id) + game.finds.with_rooms().map(func(id: String) -> String: return "finds/" + id):
+		var kind: String = Business.data()[key.get_slice("/", 1)]["room"] if key.begins_with("biz/") else FindsWorld.data()[key.get_slice("/", 1)]["room"] if key.begins_with("finds") else Interiors.houses()[key.get_slice("/", 1)]["room"] if key.begins_with("house") else rooms["doors"][key]
 		if seen.has(kind):
 			continue
 		seen[kind] = true
@@ -82,6 +92,10 @@ func test_every_door_leads_into_a_room_with_free_floor() -> void:
 	assert_eq(seen.size(), rooms["rooms"].size(), "alle Räume geprüft")
 	game.interiors.leave()
 	assert_false(game.region.underground)
+	game.state.stashes.erase("villa")
+	game.state.luxuries.clear()
+	for id: String in Business.data():
+		game.state.business.at(id).owned = false
 
 
 ## Läuft den Gang ab. Unterwegs muss jede Ader, die Fundstelle und der Ausgang in Reichweite kommen.

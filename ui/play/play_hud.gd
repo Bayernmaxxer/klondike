@@ -144,6 +144,14 @@ func flash_wound() -> void:
 	create_tween().tween_property(_wound, "color:a", 0.0, 0.9)
 
 
+## Macht Platz, solange ein großer Titel an dieser Stelle steht.
+func make_room(titled: bool) -> void:
+	var high := 0.40 if titled else 0.22
+	if _message.anchor_top != high:
+		_message.anchor_top = high
+		_message.anchor_bottom = high
+
+
 func say(text: String) -> void:
 	_message.text = text
 	if _message_fade:

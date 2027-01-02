@@ -385,6 +385,7 @@ p.build()
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "town_props.py")).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "north_props.py")).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fort_props.py")).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rich_props.py")).read())
 if ONLY:
     sys.exit()
 

@@ -1,0 +1,22 @@
+{
+	"wear": {"title": "Kleidung", "items": {
+		"suit": {"name": "Maßanzug", "cents": 18000, "item": "suit", "text": "Schwarzes Tuch aus Montréal, dunkler Hut, tadelloser Sitz. Du trägst ihn, solange er im Rucksack ist."},
+		"king_coat": {"name": "Bibermantel", "cents": 65000, "item": "king_coat", "text": "Der wärmste Mantel am Yukon. Und der einzige, für den man gegrüßt wird, bevor man da ist."}}},
+	"fine": {"title": "Feine Ausrüstung", "items": {
+		"barometer": {"name": "Barometer", "cents": 22000, "text": "Messing und Glas. Kündigt dir jeden Schneesturm acht Stunden vorher an."},
+		"gold_pan_fine": {"name": "Meisterpfanne", "cents": 50000, "text": "Handgetriebenes Kupfer mit feinen Rillen. Jede Pfanne bringt ein Viertel mehr Gold."},
+		"fine_rifle": {"name": "Prunkgewehr", "cents": 75000, "needs": "rifle", "text": "Silberbeschlag und ein Schloss wie Butter. Lädt fast doppelt so schnell nach."},
+		"comet": {"name": "Vollblut Komet", "cents": 250000, "needs": "horse", "text": "Ein Rennpferd aus Kentucky, ein Drittel schneller. Dein altes Pferd nimmt Samuel in gute Hände."}}},
+	"home": {"title": "Für die Villa", "items": {
+		"gramophone": {"name": "Grammophon", "cents": 35000, "needs": "villa", "text": "Ein Trichter, eine Nadel, und die ganze Oper passt in den Salon."},
+		"bear_rug": {"name": "Bärenfell", "cents": 50000, "needs": "villa", "text": "Liegt vor dem Kamin und schaut vorwurfsvoll."},
+		"bath": {"name": "Badewanne mit Löwenfüßen", "cents": 65000, "needs": "villa", "text": "Heißes Wasser bis zum Kinn. Danach ist dir lange warm."},
+		"portrait": {"name": "Ölgemälde von dir", "cents": 70000, "needs": "villa", "text": "Der Maler hat dich etwas größer gemacht. Du hast nicht widersprochen."},
+		"billiard": {"name": "Billardtisch", "cents": 80000, "needs": "villa", "text": "Schiefer aus Vermont, über den Pass getragen. Die Träger reden heute noch davon."},
+		"chandelier": {"name": "Kronleuchter", "cents": 90000, "needs": "villa", "text": "Zweihundert Kristalle. Drei fehlen, angeblich ein Rabe."},
+		"grand_piano": {"name": "Konzertflügel", "cents": 120000, "needs": "villa", "text": "Kam per Schiff, Schlitten und mit sehr viel Fluchen. Gestimmt ist er trotzdem."}}},
+	"town": {"title": "Für ganz Dawson", "items": {
+		"fireworks": {"name": "Feuerwerk über Dawson", "cents": 30000, "again": true, "text": "Beginnt, sobald du vor die Tür trittst. Am schönsten im Dunkeln."},
+		"hospital": {"name": "Krankenhaus stiften", "cents": 500000, "text": "Zwölf Betten und Medizin für alle, die es sich nicht leisten können. Das vergisst dir hier niemand."},
+		"statue": {"name": "Goldenes Denkmal", "cents": 800000, "text": "Du, in Gold, auf einem Sockel mitten auf der Weststraße. Bescheiden geht anders."}}}
+}

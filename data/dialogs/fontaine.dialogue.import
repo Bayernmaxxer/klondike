@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b5k8sgtaoqjip"
+path="res://.godot/imported/fontaine.dialogue-b5777f870d632b8d22ef8cbc34391d4b.tres"
+
+[deps]
+
+source_file="res://data/dialogs/fontaine.dialogue"
+dest_files=["res://.godot/imported/fontaine.dialogue-b5777f870d632b8d22ef8cbc34391d4b.tres"]
+
+[params]
+
+defaults=true

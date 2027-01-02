@@ -36,5 +36,7 @@
 	"fox_fur": {"name": "Polarfuchsfell", "weight": 0.5, "max_stack_size": 20, "text": "Weiß wie frischer Schnee. In Dawson reißen sie sich darum."},
 	"char": {"name": "Seesaibling", "weight": 1.4, "max_stack_size": 20, "text": "Roter Fisch aus dem Eismeer. Nur gebraten, die Hunde sehen das anders.", "cook": true, "food": 50},
 	"dried_fish": {"name": "Trockenfisch", "weight": 0.4, "max_stack_size": 30, "text": "Hart wie ein Brett. Futter für die Hunde, notfalls auch für dich.", "food": 14},
-	"medicine": {"name": "Hustensaft", "weight": 0.4, "text": "Eine braune Flasche aus der Schiffsapotheke der Ellen Marsh."}
+	"medicine": {"name": "Hustensaft", "weight": 0.4, "text": "Eine braune Flasche aus der Schiffsapotheke der Ellen Marsh."},
+	"suit": {"name": "Maßanzug", "weight": 1.5, "text": "Schwarzes Tuch aus Montréal. Darin siehst du aus wie jemand, dem die Bank gehört.", "warmth": 8},
+	"king_coat": {"name": "Bibermantel", "weight": 2.8, "text": "Der wärmste Mantel am Yukon.", "warmth": 42}
 }

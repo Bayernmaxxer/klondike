@@ -450,7 +450,8 @@ def main():
         places=[{q: (round(v, 1) if isinstance(v, float) else v) for q, v in p.items() if q != "clear"} for p in places],
         waters=[water_rows(CREEK, 3, 9.0, 12, 0), water_rows(TRIB, 3, 6.5, 12, 4), water_rows(RIVER, 2, 56.0, 0, 0)])
     # Straßen von Dawson: festgetretener Schnee, siehe RegionData._tread.
-    info["streets"] = [{"x": 92, "z": 734, "width": 122, "depth": 16, "snow": 0.022}, {"x": 143, "z": 690, "width": 8, "depth": 46, "snow": 0.05}, {"x": 96, "z": 732, "width": 84, "depth": 2, "snow": 0.05}, {"x": 96, "z": 750, "width": 84, "depth": 2, "snow": 0.05}]
+    info["streets"] = [{"x": 92, "z": 734, "width": 122, "depth": 16, "snow": 0.022}, {"x": 143, "z": 690, "width": 8, "depth": 46, "snow": 0.05}, {"x": 96, "z": 732, "width": 84, "depth": 2, "snow": 0.05}, {"x": 96, "z": 750, "width": 84, "depth": 2, "snow": 0.05},
+        {"x": 38, "z": 734, "width": 54, "depth": 16, "snow": 0.022}, {"x": 52, "z": 732, "width": 44, "depth": 2, "snow": 0.05}, {"x": 52, "z": 750, "width": 44, "depth": 2, "snow": 0.05}]
     with open(os.path.join(OUT, "region.json"), "w") as f:
         json.dump(info, f, ensure_ascii=False, separators=(",", ":"))
     print("Bäume", len(trees), "davon begehbar", inner, "Felsen", len(rocks))

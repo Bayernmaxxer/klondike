@@ -18,6 +18,10 @@ var region: CreekRegion
 var interactable: Interactable
 var is_ridden := false
 var is_coming := false
+## Schneller mit dem Vollblut aus dem Salon Fontaine.
+var swiftness: float:
+	get:
+		return Luxury.COMET_SPEED if state and Luxury.has(state, "comet") else 1.0
 var model := AnimalModel.new()
 
 var _body := StaticBody3D.new()

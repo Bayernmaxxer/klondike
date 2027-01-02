@@ -12,6 +12,7 @@ var environment := Environment.new()
 var polar := false
 
 var _material := ShaderMaterial.new()
+var _fog := 0.0
 var _since := 99.0
 var _shift := Vector2.ZERO
 var _aurora_time := 0.0
@@ -84,6 +85,12 @@ func elevation(sun: float) -> float:
 	return sun * 0.50 - 0.28 if polar else sun
 
 
+## Böen im Schneesturm machen die Luft mal dichter, mal klarer.
+func thicken(factor: float) -> void:
+	if not _underground:
+		environment.fog_density = _fog * factor
+
+
 ## Stärke des Nordlichts, in etwa jeder zweiten klaren Nacht.
 static func aurora_at(hour: float, day: int, clouds: float, in_north := false) -> float:
 	var active := 1.0 if in_north or hash(day if hour > 12.0 else day - 1) % 100 < 55 else 0.15
@@ -113,6 +120,8 @@ func show_time(hour: float, day: int, weather: Dictionary, winter: bool, delta: 
 		light.rotation = moon
 		light.light_color = Color(0.55, 0.70, 1.0)
 		light.light_energy = 0.24 * smoothstep(-0.02, -0.3, height) * lerpf(1.0, 0.25, clouds)
+	# Im Schneesturm gibt es keine Sonne, die Schatten wirft.
+	light.shadow_opacity = 1.0 - 0.9 * smoothstep(15.0, 60.0, weather["fog"])
 	var day_ambient := Color(0.62, 0.72, 0.88).lerp(Color(0.80, 0.68, 0.66), golden * 0.7)
 	var overcast := Color(0.72, 0.76, 0.82)
 	environment.ambient_light_color = Color(0.24, 0.31, 0.46).lerp(day_ambient.lerp(overcast, clouds), bright)
@@ -125,7 +134,8 @@ func show_time(hour: float, day: int, weather: Dictionary, winter: bool, delta: 
 	zenith = night_zenith.lerp(zenith, bright)
 	horizon = night_horizon.lerp(horizon, bright)
 	environment.fog_light_color = horizon.lerp(Color(0.67, 0.72, 0.79), 0.4 * bright)
-	environment.fog_density = (0.00042 if winter else 0.00032) * weather["fog"]
+	_fog = (0.00042 if winter else 0.00032) * weather["fog"]
+	environment.fog_density = _fog
 	# Bei dichtem Nebel verschwindet auch der Himmel.
 	environment.fog_sky_affect = smoothstep(3.0, 14.0, weather["fog"])
 	_material.set_shader_parameter("zenith", zenith)

@@ -67,8 +67,12 @@ func can_shoot() -> bool:
 
 
 ## 0 = bereit, 1 = gerade geschossen.
+func _reload_seconds() -> float:
+	return RELOAD_SECONDS * (Luxury.RELOAD_FACTOR if Luxury.has(state, "fine_rifle") else 1.0)
+
+
 func reload_share() -> float:
-	return _load / RELOAD_SECONDS
+	return _load / _reload_seconds()
 
 
 func start_harvest(animal: Animal) -> void:
@@ -85,7 +89,7 @@ func shoot() -> Animal:
 		message.emit("Keine Patronen mehr. Das Kaufhaus in Dawson hat welche.")
 		return null
 	state.backpack.remove("cartridges")
-	_load = RELOAD_SECONDS
+	_load = _reload_seconds()
 	_kick = 1.0
 	shot.emit()
 	var camera := region.camera_rig.camera

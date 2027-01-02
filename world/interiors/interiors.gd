@@ -13,6 +13,10 @@ signal bought
 signal picked
 signal gold_struck(grams: float)
 signal progress_worth_saving
+signal books_requested(id: String)
+signal help_requested(id: String)
+## Etwas in der Villa wird benutzt, siehe Luxury.
+signal luxury_used(id: String)
 
 const ROOMS := "res://data/interiors/rooms.json"
 const HOUSES := "res://data/interiors/houses.json"
@@ -117,12 +121,16 @@ func enter(key: String, door: Vector3, turn: float) -> void:
 			kind = houses()[key.get_slice("/", 1)]["room"]
 		"finds":
 			kind = FindsWorld.data()[key.get_slice("/", 1)]["room"]
+		"biz":
+			kind = Business.data()[key.get_slice("/", 1)]["room"]
 		_:
 			kind = rooms()["doors"][key]
 	var info: Dictionary = rooms()["rooms"][kind]
 	_build(info)
 	if key.begins_with("house/"):
 		_add_home(key.get_slice("/", 1), info)
+	elif key.begins_with("biz/"):
+		_add_business(key.get_slice("/", 1), info)
 	else:
 		_add_people(key, info)
 		_add_service(info)
@@ -167,6 +175,11 @@ func _pass(action: Callable) -> void:
 		_busy = false)
 
 
+## Von außen: durch eine Tür in einen Raum gehen.
+func pass_through(key: String, door: Vector3, turn: float) -> void:
+	_pass(enter.bind(key, door, turn))
+
+
 ## Handlungen an der Tür eines Hauses in der Siedlung.
 func _town_options(town: Town, id: String, key: String) -> Array[Dictionary]:
 	var is_open: bool = rooms()["always"].has(rooms()["doors"][key])
@@ -196,14 +209,19 @@ func _add_house(id: String) -> void:
 	node.position = Vector3(info["x"], top + 0.05, info["z"])
 	node.rotation.y = turn
 	add_child(node)
-	Props.spawn(info["model"], node)
-	Props.spawn("woodpile", node, Vector3(half.x + 0.9, 0, -0.4), PI / 2.0)
+	Props.spawn(info["model"], node, Vector3.ZERO, 0.0, info.get("paint", ""))
+	if info.get("woodpile", true):
+		Props.spawn("woodpile", node, Vector3(half.x + 0.9, 0, -0.4), PI / 2.0)
+	for part: Array in info.get("blocks", []):
+		Props.block(node, Vector3(part[0], part[1], part[2]), Vector3(part[3], part[4], part[5]))
 	Props.block(node, Vector3(0, info["height"] / 2.0 - 0.3, 0), Vector3(half.x * 2, info["height"] + 0.6, half.y * 2))
-	var porch := 1.95 if info["model"] == "log_house" else 0.75
-	var high := 0.18 if info["model"] == "log_house" else 0.07
-	Props.block(node, Vector3(0, high - 0.5, half.y + porch / 2.0), Vector3(half.x * 2, 1.0, porch))
+	var porch: float = info.get("porch", 1.95 if info["model"] == "log_house" else 0.75)
+	var high: float = info.get("floor", 0.18 if info["model"] == "log_house" else 0.07)
+	var width: float = info.get("width", half.x * 2)
+	var side: float = info.get("side", 0.0)
+	Props.block(node, Vector3(side, high - 0.5, half.y + porch / 2.0), Vector3(width, 1.0, porch))
 	var slope := atan2(high + 0.12, 1.1)
-	Props.block(node, Vector3(0, high - 0.5 * cos(slope) - 0.5 * (high + 0.12), half.y + porch + 0.45), Vector3(half.x * 2, 1.0, 1.25), Vector3(slope, 0, 0))
+	Props.block(node, Vector3(side, high - 0.5 * cos(slope) - 0.5 * (high + 0.12), half.y + porch + 0.45), Vector3(width, 1.0, 1.25), Vector3(slope, 0, 0))
 	var sale := Node3D.new()
 	sale.name = "Sale"
 	sale.position = Vector3(-half.x - 0.6, 0, half.y + porch + 1.0)
@@ -220,7 +238,9 @@ func _add_house(id: String) -> void:
 	label.visibility_range_end = 60.0
 	sale.add_child(label)
 	sale.visible = not owns(_state, id)
-	if info["model"] == "cabin":
+	if info.has("chimney"):
+		Smoke.add(node, Vector3(info["chimney"][0], info["chimney"][1], info["chimney"][2]))
+	elif info["model"] == "cabin":
 		Smoke.add(node, Vector3(1.2, 4.0, -0.8))
 	else:
 		Smoke.add(node, Vector3(2.2, 5.4, -1.2))
@@ -246,8 +266,68 @@ func _add_home(id: String, info: Dictionary) -> void:
 		var at: Array = info[entry[0]]
 		_offer(Vector3(at[0], 0, at[1]), 1.5, func() -> Array[Dictionary]:
 			return [{"text": entry[1], "call": entry[2], "enabled": owns(_state, id), "note": "" if owns(_state, id) else "Das geht erst, wenn das Haus dir gehört."}])
+	var fine: Dictionary = info.get("luxury", {})
+	for thing: String in fine:
+		if Luxury.has(_state, thing):
+			for part: Array in fine[thing]["things"]:
+				Furniture.add(_room, part)
+			if fine[thing].has("use"):
+				_offer(Vector3(fine[thing]["use"][0], 0, fine[thing]["use"][1]), 1.3, func() -> Array[Dictionary]:
+					return [{"text": fine[thing]["text"], "call": func() -> void: luxury_used.emit(thing)}])
 	if not mine:
 		message.emit("%s: %s" % [houses()[id]["name"], Market.money(houses()[id]["cents"])])
+
+
+const CREW: Array[Array] = [
+	["woman", {"hair": "5a3a22", "head": "cap", "dress": "5c6b74", "shirt": "e2dcd0", "vest": "4c5a62", "hat": "d8d2c6"}],
+	["man_dark", {"hair": "1a1410", "beard": 0.4, "head": "none", "shirt": "e6e0d4", "vest": "3a3440", "trousers": "3c3a40"}],
+	["man_heavy", {"hair": "6a4426", "beard": 0.8, "head": "none", "shirt": "d4cdbf", "vest": "6b4a34", "trousers": "5a5650"}],
+	["player", {"hair": "8a5f34", "beard": 0.1, "head": "none", "shirt": "efe9dc", "vest": "2f3c4a", "trousers": "44464c"}],
+	["woman_old", {"hair": "b0a89c", "head": "cap", "dress": "6e5a66", "shirt": "ddd5c8", "vest": "5b4854", "hat": "c8bfb4"}]]
+const PATRONS: Array[Array] = [
+	["man_old", {"hair": "a8a094", "beard": 0.9, "head": "hat", "hat": "4a3c2e", "wear_coat": true, "coat": "55483a"}],
+	["player", {"hair": "3a2818", "beard": 0.6, "head": "cap", "hat": "5a4636", "wear_coat": true, "coat": "445060"}],
+	["woman", {"hair": "9a6a3a", "head": "hat", "hat": "5a3440", "dress": "70505a", "wear_coat": true, "coat": "6a3a48"}],
+	["man_dark", {"hair": "181210", "beard": 0.7, "head": "hat", "hat": "2c2622", "wear_coat": true, "coat": "4c4438"}],
+	["man_heavy", {"hair": "7a4a28", "beard": 1.0, "head": "cap", "hat": "3c4038", "wear_coat": true, "coat": "5c5040"}],
+	["woman_old", {"hair": "c4bcb0", "head": "hat", "hat": "3a3a44", "dress": "585a66", "wear_coat": true, "coat": "4a4c58"}]]
+
+
+## Eigenes Geschäft von innen: So viele Leute arbeiten hier wirklich, und Gäste kommen nur zu den Öffnungszeiten.
+func _add_business(id: String, info: Dictionary) -> void:
+	var shop := _state.business.at(id)
+	if not shop.owned:
+		message.emit("%s: %s. Alles ist eingerichtet, es fehlt nur jemand mit Geld." % [shop.info()["name"], Market.money(shop.info()["cents"])])
+		return
+	var hour := _state.clock.hour()
+	var is_open := hour >= Business.OPEN and hour < Business.CLOSE
+	if is_open:
+		for i in mini(shop.staff, (info["crew"] as Array).size()):
+			var at: Array = info["crew"][i]
+			var model := _person(CREW[i][0], CREW[i][1], at)
+			if at.size() > 4:
+				model.position.y = at[4]
+		var full := clampf(minf(shop.demand(), shop.service()) / (float(shop.info()["guests"]) * 1.2), 0.0, 1.0) if shop.stock >= 1.0 else 0.0
+		for i in roundi((info["patrons"] as Array).size() * full):
+			var look: Array = PATRONS[(i + absi(hash(id)) % 6) % PATRONS.size()]
+			var guest := _person(look[0], look[1], info["patrons"][i])
+			_offer(guest.position, 1.7, func() -> Array[Dictionary]:
+				return [{"text": "Mit dem Gast reden", "call": func() -> void:
+					message.emit("„%s“" % shop.info()["lines"][_line % (shop.info()["lines"] as Array).size()])
+					_line += 1}])
+	var desk: Array = info["desk"]
+	_offer(Vector3(desk[0], 0, desk[1]), 1.7, func() -> Array[Dictionary]:
+		var now := _state.clock.hour()
+		var working := now >= Business.OPEN and now <= Business.CLOSE - 4
+		return [{"text": "Geschäft führen", "call": func() -> void: books_requested.emit(id)},
+			{"text": "Vier Stunden selbst mit anpacken", "call": func() -> void: help_requested.emit(id), "enabled": working and shop.stock >= 1.0,
+				"note": "Du schaffst so viel wie zwei Angestellte." if working and shop.stock >= 1.0 else "Das Lager ist leer." if working else "Geht zwischen 8 und 18 Uhr."}])
+	if info.get("service", "") == "room_free":
+		_offer(Vector3(info["bed"][0], 0, info["bed"][1]), 1.5, func() -> Array[Dictionary]:
+			return [{"text": "Im eigenen Hotel schlafen", "call": func() -> void: sleep_requested.emit()}])
+	elif info.get("service", "") == "drink_free":
+		_offer(Vector3(-4.6, 0, -2.5), 1.4, func() -> Array[Dictionary]:
+			return [{"text": "Grog aufs Haus", "call": _drink.bind(0)}])
 
 
 func _add_service(info: Dictionary) -> void:
@@ -260,8 +340,8 @@ func _add_service(info: Dictionary) -> void:
 				return [{"text": "Hier übernachten (%s)" % Market.money(Game.ROOM_CENTS), "call": func() -> void: room_requested.emit(), "enabled": _state.cents >= Game.ROOM_CENTS, "note": "Warm, trocken und ein richtiges Bett."}])
 
 
-func _drink() -> void:
-	_state.cents -= DRINK_CENTS
+func _drink(cents := DRINK_CENTS) -> void:
+	_state.cents -= cents
 	_state.vitals.warmth = minf(100.0, _state.vitals.warmth + 25.0)
 	_state.changed.emit()
 	message.emit(["Heiß, süß und stärker als gedacht.", "Jemand prostet dir zu. Du kennst ihn nicht. Jetzt schon.", "Der zweite Schluck schmeckt besser als der erste."][_line % 3])

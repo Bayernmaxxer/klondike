@@ -146,7 +146,7 @@ func announce(title: String, subtitle := "", seconds := 5.0) -> void:
 
 
 func is_announcing() -> bool:
-	return _hold > 0.0
+	return _hold > 0.0 or _title.modulate.a > 0.05
 
 
 func clear_text() -> void:

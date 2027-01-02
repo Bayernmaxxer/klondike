@@ -48,6 +48,9 @@ var sled := {}
 var explored := Explored.new()
 var demand := Demand.new()
 var claims := ClaimBook.new()
+var business := BusinessBook.new()
+## Gekaufter Luxus, siehe Luxury.
+var luxuries: Array = []
 ## Zelte und Feuer: {"kind", "x", "z", "turn", "fuel"}.
 var camp: Array[Dictionary] = []
 var stats := {"pans": 0, "gold": 0.0, "earned": 0, "best": 0.0}
@@ -89,6 +92,10 @@ func outfit() -> Dictionary:
 		worn["coat"] = "b0895e"
 		worn["head"] = "cap"
 		worn["hat"] = "8a7358"
+	if backpack.has("suit"):
+		worn.merge({"wear_coat": true, "wear_scarf": false, "coat": "1d1d22", "head": "hat", "hat": "17161a", "trousers": "26262c"}, true)
+	if backpack.has("king_coat"):
+		worn.merge({"wear_coat": true, "wear_scarf": false, "coat": "4a2c18", "head": "hat" if backpack.has("suit") else "cap", "hat": "17161a" if backpack.has("suit") else "5a361e"}, true)
 	# Wer Uniform dabei hat, trägt sie.
 	for uniform: Array in [["red_coat", "9e2a1c", "6d563c", "2c3550"], ["blue_coat", "27365c", "5a4a34", "6f8096"]]:
 		if backpack.has(uniform[0]):
@@ -102,6 +109,7 @@ func _use_seed() -> void:
 	demand.seed_value = gold_seed
 	demand.hours = clock.hours
 	claims.prepare(gold_seed)
+	business.seed_value = gold_seed
 
 
 ## Wechselt die Region. Ort, Karte und Lager bleiben zurück und warten.
@@ -131,7 +139,7 @@ func clothing() -> float:
 	var total := 0.0
 	for id in backpack.ids():
 		# Unter der Parka hat kein Mantel mehr Platz.
-		if id == "coat" and backpack.has("parka"):
+		if (id == "coat" and backpack.has("parka")) or (id in ["coat", "parka"] and backpack.has("king_coat")):
 			continue
 		total += Backpack.info(id).get("warmth", 0.0)
 	return total
@@ -145,6 +153,7 @@ func to_dictionary() -> Dictionary:
 		"played": roundi(played), "region": region, "away": away, "stashes": stashes, "position": position, "stats": stats,
 		"hours": snappedf(clock.hours, 0.001), "vitals": vitals.save_state(), "difficulty": difficulty, "camp": camp,
 		"horse": horse, "canoe": canoe, "sled": sled, "explored": explored.save_state(), "demand": demand.save_state(), "claims": claims.save_state(),
+		"business": business.save_state(), "luxuries": luxuries,
 	}
 
 
@@ -187,6 +196,10 @@ static func from_dictionary(data: Variant) -> GameState:
 	state._use_seed()
 	state.demand.load_state(data.get("demand", {}))
 	state.claims.load_state(data.get("claims", {}))
+	state.business.load_state(data.get("business", {}))
+	for id: Variant in data.get("luxuries", []):
+		if Luxury.exists(str(id)):
+			state.luxuries.append(str(id))
 	for run: Dictionary in data.get("sluices", []):
 		state.sluices.append(SluiceRun.from_state(run))
 	return state

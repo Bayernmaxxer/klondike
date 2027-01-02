@@ -1,0 +1,29 @@
+~ start
+if talk.first()
+	Fontaine: Bonjour! Odette Fontaine, feine Waren aus Montréal. Du darfst alles anfassen, was du bezahlen kannst.
+	if talk.wealth() == 0
+		Fontaine: Also bitte die Hände in die Taschen.
+elif talk.wealth() >= 4
+	Fontaine: {{talk.name}}! Ich habe den Tee schon aufgesetzt und die Preise schon poliert.
+else
+	Fontaine: {{talk.greeting()}} Schau dich um. Schauen ist das Einzige, was hier umsonst ist.
+=> menu
+
+~ menu
+- Zeig mir, was es für viel Geld gibt. [if talk.at_work() /]
+	do talk.open_luxury()
+	=> END
+- Wer kauft hier so etwas?
+	Fontaine: Leute, die im März Gold finden und im April wieder arm sind. Dazwischen sind sie sehr gute Kunden.
+	=> menu
+- Wie wird man hier richtig reich?
+	Fontaine: Nicht mit der Schaufel, chéri. Die Häuser an dieser Straße stehen leer. Eröffne etwas. Hungrige, Müde und Durstige gibt es mehr als Gold.
+	Fontaine: Fang klein an. Stell Leute ein, halte das Lager voll, und nimm dir einen Verwalter, sobald du es dir leisten kannst.
+	=> menu
+- Was ist mit der Villa am Ende der Straße?
+	Fontaine: Gebaut von einem Bankier, der nie ankam. Zwanzigtausend Dollar, mit Turm. Leer ist sie traurig. Zum Glück verkaufe ich Dinge gegen leere Räume.
+	=> menu
+- Was macht eine Dame aus Montréal am Yukon?
+	Fontaine: Alle anderen brachten Schaufeln über den Pass. Ich brachte Parfüm. Rate, wer von uns zuerst Gewinn gemacht hat.
+	=> menu
+- Au revoir. => END

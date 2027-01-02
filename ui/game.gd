@@ -49,6 +49,7 @@ var north := NorthWorld.new()
 var sled := DogSled.new()
 var interiors := Interiors.new()
 var cinema := Cinema.new()
+var business := BusinessWorld.new()
 var score := Score.new()
 ## Vorspann und Ankunftsfahrten. Das Startbild schaltet sie ein, Tests laufen ohne.
 static var shows_films := false
@@ -66,6 +67,7 @@ var _options: Array[Dictionary] = []
 var _since_save := 0.0
 var _resting := false
 var _look_around := 0.0
+var _count := 3.0
 var _talking: Node3D
 ## Kameraort beim Gespräch, relativ zum Gesicht.
 var _talk_eye := Vector3.INF
@@ -264,6 +266,13 @@ func _start_work() -> void:
 	life.setup(region, state, camp, sounds)
 	life.message.connect(hud.say)
 	life.passed_out.connect(_pass_out)
+	life.storm_began.connect(func() -> void:
+		if region.indoors:
+			hud.say("Draußen bricht ein Schneesturm los. Gut, dass du hier drin bist.")
+		elif not (region.underground or cinema.is_playing or cinema.is_announcing()):
+			cinema.announce("Schneesturm", "Geh in ein Haus oder grab dir ein Schneeloch", 5.0))
+	life.storm_ended.connect(func() -> void: hud.say("Der Sturm ist vorbei. Alles liegt still unter frischem Schnee."))
+	state.business.message.connect(hud.say)
 	region.player.stepped.connect(_step_sound)
 	_start_town()
 	if region.post:
@@ -291,6 +300,7 @@ func _start_town() -> void:
 	talk.canoe_taken = river.canoe.take
 	talk.sled_bought = sled.buy
 	talk.wood_requested = _saw_wood
+	talk.luxury_requested = _open_luxury
 	talk.duty_requested = _serve
 	talk.hint_source = func() -> String: return finds.hint(region.player.global_position)
 	for place: Town in region.towns():
@@ -423,6 +433,17 @@ func _start_wild() -> void:
 	interiors.progress_worth_saving.connect(save)
 	interiors.talk_requested.connect(func(resident: Resident, model: PlayerModel) -> void:
 		_start_talk(resident.id, resident.info["name"], model, resident.spot_name == "work"))
+	interiors.books_requested.connect(_open_books)
+	interiors.help_requested.connect(_help_out)
+	interiors.luxury_used.connect(_enjoy)
+	region.add_child(business)
+	if region.is_home():
+		business.setup(region, state, interiors)
+	business.message.connect(hud.say)
+	business.bought.connect(sounds.play.bind("coins", 0.9))
+	business.books_requested.connect(_open_books)
+	business.progress_worth_saving.connect(save)
+	business.burst.connect(func(distance: float) -> void: sounds.play("shot", 0.45 * (1.0 - smoothstep(60.0, 500.0, distance)), 0.3))
 	interiors.chest_requested.connect(func(house: String) -> void:
 		var window := StashWindow.new(state, house)
 		window.moved.connect(save)
@@ -565,6 +586,86 @@ func _serve(duty: String) -> void:
 		hud.say(words))
 
 
+func _open_books(id: String) -> void:
+	var window := BusinessWindow.new(state, id)
+	window.edited.connect(save)
+	window.paid.connect(sounds.play.bind("coins", 0.7))
+	open_window(window)
+
+
+func _open_luxury() -> void:
+	var window := LuxuryWindow.new(state)
+	window.bought.connect(func(id: String) -> void:
+		sounds.play("coins", 0.9)
+		if id == "fireworks":
+			business.light_fireworks()
+			hud.say("Die Zünder sind bereit. Geh vor die Tür und schau nach oben!")
+		business.refresh()
+		save())
+	open_window(window)
+
+
+## Vier Stunden im eigenen Geschäft: Man schafft so viel wie zwei Angestellte.
+func _help_out(id: String) -> void:
+	if _resting:
+		return
+	_resting = true
+	sounds.play("hammer", 0.4)
+	hud.fade_through(func() -> void:
+		var shop := state.business.at(id)
+		state.business.advance(state.clock.hours, state, life.weather)
+		var before: int = shop.stats["earned"]
+		state.business.helping = id
+		life.sleep_through(4.0, true)
+		state.business.advance(state.clock.hours, state, life.weather)
+		state.business.helping = ""
+		state.vitals.warmth = maxf(state.vitals.warmth, 65.0)
+		state.vitals.food = maxf(10.0, state.vitals.food - 6.0)
+		_resting = false
+		save()
+		sounds.play("coins", 0.7)
+		hud.say("Vier Stunden hinter dem Tresen: %s mehr in der Kasse." % Market.money(shop.stats["earned"] - before)))
+
+
+## Kleine Freuden in der eigenen Villa.
+func _enjoy(id: String) -> void:
+	match id:
+		"grand_piano":
+			score.play("title")
+			hud.say("Du spielst. Der Flügel kann es besser als du, aber er sagt nichts.")
+		"gramophone":
+			score.play("vista")
+			hud.say("Es knistert, dann singt jemand in Mailand nur für dich.")
+		"bath":
+			state.vitals.warmth = 100.0
+			state.vitals.wet = 0.0
+			sounds.play("splash", 0.4)
+			hud.say("Heißes Wasser bis zum Kinn. Draußen darf es jetzt ruhig stürmen.")
+		"billiard":
+			sounds.play("hammer", 0.3, 0.4)
+			hud.say(["Drei Kugeln versenkt, eine davon absichtlich.", "Du gewinnst gegen dich selbst. Knapp.", "Die weiße Kugel liegt jetzt unter dem Sofa."].pick_random())
+		"bear_rug":
+			hud.say("Weich. Der Bär hat seine Meinung nicht geändert.")
+		"portrait":
+			hud.say("%s, in Öl. Der Blick sagt: Ich hatte einmal zwei Dollar." % state.player_name)
+
+
+## Schneeloch graben und warten, bis der Sturm vorbei ist.
+func _dig_in() -> void:
+	var left := life.storm_left()
+	if _resting or left <= 0.0:
+		return
+	_resting = true
+	cinema.stop_following()
+	sounds.play("dig", 0.8)
+	hud.fade_through(func() -> void:
+		wildlife.clear()
+		life.sleep_through(left + 0.2, false, true)
+		_resting = false
+		save()
+		hud.say("%d Stunden unter dem Schnee, eng, dunkel und windstill. Dann wird es oben ruhig." % maxi(1, roundi(left))))
+
+
 func _ride_to_creek() -> void:
 	if _resting:
 		return
@@ -585,6 +686,9 @@ func _ride_to_creek() -> void:
 func _plan_journey() -> void:
 	if pass_world.is_loaded():
 		hud.say("Erst die Last abliefern, dann reisen.")
+		return
+	if life.storm_left() > 0.0:
+		hud.say("Die Hunde rollen sich ein und rühren sich nicht. Bei diesem Sturm fährt niemand.")
 		return
 	var window := JourneyWindow.new(state)
 	window.chosen.connect(_travel)
@@ -789,6 +893,11 @@ func _find_options() -> Array[Dictionary]:
 		found.assign(best.options.call() if best else river.fishing.options() if region.id == "north" else [] if not region.is_home() else gold_work.ground_options().slice(0, 1) + river.fishing.options() + gold_work.ground_options().slice(1))
 	if found.is_empty() and not region.underground:
 		found.assign(camp.wood_options())
+	if life.storm > 0.3 and not region.underground:
+		var ready := state.backpack.has("shovel")
+		if found.size() >= KEYS.size():
+			found.resize(KEYS.size() - 1)
+		found.append({"text": "Schneeloch graben und den Sturm abwarten", "call": _dig_in, "enabled": ready, "note": "" if ready else "Für ein Schneeloch brauchst du eine Schaufel."})
 	return found
 
 
@@ -882,6 +991,19 @@ func _explore(delta: float) -> void:
 	_notice_moment()
 
 
+## Ein neuer Rang wird groß angesagt.
+func _watch_wealth(delta: float) -> void:
+	_count -= delta
+	if _count > 0.0 or cinema.is_announcing() or _conversation:
+		return
+	_count = 3.0
+	var rank := Wealth.rise(state)
+	if rank > 0:
+		sounds.play("gold", 0.9)
+		cinema.announce(Wealth.RANKS[rank][1], Wealth.RANKS[rank][2], 6.0)
+		save()
+
+
 func _show_place(place_name: String) -> void:
 	if cinema.is_playing or cinema.is_announcing():
 		return
@@ -921,6 +1043,9 @@ func _process(delta: float) -> void:
 	if _since_save > AUTOSAVE_SECONDS and not gold_work.is_busy():
 		save()
 	_explore(delta)
+	state.business.advance(state.clock.hours, state, life.weather)
+	_watch_wealth(delta)
+	hud.make_room(cinema.is_announcing())
 	hud.show_day(life.describe())
 	hud.show_vitals(state.vitals)
 	hud.show_quest(_quest_line())

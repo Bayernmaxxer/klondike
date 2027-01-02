@@ -210,5 +210,8 @@
 			[18.5, "evening"],
 			[22, "home"]
 		]
-	}
+	},
+	"fontaine": {"name": "Odette Fontaine", "job": "Händlerin für feine Waren", "kind": "woman", "look": {"hair": "3a1d14", "head": "hat", "hat": "3c2440", "dress": "6a4468", "shirt": "e6dcd6", "vest": "4f2f50", "coat": "4a2c4c", "scarf": "c9b37a", "wear_scarf": true},
+		"spots": {"work": {"at": "fontaine", "side": -0.1, "out": 1.0, "turn": 10, "pose": "stand"}, "home": {"at": "fontaine", "side": 0, "out": 0.3, "turn": 0, "pose": "in"}},
+		"schedule": [[8, "work"], [22, "home"]]}
 }

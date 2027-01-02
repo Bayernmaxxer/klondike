@@ -34,6 +34,10 @@ func _init(state: GameState, quests: QuestLog, way: Callable) -> void:
 		add_row("Claim " + book.staked().name, "Abgesteckt. Lass ihn bei Constable Pike in Dawson eintragen (%s)." % Market.money(ClaimBook.FEE), [])
 	for claim in book.owned():
 		add_row("Claim " + claim.name, "%s\n%d Arbeiter, %s Gold in der Rinne" % [claim.describe(), claim.workers, Market.weight(claim.caught)], [])
+	for shop in state.business.owned():
+		add_row(shop.info()["name"], "%d Angestellte, Lager %d %%, in der Kasse %s\nÜblicher Gewinn: %s am Tag" % [shop.staff, roundi(shop.stock / shop.capacity() * 100.0), Market.money(shop.till),
+			("minus " if shop.profit() < 0 else "") + Market.money(absi(shop.profit()))], [])
+	add_row("Vermögen: %s" % Market.money(Wealth.worth(state)), "Rang: %s%s" % [Wealth.title(state), "" if Wealth.best(state) >= Wealth.RANKS.size() - 1 else ". Der nächste Rang beginnt bei %s." % Market.money(Wealth.RANKS[Wealth.best(state) + 1][0])], [])
 	var words: Array[String] = []
 	for group: String in GROUPS:
 		words.append("%s: %s" % [GROUPS[group], fame_word(state.fame.get(group, 0))])

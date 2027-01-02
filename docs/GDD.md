@@ -60,8 +60,8 @@ Gesichter, Haare und Stoffe bleiben sichtbar einfacher als in großen Produktion
 - **Claims:** abstecken, beim Mining Recorder eintragen, kaufen, verkaufen. Historisch waren Bach-Claims 1897 500 Fuß lang, mit höchstens einer eigenen Eintragung pro Gebiet. Im Spiel verkleinert.
 - **Verkauf:** Gold wird gewogen. Käufer unterscheiden sich in Preis und Ehrlichkeit.
 - **Preise** folgen Angebot, Nachfrage und Jahreszeit. Ist der Fluss zugefroren, werden Lebensmittel teuer.
-- **Geschäfte:** Laden, Saloon, Hotel, Transport, Sägewerk mit Angestellten, Lager und Konkurrenz. Zuerst kommt ein einziges, vollständig ausgearbeitetes Geschäft.
-- **Geldsenken**, damit Reichtum nicht langweilig wird: Löhne, Abgaben, Ausrüstung, Ausbau, Glücksspiel.
+- **Geschäfte:** Laden, Saloon, Hotel, Transport, Sägewerk mit Angestellten, Lager und Konkurrenz. Seit v0.19: Bohnenküche, Pelzhandel, Warenhaus, Tanzpalast, Grand Hotel und Bank in der Weststraße. Ein Haus zahlt sich in drei bis sieben Spieltagen aus. Ohne Verwalter muss man Lager und Kasse selbst im Blick behalten.
+- **Geldsenken**, damit Reichtum nicht langweilig wird: Löhne, Abgaben, Ausrüstung, Ausbau, Glücksspiel. Dazu Luxus im Salon Fontaine (Kleidung, feine Ausrüstung, Einrichtung der Villa, Denkmal). Der Rang steigt mit dem Vermögen und sinkt nie.
 
 ### 6.2 Erkunden (Schwerpunkt)
 
@@ -75,7 +75,7 @@ Gesichter, Haare und Stoffe bleiben sichtbar einfacher als in großen Produktion
 - Drei Werte: **Wärme, Sättigung, Gesundheit**. Bewusst kein Durst und keine Müdigkeitsleiste.
 - Niedrige Werte schwächen zuerst (langsamer, zitternde Hände beim Schürfen). Gefährlich wird es erst nach langer Vernachlässigung.
 - Schutz: Kleidung, Feuer, Zelt, Hütte. Nasse Kleidung kühlt aus.
-- **Ziel:** Wer vernünftig ausgerüstet losgeht, muss sich höchstens einmal pro Spieltag aktiv kümmern. Ein Schneesturm darf eine Reise bestimmen, der Alltag nicht.
+- **Ziel:** Wer vernünftig ausgerüstet losgeht, muss sich höchstens einmal pro Spieltag aktiv kümmern. Ein Schneesturm darf eine Reise bestimmen, der Alltag nicht: alle zwei bis drei Tage, höchstens sechs Stunden, nie am ersten Tag, immer angekündigt und mit der Schaufel überall zu überstehen.
 - Bewusstlosigkeit statt Spielende: Du wachst gerettet auf und verlierst Zeit und etwas Besitz.
 - Schwierigkeit: Entspannt, Normal, Hart.
 

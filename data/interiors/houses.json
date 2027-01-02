@@ -7,5 +7,7 @@
 		"text": "Von der Veranda siehst du das halbe Goldland. Und jeden, der dich besuchen will, zwei Stunden vorher."},
 	"taiya": {"name": "Hütte an der Taiya", "model": "cabin", "room": "hut", "region": "chilkoot", "x": -18, "z": 623, "turn": 90, "cents": 9000, "door": -0.75, "half": [2.35, 2.05], "height": 3.0,
 		"text": "Ein eigenes Bett am Chilkoot-Weg. Nell hat geweint, als sie vom Preis hörte. Vor Lachen."},
-	"spit": {"name": "Hütte auf der Landzunge", "model": "cabin", "room": "hut", "region": "north", "x": 134, "z": 312, "turn": 90, "cents": 12000, "door": -0.75, "half": [2.35, 2.05], "height": 3.0, "text": "Ofen, Bett und Meerblick nach allen Seiten. Das Meer ist allerdings gerade zu."}
+	"spit": {"name": "Hütte auf der Landzunge", "model": "cabin", "room": "hut", "region": "north", "x": 134, "z": 312, "turn": 90, "cents": 12000, "door": -0.75, "half": [2.35, 2.05], "height": 3.0, "text": "Ofen, Bett und Meerblick nach allen Seiten. Das Meer ist allerdings gerade zu."},
+	"villa": {"name": "Villa Weststraße", "model": "villa", "room": "villa", "region": "klondike", "x": 36, "z": 742, "turn": 90, "cents": 2000000, "door": 0.0, "half": [5.4, 4.4], "height": 8.0, "porch": 2.3, "floor": 0.42, "width": 8.1, "side": -1.4, "chimney": [-3.2, 9.5, -1.8], "blocks": [[3.7, 4.0, 3.9, 3.3, 8.0, 3.3]], "woodpile": false, "paint": "fff3d6",
+		"text": "Zwei Stockwerke, ein Turm und eine Veranda. Von hier sieht man die ganze Straße, und die ganze Straße sieht dich."}
 }

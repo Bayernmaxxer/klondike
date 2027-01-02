@@ -27,6 +27,8 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Spielstand: `core/game_state.gd` (Inhalt) und `core/save_manager.gd` (Dateien). Bei Änderungen am Format `VERSION` erhöhen und alte Stände umwandeln.
 - Gebäude und Dinge über `Props.spawn(name, …)` aufstellen, nie die Modelle direkt laden, sonst fehlt das Material.
 - Zeit und Wetter: `systems/time`, `systems/weather`; Licht und Himmel daraus macht `world/sky/daylight.gd`. Das Wetter ergibt sich aus Startwert und Uhrzeit und wird nicht gespeichert.
+- Schneestürme: Zeitplan in `Weather` (`next_storm`), Wirkung in `WorldLife` (Böen, Gegenwind, Warnung, `sleep_through`), Flocken und Schneefahnen in `world/snow/snow.gd`.
+- Eigene Geschäfte: Regeln `systems/economy/business.gd` und `business_book.gd` (rechnet stundenweise, auch im Schlaf), Zahlen `data/business/business.json`, Häuser `biz_*` in `dawson.json`, Räume `biz_*` in `rooms.json` (`desk`, `crew`, `patrons`), Schilder, Denkmal und Feuerwerk in `world/business/`. Luxus: `luxury.gd` mit `data/business/luxury.json`, Möbel der Villa unter `"luxury"` im Raum `villa`. Ränge: `wealth.gd`.
 - Überlebenswerte: `systems/survival/vitals.gd`. `tests/test_survival.gd` sichert „spürbar, aber nicht nervig“.
 - Geräusche: `tools/audio/make_sounds.py assets/sounds`, abspielen über `Sounds`.
 - Stadt: `data/town/dawson.json` (Häuser, Dinge, Laternen), `data/npcs/residents.json` (Aussehen, Orte, Tagesablauf), `data/dialogs/*.dialogue`, `data/quests/quests.json`. Dialoge sprechen nur über `talk.` (`systems/people/talk.gd`) mit dem Spiel. `Props.merge` fasst feste Teile je Material zusammen.

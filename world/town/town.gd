@@ -165,6 +165,28 @@ func add_room(id: String, options: Callable) -> void:
 		interactables.append(Interactable.new(door_of(id), 1.9, func() -> Array[Dictionary]: return _door_options(id)))
 
 
+## Schriftzug auf dem Schild über der Tür.
+func add_sign(id: String, text: String, high := NAN) -> Label3D:
+	var model: Dictionary = _places[id]["model"]
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 64
+	label.pixel_size = minf(0.0075, model["half_x"] * 1.5 / maxf(1.0, text.length() * 42.0))
+	label.modulate = Color(0.93, 0.86, 0.68)
+	label.outline_size = 0
+	label.shaded = true
+	label.position = Vector3(0, model.get("sign_y", 0.0) if is_nan(high) else high,
+		model["half_z"] + model.get("sign_z", 0.175 if _places[id]["kind"] in ["store", "saloon", "office", "grand_hotel"] else 0.075))
+	label.visibility_range_end = 130.0
+	(_places[id]["node"] as Node3D).add_child(label)
+	return label
+
+
+func add_smoke(id: String) -> Node3D:
+	var at: Array = _places[id]["model"]["chimney"]
+	return Smoke.add(_places[id]["node"], Vector3(at[0], at[1], at[2]))
+
+
 func _ground(x: float, z: float) -> float:
 	return _region.data.height_at(x, z)
 
@@ -236,19 +258,9 @@ func _add_building(item: Dictionary) -> void:
 		var post: float = -half.x + 0.12 + i * (2.0 * half.x - 0.24) / (model["posts"] - 1)
 		Props.block(node, Vector3(post, 1.4, half.y + model["porch"] - 0.12), Vector3(0.13, 2.8, 0.13))
 	if item.has("sign"):
-		var label := Label3D.new()
-		label.text = item["sign"]
-		label.font_size = 64
-		label.pixel_size = minf(0.0075, half.x * 1.5 / maxf(1.0, label.text.length() * 42.0))
-		label.modulate = Color(0.93, 0.86, 0.68)
-		label.outline_size = 0
-		label.shaded = true
-		label.position = Vector3(0, item.get("sign_y", model.get("sign_y", 0.0)), half.y + (0.175 if item["model"] in ["store", "saloon", "office"] else 0.075))
-		label.visibility_range_end = 130.0
-		node.add_child(label)
-	if model.has("chimney"):
-		var at: Array = model["chimney"]
-		Smoke.add(node, Vector3(at[0], at[1], at[2]))
+		add_sign(item["id"], item["sign"], item.get("sign_y", model.get("sign_y", 0.0)))
+	if model.has("chimney") and not item.get("empty", false):
+		add_smoke(item["id"])
 	if item["id"] in ["hotel", "saloon", "store", "gold", "doctor", "bakery"]:
 		_places[item["id"]]["has_door"] = true
 		interactables.append(Interactable.new(door_of(item["id"]), 1.9, func() -> Array[Dictionary]: return _door_options(item["id"])))

@@ -221,7 +221,7 @@ func _ride(direction: Vector3, run: bool, delta: float) -> void:
 	if direction.length_squared() > 0.01:
 		var angle := wrapf(atan2(direction.x, direction.z) - heading, -PI, PI)
 		heading = wrapf(rotate_toward(heading, heading + angle, RIDE_TURN * lerpf(1.0, 0.55, clampf(now / Horse.GALLOP, 0.0, 1.0)) * delta), -PI, PI)
-		speed = (Horse.GALLOP if run else Horse.TROT) * direction.length() * lerpf(1.0, 0.25, smoothstep(0.7, 2.4, absf(angle)))
+		speed = (Horse.GALLOP if run else Horse.TROT) * horse.swiftness * direction.length() * lerpf(1.0, 0.25, smoothstep(0.7, 2.4, absf(angle)))
 	speed *= lerpf(1.0, 0.4, clampf(water_depth() / 0.9, 0.0, 1.0)) * lerpf(1.0, _snow_factor(), 0.45)
 	var ahead := Vector3(sin(heading), 0, cos(heading))
 	if _is_blocked(ahead):

@@ -41,6 +41,10 @@ else
 	else
 		Caldwell: Du bist gut ausgerüstet. Jetzt brauchst du nur noch Glück, und das führe ich nicht.
 	=> menu
+- Kann man hier ein eigenes Geschäft aufmachen?
+	Caldwell: An der Weststraße stehen sechs Häuser leer. Wer bezahlt, bekommt den Schlüssel. Die Bohnenküche ist mit hundertfünfzig Dollar am billigsten.
+	Caldwell: Das Warenhaus würde ich an deiner Stelle nicht nehmen. Aus reiner Freundschaft. Nicht etwa, weil es mir Kunden wegnimmt.
+	=> menu
 - Was gibt es Neues?
 	Caldwell: {{talk.rumor()}}
 	=> menu

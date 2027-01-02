@@ -167,7 +167,7 @@ func _pan(delta: float) -> void:
 	if run.is_done():
 		if _finished_for < 0.0:
 			_finished_for = 0.0
-			_grams = run.result()
+			_grams = run.result() * (Luxury.PAN_BONUS if Luxury.has(state, "gold_pan_fine") else 1.0)
 			state.stats["pans"] += 1
 			state.add_gold(_grams)
 			gold_found.emit(_grams)

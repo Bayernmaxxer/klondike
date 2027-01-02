@@ -1,6 +1,8 @@
 {
 	"street_z": 742.0,
 	"models": {
+		"grand_hotel": {"half_x": 6.0, "half_z": 6.2, "height": 10.6, "porch": 2.6, "floor": 0.24, "posts": 5, "sign_y": 9.85, "chimney": [2.7, 12.6, -3.1]},
+		"bank": {"half_x": 4.2, "half_z": 4.6, "height": 6.2, "porch": 2.3, "floor": 0.24, "posts": 0, "sign_y": 4.75, "sign_z": 2.42, "chimney": [2.6, 7.1, -2.6]},
 		"store": {"half_x": 4.0, "half_z": 5.0, "height": 5.2, "porch": 2.0, "floor": 0.24, "posts": 3, "sign_y": 4.45, "chimney": [1.8, 6.3, -2.5]},
 		"saloon": {"half_x": 4.6, "half_z": 6.0, "height": 7.4, "porch": 2.4, "floor": 0.24, "posts": 5, "sign_y": 6.65, "chimney": [2.07, 8.9, -3.0]},
 		"office": {"half_x": 2.75, "half_z": 3.6, "height": 4.4, "porch": 1.7, "floor": 0.24, "posts": 3, "sign_y": 3.65, "chimney": [1.24, 5.3, -1.8]},
@@ -24,9 +26,19 @@
 		{"id": "laundry", "model": "office", "x": 152.0, "side": "south", "sign": "WÄSCHEREI", "paint": "7f94a0"},
 		{"id": "cabin_c", "model": "cabin", "x": 160.0, "side": "south"},
 		{"id": "sawmill", "model": "store", "x": 171.0, "side": "south", "sign": "SÄGEWERK REED", "paint": "8c8069"},
-		{"id": "church", "model": "church", "x": 206.0, "side": "east"}
+		{"id": "church", "model": "church", "x": 206.0, "side": "east"},
+		{"id": "fontaine", "model": "office", "x": 61.5, "side": "north", "sign": "SALON FONTAINE", "paint": "5b4257"},
+		{"id": "biz_diner", "model": "office", "x": 93.5, "side": "north", "paint": "9c5b3a", "empty": true},
+		{"id": "biz_furs", "model": "office", "x": 94.0, "side": "south", "paint": "5e6b4a", "empty": true},
+		{"id": "biz_general", "model": "store", "x": 84.0, "side": "north", "paint": "3f5f6e", "empty": true},
+		{"id": "biz_saloon", "model": "saloon", "x": 72.5, "side": "north", "paint": "8c2f34", "empty": true},
+		{"id": "biz_hotel", "model": "grand_hotel", "x": 68.5, "side": "south", "paint": "ffe9b8", "empty": true},
+		{"id": "biz_bank", "model": "bank", "x": 82.5, "side": "south", "empty": true}
 	],
 	"props": [
+		{"model": "lamp_post", "at": "biz_diner", "side": -4.0, "out": 2.6, "turn": -90, "light": true}, {"model": "lamp_post", "at": "biz_saloon", "side": -5.6, "out": 3.2, "turn": -90, "light": true},
+		{"model": "lamp_post", "at": "biz_bank", "side": -5.2, "out": 3.0, "turn": -90, "light": true}, {"model": "lamp_post", "at": "biz_hotel", "side": 7.4, "out": 3.2, "turn": -90, "light": true},
+		{"model": "bench", "at": "fontaine", "side": 1.5, "out": 0.62, "block": [1.6, 0.5, 0.4]}, {"model": "hitching_post", "at": "biz_general", "side": -2.6, "out": 3.2},
 		{"model": "flagpole", "at": "police", "side": 5.2, "out": 2.6},
 		{"model": "hitching_post", "at": "saloon", "side": -3.0, "out": 3.6},
 		{"model": "hitching_post", "at": "store", "side": 2.6, "out": 3.2},
