@@ -29,5 +29,10 @@
 	"hare_fur": {"name": "Hasenfell", "weight": 0.2, "max_stack_size": 20, "text": "Weiß und weich, gut für Mützen."},
 	"wolf_pelt": {"name": "Wolfspelz", "weight": 2.0, "max_stack_size": 10, "text": "Schwer zu bekommen, leicht zu verkaufen."},
 	"ivory": {"name": "Mammutelfenbein", "weight": 1.2, "max_stack_size": 10, "text": "Splitter eines Stoßzahns aus dem gefrorenen Boden."},
-	"antler": {"name": "Karibugeweih", "weight": 3.5, "text": "Weit verzweigt und fast weiß."}
+	"antler": {"name": "Karibugeweih", "weight": 3.5, "text": "Weit verzweigt und fast weiß."},
+	"parka": {"name": "Fellparka", "weight": 2.2, "text": "Karibufell, innen und außen, von Avik genäht. Darin friert nur noch die Nase.", "warmth": 34},
+	"fox_fur": {"name": "Polarfuchsfell", "weight": 0.5, "max_stack_size": 20, "text": "Weiß wie frischer Schnee. In Dawson reißen sie sich darum."},
+	"char": {"name": "Seesaibling", "weight": 1.4, "max_stack_size": 20, "text": "Roter Fisch aus dem Eismeer. Nur gebraten, die Hunde sehen das anders.", "cook": true, "food": 50},
+	"dried_fish": {"name": "Trockenfisch", "weight": 0.4, "max_stack_size": 30, "text": "Hart wie ein Brett. Futter für die Hunde, notfalls auch für dich.", "food": 14},
+	"medicine": {"name": "Hustensaft", "weight": 0.4, "text": "Eine braune Flasche aus der Schiffsapotheke der Ellen Marsh."}
 }

@@ -68,7 +68,7 @@ func test_7_journey_home_and_back_keeps_both_places() -> void:
 	game.depart("klondike", 300)
 	assert_eq(state.region, "klondike")
 	assert_eq(state.cents, 1700)
-	assert_almost_eq(state.clock.hours, hours + Game.JOURNEY_HOURS, 0.01)
+	assert_almost_eq(state.clock.hours, hours + JourneyWindow.hours("chilkoot", "klondike"), 0.01)
 	assert_eq(state.camp.size(), 0)
 	assert_eq(state.position.size(), 0)
 	var copy := SaveManager.parse(JSON.stringify(state.to_dictionary()))

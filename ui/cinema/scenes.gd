@@ -16,6 +16,11 @@ const WORDS := {
 	"Sheep Camp": "Der letzte Ort mit Bäumen",
 	"Die Waage": "Hier wird jede Last noch einmal gewogen",
 	"Chilkoot-Pass": "Stufe um Stufe in den Himmel",
+	"Eisstraße": "Ein Meer, auf dem man fahren kann",
+	"Pauline Cove": "Zwei Welten an einem schmalen Streifen Land",
+	"Tundrahöhe": "Kein Baum, kein Zaun, kein Ende",
+	"Pressrücken": "Hier schiebt das Meer sein Eis zu Bergen auf",
+	"Die offene Rinne": "Schwarzes Wasser mitten im Weiß",
 	"Taiya-Schlucht": "Unter dem Eis redet der Fluss weiter",
 }
 

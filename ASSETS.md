@@ -24,11 +24,11 @@ Jede fremde Datei steht hier mit Quelle und Lizenz, bevor sie ins Repository kom
 | `assets/music/*.ogg` | Musik, komponiert und berechnet mit `tools/audio/make_music.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/title/title.jpg` | Titelbild, Aufnahme aus dem Spiel | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/fonts/IMFe*.ttf` | IM Fell English von Igino Marini, [Google Fonts](https://github.com/google/fonts/tree/main/ofl/imfellenglish) | SIL OFL 1.1 | Text liegt bei | Ja |
-| `assets/animals/*.glb` | Pferd, Karibu, Wolf, Hase, eigene Modelle mit `tools/blender/make_animals.py` | Eigene Arbeit | wie das Projekt | Ja |
+| `assets/animals/*.glb` | Pferd, Karibu, Wolf, Hase, Schlittenhund, eigene Modelle mit `tools/blender/make_animals.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/cave/*` | Stollen, eigenes Modell mit `tools/blender/make_cave.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/map/*.jpg` | Papierkarten je Region, gezeichnet mit `tools/world/make_map.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/props/climber_*.glb` | Kletterer der Menschenkette, vereinfacht aus der eigenen Figur mit `tools/blender/bake_climbers.gd` und `make_climbers.py` (Grundkörper MakeHuman, siehe Figuren) | Eigene Arbeit auf CC0-Grundlage | CC0 | Ja |
-| `assets/props/*.glb` | Handelsposten, Waschrinne, Pfanne, Schaufel, Zelt, Lagerfeuer, Holzstapel, Sack, Häuser und Straßendinge von Dawson, Gewehr, Spitzhacke, Stolleneingang, Quarz, Fundorte (Steinmann, Stoßzähne, Grabkreuz, Boot, Blitzbaum, Geweihe, Schatzkiste), Trockengestelle und Spannrahmen in Tr'ochëk, Kanu, Paddel, Dampfer und Steg, eigene Modelle mit `tools/blender/make_props.py` | Eigene Arbeit | wie das Projekt | Ja |
+| `assets/props/*.glb` | Handelsposten, Waschrinne, Pfanne, Schaufel, Zelt, Lagerfeuer, Holzstapel, Sack, Häuser und Straßendinge von Dawson, Gewehr, Spitzhacke, Stolleneingang, Quarz, Fundorte (Steinmann, Stoßzähne, Grabkreuz, Boot, Blitzbaum, Geweihe, Schatzkiste), Trockengestelle und Spannrahmen in Tr'ochëk, Kanu, Paddel, Dampfer und Steg, Hundeschlitten, Walfangschiff, Erdhaus, Haus der Walfänger, Fellboot und Treibholz, eigene Modelle mit `tools/blender/make_props.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/props/planks.jpg`, `grey.jpg`, `wood.jpg` | Bretter und altes Holz | https://polyhaven.com/a/weathered_planks, https://polyhaven.com/a/wood_planks_grey, https://polyhaven.com/a/rough_wood | CC0 | Ja |
 | `assets/props/metal.jpg`, `bark.jpg`, `stone.jpg`, `gravel.jpg` | Blech, Rinde, Fels, Kies | https://polyhaven.com/a/metal_plate_02, https://polyhaven.com/a/pine_bark, https://polyhaven.com/a/rock_face_03, https://polyhaven.com/a/ganges_river_pebbles | CC0 | Ja |
 | `assets/props/barrel*`, `crate_a*`, `crate_b*`, `lantern*` | Fass, Kisten, Laterne, verkleinert | https://polyhaven.com/a/wine_barrel_01, https://polyhaven.com/a/wooden_crate_01, https://polyhaven.com/a/wooden_crate_02, https://polyhaven.com/a/wooden_lantern_01 | CC0 | Ja |
@@ -37,7 +37,7 @@ Jede fremde Datei steht hier mit Quelle und Lizenz, bevor sie ins Repository kom
 | `data/motion/people.json` | Bewegungen der Menschen (Gehen, Laufen, Stehen, Reden), gekürzt und umgerechnet mit `tools/motion/make_motion.py`. "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." | CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu, BVH-Fassung: https://github.com/una-dinosauria/cmu-mocap | Frei für jede Nutzung, Weitergabe erlaubt | Ja |
 | `data/interiors/`, `world/interiors/` | Räume und Möbel, im Spiel aus Brettern gebaut | Eigene Arbeit | wie das Projekt | Ja |
 | `assets/sounds/` | Alle Geräusche, rein rechnerisch erzeugt mit `tools/audio/make_sounds.py` | Eigene Arbeit | wie das Projekt | Ja |
-| `world/regions/creek/data/` | Landschaft, berechnet mit `tools/world/make_region.py` | Eigene Arbeit | wie das Projekt | Ja |
+| `world/regions/*/data/` | Landschaften, berechnet mit `tools/world/make_region.py`, `make_chilkoot.py` und `make_north.py` | Eigene Arbeit | wie das Projekt | Ja |
 | `icon.svg` | Symbol | Eigene Arbeit | wie das Projekt | Ja |
 
 Die Browser-Version enthält die Godot Engine (MIT, https://godotengine.org/license). Die Lizenztexte stehen im Spiel unter „Lizenzen“.

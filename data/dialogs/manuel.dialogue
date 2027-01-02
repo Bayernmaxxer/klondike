@@ -1,0 +1,33 @@
+~ start
+if talk.ready("meat")
+	Manuel: Ist das … Fleisch? Echtes? Nicht aus der Dose? Komm, lass dich umarmen. Nein? Auch gut, dann nehme ich das Fleisch.
+	do talk.take("meat", 6)
+	do talk.finish("meat")
+	Manuel: Neun Dollar, und vierzig Männer, die heute nicht über den Koch schimpfen.
+elif talk.first()
+	Manuel: Manuel Duarte, von den Kapverden. Eine Insel, auf der es warm ist. Ich erzähle das jedem, damit ich es selbst nicht vergesse.
+else
+	Manuel: {{talk.greeting()}} Mach die Tür zu! Ach so, wir stehen draußen.
+=> menu
+
+~ menu
+- Ich möchte handeln. [if talk.at_work() /]
+	Manuel: Mehl, Bohnen, Fisch für die Hunde. Und für Polarfuchs zahle ich gut, den wollen sie in San Francisco alle um den Hals.
+	do talk.open_shop("pauline")
+	=> END
+- Brauchst du etwas? [if talk.is_open("meat") /]
+	Manuel: Fleisch! Die Männer essen seit Wochen aus Dosen. Davon wackeln die Zähne und die Laune. Sechs Stück, und ich zahle mehr als jeder andere.
+	- Ich gehe auf die Jagd.
+		do talk.start("meat")
+		Manuel: Karibus sind auf der Tundra, drüben auf dem Land. Kunak weiß mehr. Kunak weiß immer mehr.
+	- Ich habe schon genug zu tragen. => menu
+	=> menu
+- Hast du etwas Warmes zu essen? (0,60 $) [if talk.can_pay(60) /]
+	do talk.meal(60)
+	Manuel: Bohnensuppe nach dem Rezept meiner Mutter. Sie hätte es nicht wiedererkannt, aber sie wäre höflich geblieben.
+	=> menu
+- Wie kommt man von den Kapverden hierher?
+	Manuel: Die Walfänger halten bei uns, wenn ihnen Leute fehlen. Man steigt ein und denkt, es ist für ein Jahr. Das war vor neun Jahren.
+	Manuel: Auf dem Schiff zählt, was du kannst. Meistens. An Land muss man die Leute öfter daran erinnern.
+	=> menu
+- Bis dann, Manuel. => END

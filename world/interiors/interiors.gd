@@ -137,7 +137,7 @@ func leave() -> void:
 
 
 func _pass(action: Callable) -> void:
-	if _busy or _region.player.horse or _region.player.canoe:
+	if _busy or _region.player.horse or _region.player.canoe or _region.player.sled:
 		return
 	_busy = true
 	fade.call(func() -> void:
@@ -158,8 +158,7 @@ func _town_options(town: Town, id: String, key: String) -> Array[Dictionary]:
 	if not is_open:
 		return [{"text": "Geschlossen", "call": func() -> void: pass, "enabled": false, "note": "Morgens ist wieder jemand da."}]
 	var node := town.building(id)
-	var door := town.door_of(id)
-	return [{"text": "Hineingehen", "call": _pass.bind(enter.bind(key, door + node.global_basis.z * 1.2, node.global_rotation.y))}]
+	return [{"text": "Hineingehen", "call": _pass.bind(enter.bind(key, town.exit_of(id), node.global_rotation.y))}]
 
 
 func _add_house(id: String) -> void:
@@ -308,7 +307,8 @@ func _build(info: Dictionary) -> void:
 		_wall(Vector3(0, high / 2.0, side * (deep / 2.0 + 0.06)), Vector3(wide + 0.24, high, 0.12), wall)
 		Furniture.box(_room, Vector3(side * (wide / 2.0 - 0.02), 0.09, 0), Vector3(0.04, 0.18, deep), "Wood")
 		Furniture.box(_room, Vector3(0, 0.09, side * (deep / 2.0 - 0.02)), Vector3(wide, 0.18, 0.04), "Wood")
-		_window(Vector3(side * (wide * 0.32), 1.65, deep / 2.0 - 0.01), PI)
+		if info.get("windows", true):
+			_window(Vector3(side * (wide * 0.32), 1.65, deep / 2.0 - 0.01), PI)
 	if wall == "Wood":
 		# Blockhaus: runde Stämme statt glatter Wand
 		for side: float in [-1.0, 1.0]:

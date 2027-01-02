@@ -68,7 +68,7 @@ func surroundings() -> Dictionary:
 	return {
 		"temperature": temperature, "wind": _now["wind"], "water": region.player.water_depth(),
 		"fire": camp.fire_near(here), "shelter": camp.shelter_near(here), "clothing": state.clothing(),
-		"running": (region.player.ground_speed() > 3.5 or region.player.load_factor < 1.0) and not region.player.is_sliding and region.player.horse == null and region.player.canoe == null,
+		"running": (region.player.ground_speed() > 3.5 or region.player.load_factor < 1.0) and not region.player.is_sliding and region.player.horse == null and region.player.canoe == null and region.player.sled == null,
 	}
 
 
@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 	state.demand.advance(state.clock.hours)
 	_update_surroundings()
 	region.daylight.show_time(state.clock.hour(), state.clock.day(), _now, Settings.winter, delta)
-	var dusk := 1.0 - smoothstep(0.0, 0.22, state.clock.sun())
+	var dusk := 1.0 - smoothstep(0.0, 0.22, region.daylight.elevation(state.clock.sun()))
 	for town: Town in region.towns():
 		town.set_dusk(dusk)
 	if region.underground:
@@ -135,7 +135,10 @@ func _process(delta: float) -> void:
 func _update_surroundings() -> void:
 	_now = weather.at(state.clock.hours)
 	temperature = weather.temperature(state.clock.hours, Settings.winter)
-	if not region.is_home() and region.player:
+	var info := RegionStore.info(region.id)
+	temperature += float(info.get("warmth", 0.0))
+	_now["wind"] += float(info.get("wind", 0.0))
+	if region.id == "chilkoot" and region.player:
 		# Oben am Pass pfeift es und ist kälter als im Tal.
 		var high := smoothstep(110.0, 265.0, region.player.global_position.y)
 		_now["wind"] += 1.1 * high

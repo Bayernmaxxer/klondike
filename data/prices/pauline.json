@@ -1,0 +1,27 @@
+{
+ "gold_cents_per_ounce": 1500,
+ "sell_share": 0.5,
+ "wanted": {
+  "hide": 360,
+  "wolf_pelt": 520,
+  "fox_fur": 420,
+  "hare_fur": 45,
+  "meat": 60,
+  "char": 45,
+  "whitefish": 40,
+  "ivory": 180
+ },
+ "goods": {
+  "dried_fish": 8,
+  "beans": 35,
+  "bacon": 55,
+  "flour": 80,
+  "cartridges": 70,
+  "fishing_line": 70,
+  "firewood": 22,
+  "mittens": 280,
+  "lantern": 260,
+  "tent": 1000,
+  "axe": 280
+ }
+}

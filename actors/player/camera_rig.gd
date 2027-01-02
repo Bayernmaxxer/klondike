@@ -67,7 +67,7 @@ func _process(delta: float) -> void:
 	rotation = Vector3(pitch + sway.y, yaw + sway.x, 0)
 	_aiming = move_toward(_aiming, 1.0 if is_aiming else 0.0, delta * 5.0)
 	_arm.position = SHOULDER.lerp(Vector3(0.52, 0.06, 0.0), _aiming)
-	_riding = move_toward(_riding, 1.0 if target.horse or target.canoe else 0.0, delta * 1.5)
+	_riding = move_toward(_riding, 1.0 if target.horse or target.canoe or target.sled else 0.0, delta * 1.5)
 	global_position = global_position.lerp(_pivot(), 1.0 - exp(-14.0 * delta))
 	_arm.position = _free_shoulder(_arm.position)
 	_arm.spring_length = _free_length()
@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 	elif _was_close:
 		_was_close = false
 		camera.transform = Transform3D(Basis.IDENTITY, Vector3(0, 0, _arm.get_hit_length()))
-	var fast := clampf((target.ground_speed() - (2.5 if target.horse == null and target.canoe == null else 4.5)) / 2.5, 0.0, 1.0)
+	var fast := clampf((target.ground_speed() - (2.5 if target.horse == null and target.canoe == null and target.sled == null else 4.5)) / 2.5, 0.0, 1.0)
 	camera.fov = lerpf(camera.fov, lerpf(62.0 + 6.0 * fast, 38.0, _aiming), 1.0 - exp((-4.0 - 8.0 * _aiming) * delta))
 
 

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://3ry1d81x6rxk"
+path="res://.godot/imported/taktuk.dialogue-b211f4cffde8abc6d488dbe64ab23d3b.tres"
+
+[deps]
+
+source_file="res://data/dialogs/taktuk.dialogue"
+dest_files=["res://.godot/imported/taktuk.dialogue-b211f4cffde8abc6d488dbe64ab23d3b.tres"]
+
+[params]
+
+defaults=true

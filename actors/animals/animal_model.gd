@@ -6,16 +6,22 @@ extends Node3D
 signal stepped(side: String, foot: Vector3)
 
 const LEGS: Array[String] = ["Front%dL", "Front%dR", "Hind%dL", "Hind%dR"]
-const BEND := {"horse": 1.0, "caribou": 1.0, "wolf": 0.9, "hare": 0.7}
+const BEND := {"horse": 1.0, "caribou": 1.0, "wolf": 0.9, "hare": 0.7, "dog": 0.9}
 
 @export var kind := "horse"
 @export var tint := Color(1.5, 1.5, 1.5)
+## Einfarbiges Winterfell, 0 bis 1.
+var even := 0.0
 
 ## 0 = Kopf oben, 1 = Kopf am Boden (Grasen, Schnüffeln).
 var head_down := 0.0
 ## Blick zur Seite in Bogenmaß.
 var head_turn := 0.0
 var is_dead := false
+## Liegt zusammengerollt im Schnee, 0 bis 1.
+var lying := 0.0
+## Größe im Vergleich zum Modell. Wer das Tier hinstellt, setzt auch `scale`.
+var size := 1.0
 
 var _skeleton: Skeleton3D
 var _bones := {}
@@ -45,6 +51,7 @@ func _ready() -> void:
 	fur.shader = preload("res://actors/animals/fur.gdshader")
 	fur.set_shader_parameter("strands", preload("res://assets/player/cloth.jpg"))
 	fur.set_shader_parameter("tint", tint)
+	fur.set_shader_parameter("even", even)
 	for part: MeshInstance3D in _scene.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = fur
 		part.extra_cull_margin = 0.6
@@ -54,7 +61,7 @@ func _ready() -> void:
 
 
 func leg_length() -> float:
-	return _leg
+	return _leg * size
 
 
 func show_saddle(value: bool) -> void:
@@ -68,6 +75,7 @@ func bone_transform(bone: String) -> Transform3D:
 
 
 func advance(speed: float, delta: float) -> void:
+	speed /= size
 	_time += delta
 	_speed = lerpf(_speed, speed, 1.0 - exp(-8.0 * delta))
 	if _speed < 0.03:
@@ -95,7 +103,7 @@ func _apply() -> void:
 	var bob := (cos(2.0 * wave) * (0.012 * share.x + 0.035 * share.y) + sin(wave) * 0.07 * share.z) * _leg * move
 	var pitch := cos(wave) * (0.012 * share.x + 0.10 * share.z) * move
 	var breath := sin(_time * 1.3) * 0.006
-	_skeleton.set_bone_pose_position(_bones["Body"], _body_rest + Vector3(0, bob, 0))
+	_skeleton.set_bone_pose_position(_bones["Body"], _body_rest + Vector3(0, bob - lying * _leg * 0.66, 0))
 	_turn("Body", Quaternion(Vector3.RIGHT, pitch))
 	_turn("Rump", Quaternion(Vector3.RIGHT, -pitch * 1.6 + breath))
 	var nod := cos(wave * (2.0 if share.x > 0.5 else 1.0) + 0.6) * (0.05 * share.x + 0.02 * share.y + 0.09 * share.z) * move
@@ -109,6 +117,8 @@ func _apply() -> void:
 		var leg := AnimalGait.leg_pose(i, _phase, _speed, _leg, kind == "hare")
 		if is_dead:
 			leg = Vector2(-0.25 if i < 2 else 0.2, 0.18 + 0.1 * (i % 2))
+		if lying > 0.0:
+			leg = leg.lerp(Vector2(-0.95 if i < 2 else -0.75, 1.15 if i < 2 else 1.5), lying)
 		var bend := leg.y * flex * (0.75 + 0.45 * share.z + 0.2 * share.y)
 		if i < 2:
 			_turn("Front1" + side, Quaternion(Vector3.RIGHT, leg.x - bend * 0.35 - pitch))

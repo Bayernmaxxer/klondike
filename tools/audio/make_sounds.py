@@ -194,3 +194,19 @@ t = np.arange(int(0.7 * RATE)) / RATE
 drops = grains(0.7, 90, 0.02, 700, 4200) * np.exp(-t * 4)
 gulp = np.sin(2 * np.pi * np.cumsum(150 + 190 * t) / RATE) * np.exp(-((t - 0.09) / 0.07) ** 2)
 save("splash", band(noise(0.7), 250, 2400) * np.exp(-t * 9) * np.clip(t / 0.02, 0, 1) + drops * 0.5 + gulp * 0.8, 0.5)
+
+# Bellen: zwei kurze, raue Stöße mit fallender Tonhöhe.
+bark = np.zeros(int(0.62 * RATE))
+for start, f, g in ((0.0, 430, 1.0), (0.29, 390, 0.75)):
+    t = np.arange(int(0.2 * RATE)) / RATE
+    tone = f * (1 + 0.55 * np.exp(-((t - 0.045) / 0.035) ** 2)) * np.exp(-t * 1.2)
+    phase = 2 * np.pi * np.cumsum(tone) / RATE
+    voice = sum(np.sin(phase * k + 0.4 * k) / k ** 0.7 for k in range(1, 9)) + noise(0.21)[:len(t)] * 1.6
+    voice *= np.clip(t / 0.012, 0, 1) * np.exp(-np.maximum(0, t - 0.06) * 26)
+    a = int(start * RATE)
+    bark[a:a + len(t)] += band(voice, 320, 3600) * g
+save("bark", bark, 0.55)
+
+# Kufen auf Schnee und Eis: gleichmäßiges Zischen mit feinem Knirschen.
+glide = band(noise(2.2), 900, 5200) * (0.7 + 0.3 * drift(2.2, 3.0)) + band(noise(2.2), 120, 420) * 0.8 + grains(2.2, 60, 0.01, 1500, 5000) * 0.35
+save("glide", glide, 0.5, True)

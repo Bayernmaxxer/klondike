@@ -1,0 +1,318 @@
+{
+ "kunak": {
+  "name": "Kunak",
+  "job": "Jäger",
+  "kind": "man_river",
+  "look": {
+   "hair": "15110f",
+   "beard": 0.15,
+   "head": "cap",
+   "hat": "8a7358",
+   "coat": "a07c54",
+   "trousers": "6a5844",
+   "scarf": "5c4a38",
+   "wear_coat": true,
+   "wear_scarf": false,
+   "mittens": true
+  },
+  "spots": {
+   "work": {
+    "at": "kunak",
+    "side": 2.6,
+    "out": 2.2,
+    "turn": 60,
+    "pose": "stand"
+   },
+   "fire": {
+    "at": "kunak",
+    "side": 3.3,
+    "out": 1.5,
+    "turn": 70,
+    "pose": "warm"
+   },
+   "home": {
+    "at": "kunak",
+    "side": 0,
+    "out": -0.5,
+    "turn": 0,
+    "pose": "in"
+   }
+  },
+  "schedule": [
+   [
+    7,
+    "work"
+   ],
+   [
+    11,
+    "fire"
+   ],
+   [
+    14,
+    "work"
+   ],
+   [
+    20,
+    "home"
+   ]
+  ]
+ },
+ "taktuk": {
+  "name": "Taktuk",
+  "job": "Hundeführer",
+  "kind": "man_river",
+  "look": {
+   "hair": "1a1512",
+   "beard": 0.0,
+   "head": "cap",
+   "hat": "5a4a3a",
+   "coat": "7a6a58",
+   "trousers": "4f4438",
+   "scarf": "a8442e",
+   "wear_coat": true,
+   "wear_scarf": true,
+   "mittens": true
+  },
+  "spots": {
+   "work": {
+    "at": "taktuk",
+    "side": -2.0,
+    "out": 1.6,
+    "turn": -30,
+    "pose": "stand"
+   },
+   "shop": {
+    "at": "shop",
+    "side": 1.2,
+    "out": 1.8,
+    "turn": -20,
+    "pose": "talk"
+   },
+   "home": {
+    "at": "taktuk",
+    "side": 0,
+    "out": -0.5,
+    "turn": 0,
+    "pose": "in"
+   }
+  },
+  "schedule": [
+   [
+    6.5,
+    "work"
+   ],
+   [
+    12,
+    "shop"
+   ],
+   [
+    13.5,
+    "work"
+   ],
+   [
+    21,
+    "home"
+   ]
+  ]
+ },
+ "avik": {
+  "name": "Avik",
+  "job": "Näherin",
+  "kind": "woman_river_old",
+  "look": {
+   "hair": "4a4440",
+   "head": "cap",
+   "hat": "9a8260",
+   "coat": "94704c",
+   "dress": "5a4c40",
+   "scarf": "8a3a2c",
+   "wear_coat": true,
+   "wear_scarf": false
+  },
+  "spots": {
+   "work": {
+    "at": "avik",
+    "side": -1.9,
+    "out": 1.3,
+    "turn": -20,
+    "pose": "stand"
+   },
+   "fire": {
+    "at": "avik",
+    "side": -3.2,
+    "out": 1.2,
+    "turn": -80,
+    "pose": "warm"
+   },
+   "home": {
+    "at": "avik",
+    "side": 0,
+    "out": -0.5,
+    "turn": 0,
+    "pose": "in"
+   }
+  },
+  "schedule": [
+   [
+    8,
+    "work"
+   ],
+   [
+    12,
+    "fire"
+   ],
+   [
+    14,
+    "work"
+   ],
+   [
+    18.5,
+    "home"
+   ]
+  ]
+ },
+ "crane": {
+  "name": "Josiah Crane",
+  "job": "Kapitän",
+  "kind": "man_old",
+  "look": {
+   "hair": "b0a89c",
+   "beard": 0.9,
+   "head": "cap",
+   "hat": "1f2630",
+   "coat": "262e3a",
+   "trousers": "3a3c40",
+   "scarf": "c0b494",
+   "wear_coat": true,
+   "wear_scarf": true,
+   "mittens": true
+  },
+  "spots": {
+   "work": {
+    "at": "ship",
+    "side": 8.8,
+    "out": 1.6,
+    "turn": 70,
+    "pose": "stand"
+   },
+   "walk": {
+    "at": "hotel",
+    "side": 1.6,
+    "out": 1.5,
+    "turn": -20,
+    "pose": "talk"
+   },
+   "home": {
+    "at": "ship",
+    "side": 6.0,
+    "out": 0.0,
+    "turn": 0,
+    "pose": "in"
+   }
+  },
+  "schedule": [
+   [
+    8,
+    "work"
+   ],
+   [
+    13,
+    "walk"
+   ],
+   [
+    15,
+    "work"
+   ],
+   [
+    17.5,
+    "home"
+   ]
+  ]
+ },
+ "lydia": {
+  "name": "Lydia Crane",
+  "job": "Wetterbeobachterin",
+  "kind": "woman",
+  "look": {
+   "hair": "7a4a30",
+   "head": "cap",
+   "hat": "6a5a4a",
+   "dress": "4a5668",
+   "shirt": "d8d2c4",
+   "vest": "5a4a5c",
+   "coat": "5c6a7e",
+   "scarf": "d0b070",
+   "wear_coat": true,
+   "wear_scarf": true
+  },
+  "spots": {
+   "work": {
+    "at": "ship",
+    "side": 9.4,
+    "out": -2.4,
+    "turn": 110,
+    "pose": "stand"
+   },
+   "home": {
+    "at": "ship",
+    "side": 6.0,
+    "out": -0.6,
+    "turn": 0,
+    "pose": "in"
+   }
+  },
+  "schedule": [
+   [
+    9,
+    "work"
+   ],
+   [
+    15.5,
+    "home"
+   ]
+  ]
+ },
+ "manuel": {
+  "name": "Manuel Duarte",
+  "job": "Koch und Lagerverwalter",
+  "kind": "man_dark",
+  "look": {
+   "hair": "14100e",
+   "beard": 0.35,
+   "head": "hat",
+   "hat": "3a342e",
+   "coat": "5a4a3a",
+   "vest": "8f5a3a",
+   "trousers": "4a4a4e",
+   "scarf": "b8862e",
+   "wear_coat": true,
+   "wear_scarf": true
+  },
+  "spots": {
+   "work": {
+    "at": "shop",
+    "side": -0.75,
+    "out": 1.1,
+    "turn": 0,
+    "pose": "stand"
+   },
+   "home": {
+    "at": "shop",
+    "side": -0.75,
+    "out": 0.2,
+    "turn": 0,
+    "pose": "in"
+   }
+  },
+  "schedule": [
+   [
+    7.5,
+    "work"
+   ],
+   [
+    20,
+    "home"
+   ]
+  ]
+ }
+}

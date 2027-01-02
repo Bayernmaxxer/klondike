@@ -2,8 +2,6 @@ class_name Game
 extends Node
 ## Spielablauf: Ladebild, Region, Bedienung, Fenster, Speichern und Messwerte.
 
-## So lange ist man mit dem Hundeschlitten zwischen den Regionen unterwegs, in Spielstunden.
-const JOURNEY_HOURS := 72.0
 const START_SCREEN := "res://ui/start_screen.tscn"
 const SAMPLE_SECONDS := 5.0
 const AUTOSAVE_SECONDS := 60.0
@@ -45,6 +43,8 @@ var finds := FindsWorld.new()
 var encounters := Encounters.new()
 var river := RiverWorld.new()
 var pass_world := PassWorld.new()
+var north := NorthWorld.new()
+var sled := DogSled.new()
 var interiors := Interiors.new()
 var cinema := Cinema.new()
 var score := Score.new()
@@ -208,7 +208,7 @@ func _arrive(index: int) -> void:
 
 ## Ruhig genug für eine Kamerafahrt?
 func _is_calm() -> bool:
-	return wildlife.hunters() == 0 and not (_is_working() or horse.is_ridden or river.canoe.is_boarded or region.player.is_sliding or cinema.is_following or cinema.is_playing or cinema.is_announcing() or hunting.is_aiming)
+	return wildlife.hunters() == 0 and not (_is_working() or horse.is_ridden or sled.is_ridden or river.canoe.is_boarded or region.player.is_sliding or cinema.is_following or cinema.is_playing or cinema.is_announcing() or hunting.is_aiming)
 
 
 ## Erstes Polarlicht, erster Sturm und so weiter, nur wenn die Kamera freie Sicht hat.
@@ -287,6 +287,7 @@ func _start_town() -> void:
 	talk.journey_requested = _travel
 	talk.horse_bought = horse.buy
 	talk.canoe_taken = river.canoe.take
+	talk.sled_bought = sled.buy
 	talk.wood_requested = _saw_wood
 	talk.hint_source = func() -> String: return finds.hint(region.player.global_position)
 	for place: Town in region.towns():
@@ -295,6 +296,12 @@ func _start_town() -> void:
 	if region.is_home():
 		horse.setup(region, state)
 	horse.message.connect(hud.say)
+	region.add_child(sled)
+	sled.setup(region, state)
+	sled.message.connect(hud.say)
+	sled.barked.connect(func(power: float) -> void: sounds.play("bark", power, 0.16))
+	sled.journey_requested.connect(_plan_journey)
+	sled.progress_worth_saving.connect(save)
 	region.player.stepped_on_hoof.connect(func(foot: Vector3, speed: float) -> void: _step_sound("", foot, Vector3.ZERO, speed + 1.5))
 	for place: Town in region.towns():
 		place.talk_requested.connect(func(resident: Resident) -> void:
@@ -319,7 +326,7 @@ func _start_wild() -> void:
 	region.add_child(hunting)
 	hunting.setup(region, state, wildlife)
 	hunting.is_free = func() -> bool:
-		return not (_menu.visible or _window or _conversation or _is_working() or region.indoors or horse.is_ridden or river.canoe.is_boarded or pass_world.is_loaded() or region.player.is_sliding)
+		return not (_menu.visible or _window or _conversation or _is_working() or region.indoors or horse.is_ridden or sled.is_ridden or river.canoe.is_boarded or pass_world.is_loaded() or region.player.is_sliding)
 	hunting.message.connect(hud.say)
 	hunting.shot.connect(sounds.play.bind("shot", 0.9, 0.03))
 	hunting.shot.connect(func() -> void:
@@ -353,6 +360,8 @@ func _start_wild() -> void:
 	region.add_child(river)
 	if region.is_home():
 		river.setup(region, state)
+	elif region.id == "north":
+		river.setup_ice(region, state)
 	river.message.connect(hud.say)
 	river.bell_rung.connect(sounds.play.bind("bell", 0.8, 0.0))
 	river.canoe.message.connect(hud.say)
@@ -372,11 +381,17 @@ func _start_wild() -> void:
 	encounters.talk_requested.connect(func(stranger: Stranger) -> void:
 		_start_talk(stranger.id, stranger.info.get("called", stranger.info["name"]), stranger, true))
 	region.add_child(pass_world)
-	if not region.is_home():
+	if region.id == "chilkoot":
 		pass_world.setup(region, state, quests)
 		pass_world.message.connect(hud.say)
 		pass_world.paid.connect(sounds.play.bind("coins", 0.6))
 		pass_world.progress_worth_saving.connect(save)
+	region.add_child(north)
+	if region.id == "north":
+		north.setup(region, state, quests)
+		river.fishing.holes = north.holes
+		north.message.connect(hud.say)
+		north.barked.connect(func(power: float) -> void: sounds.play("bark", power, 0.16))
 	region.add_child(interiors)
 	interiors.setup(region, state)
 	interiors.fade = hud.fade_through
@@ -514,12 +529,23 @@ func _ride_to_creek() -> void:
 	hud.fade_through(func() -> void:
 		life.sleep_through(1.0)
 		horse.dismount()
+		sled.leave()
 		river.canoe.drop()
 		interiors.leave()
 		region.travel_to(0)
 		_resting = false
 		save()
 		hud.say("Samuel setzt dich am Goldbach ab."))
+
+
+## Eigenes Gespann: Ziel aussuchen.
+func _plan_journey() -> void:
+	if pass_world.is_loaded():
+		hud.say("Erst die Last abliefern, dann reisen.")
+		return
+	var window := JourneyWindow.new(state)
+	window.chosen.connect(_travel)
+	open_window(window)
 
 
 ## Mit dem Hundeschlitten in eine andere Region. Erst laden, dann zahlen, dann losfahren.
@@ -542,15 +568,19 @@ func _travel(to: String, cents: int) -> void:
 func depart(to: String, cents: int) -> void:
 	interiors.leave()
 	horse.dismount()
+	sled.leave()
 	river.canoe.drop()
 	pass_world.drop_load()
 	save()
 	state.cents -= cents
 	var before := state.clock.hours
-	state.clock.hours += JOURNEY_HOURS
+	var hours := JourneyWindow.hours(state.region, to)
+	state.clock.hours += hours
 	state.claims.advance(before, state.clock.hours, state)
 	for sluice in state.sluices:
-		sluice.update(JOURNEY_HOURS * GameClock.SECONDS_PER_HOUR)
+		sluice.update(hours * GameClock.SECONDS_PER_HOUR)
+	if not state.sled.is_empty():
+		state.sled["energy"] = 100.0
 	# Unterwegs gab es Decken, Bohnen und ein Feuer am Abend.
 	state.vitals.load_state({"warmth": maxf(75.0, state.vitals.warmth), "food": maxf(65.0, state.vitals.food), "health": maxf(70.0, state.vitals.health), "wet": 0.0})
 	state.move_to(to)
@@ -566,6 +596,7 @@ func save() -> void:
 	if horse.is_ridden:
 		state.horse = {"x": snappedf(here.x, 0.01), "z": snappedf(here.z, 0.01), "turn": snappedf(region.player.heading, 0.01)}
 	river.canoe.note()
+	sled.note()
 	state.position = [snappedf(here.x, 0.01), snappedf(here.z, 0.01), snappedf(region.camera_rig.yaw, 0.01)]
 	_since_save = 0.0
 	if not SaveManager.save():
@@ -588,7 +619,7 @@ func open_window(window: GameWindow) -> void:
 
 
 func _open_shop(prices: String) -> void:
-	var title: String = {"dawson_store": "Kaufhaus Caldwell", "sheep_camp": "Harkers Zelt"}.get(prices, "Handelsposten")
+	var title: String = {"dawson_store": "Kaufhaus Caldwell", "sheep_camp": "Harkers Zelt", "pauline": "Duartes Lager"}.get(prices, "Handelsposten")
 	var market := Market.load_from("res://data/prices/%s.json" % prices)
 	market.demand = state.demand
 	market.place = prices
@@ -653,6 +684,7 @@ func _pass_out() -> void:
 	pass_world.drop_load()
 	hud.fade_through(func() -> void:
 		horse.dismount()
+		sled.leave()
 		river.fishing.stop()
 		river.canoe.drop()
 		cave.leave()
@@ -696,6 +728,7 @@ func _find_options() -> Array[Dictionary]:
 		all.append_array(place.interactables)
 	if region.is_home():
 		all.append_array([region.post.interactable, horse.interactable])
+	all.append(sled.interactable)
 	for entry: Interactable in all + gold_work.interactables + camp.interactables + river.interactables + pass_world.interactables + quest_world.interactables + cave.interactables + interiors.interactables + claims.interactables + finds.interactables + encounters.interactables + wildlife.interactables():
 		var distance := entry.position.distance_to(here)
 		if distance < entry.radius and distance < nearest and not (entry.options.call() as Array).is_empty():
@@ -704,11 +737,13 @@ func _find_options() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if horse.is_ridden:
 		return horse.interactable.options.call()
+	if sled.is_ridden:
+		return sled.interactable.options.call()
 	if river.canoe.is_boarded:
 		found.assign(river.fishing.options() + river.canoe.interactable.options.call())
 		return found
 	if best or not region.underground:
-		found.assign(best.options.call() if best else [] if not region.is_home() else gold_work.ground_options().slice(0, 1) + river.fishing.options() + gold_work.ground_options().slice(1))
+		found.assign(best.options.call() if best else river.fishing.options() if region.id == "north" else [] if not region.is_home() else gold_work.ground_options().slice(0, 1) + river.fishing.options() + gold_work.ground_options().slice(1))
 	if found.is_empty() and not region.underground:
 		found.assign(camp.wood_options())
 	return found
@@ -763,6 +798,8 @@ func _open_map() -> void:
 			marks.append({"x": finds.spots[id].x, "z": finds.spots[id].z, "kind": "goal" if id == "treasure" and not FindsWorld.is_done(state, id) else "find"})
 	if region.is_home() and horse.is_owned():
 		marks.append({"x": horse.global_position.x, "z": horse.global_position.z, "kind": "horse"})
+	if sled.is_owned():
+		marks.append({"x": sled.global_position.x, "z": sled.global_position.z, "kind": "sled"})
 	if region.is_home() and river.canoe.is_owned():
 		marks.append({"x": river.canoe.global_position.x, "z": river.canoe.global_position.z, "kind": "canoe"})
 	for id in quests.active():
@@ -847,6 +884,7 @@ func _process(delta: float) -> void:
 		_home_hours = state.clock.hours
 	hud.show_sight(hunting.reload_share() if hunting.is_aiming else -1.0, state.backpack.count("cartridges"))
 	sounds.loop("pan", 0.5 * clampf(gold_work.run.speed / 1.5, 0.0, 1.0) if gold_work.run and not gold_work.run.is_done() else 0.0, delta)
+	sounds.loop("glide", 0.5 * clampf(region.player.ground_speed() / DogTeam.GALLOP, 0.0, 1.0) if sled.is_ridden else 0.0, delta)
 	if gold_work.run:
 		_hint.hide()
 		%Place.modulate.a = 0.0
@@ -887,14 +925,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		_open_journal()
 	elif event.is_action_pressed("map") and not _is_working():
 		_open_map()
-	elif event.is_action_pressed("whistle") and region.is_home() and horse.is_owned() and not horse.is_ridden and not river.canoe.is_boarded and not region.underground and not _resting:
-		sounds.play("whistle", 0.5, 0.03)
-		horse.whistle()
+	elif event.is_action_pressed("whistle") and not horse.is_ridden and not sled.is_ridden and not river.canoe.is_boarded and not region.underground and not _resting:
+		_whistle()
 	else:
 		for i in KEYS.size():
 			if event.is_action_pressed(KEYS[i]):
 				_hint.hide()
 				_use(i)
+
+
+## Wer zuletzt geritten oder gefahren wurde, hört auf den Pfiff.
+func _whistle() -> void:
+	var has_horse := region.is_home() and horse.is_owned()
+	if not has_horse and not sled.is_owned():
+		return
+	sounds.play("whistle", 0.5, 0.03)
+	if sled.is_owned() and (not has_horse or state.flags.get("mount", "") == "sled"):
+		sled.whistle()
+	else:
+		horse.whistle()
 
 
 func _show_compass() -> void:
@@ -980,6 +1029,7 @@ func _setup_menu() -> void:
 		interiors.leave()
 		river.fishing.stop()
 		river.canoe.drop()
+		sled.leave()
 		region.travel_to(index)
 		%TravelChoice.select(-1))
 	%MenuButton.pressed.connect(_open_menu)

@@ -41,6 +41,7 @@ var _towns: Array[Town] = []
 
 
 func _ready() -> void:
+	daylight.polar = RegionStore.info(id).get("polar", false)
 	add_child(daylight)
 	daylight.show_time(9.0, 1, Weather.TABLE["clear"], Settings.winter, 99.0)
 	var budget := FrameBudget.new(get_tree())
@@ -53,10 +54,12 @@ func _ready() -> void:
 	await budget.next_frame()
 	add_child(terrain)
 	terrain.build(data)
+	terrain.material.set_shader_parameter("sea_ice", 1.0 if RegionStore.info(id).get("sea_ice", false) else 0.0)
 	_add_water()
 	progress_changed.emit(0.5)
 	await budget.next_frame()
 	add_child(vegetation)
+	vegetation.is_sea_ice = RegionStore.info(id).get("sea_ice", false)
 	await vegetation.build(data, budget)
 	progress_changed.emit(0.8)
 	await budget.next_frame()
@@ -128,6 +131,17 @@ func travel_to_point(x: float, z: float) -> void:
 ## Alle Siedlungen mit Bewohnern.
 func towns() -> Array[Town]:
 	return _towns
+
+
+func town_of(plan: String) -> Town:
+	for town in _towns:
+		if town.file.get_file().get_basename() == plan:
+			return town
+	return null
+
+
+func on_sea_ice(at: Vector3) -> bool:
+	return vegetation.is_sea_ice and data.forest_at(at.x, at.z) > 0.5
 
 
 func is_home() -> bool:

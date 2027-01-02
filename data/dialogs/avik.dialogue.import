@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c7jvhp774x4on"
+path="res://.godot/imported/avik.dialogue-8ca0dd20d662c84801b3bc88175e064b.tres"
+
+[deps]
+
+source_file="res://data/dialogs/avik.dialogue"
+dest_files=["res://.godot/imported/avik.dialogue-8ca0dd20d662c84801b3bc88175e064b.tres"]
+
+[params]
+
+defaults=true

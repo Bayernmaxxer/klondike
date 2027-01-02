@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cl85x0qrlagop"
+path="res://.godot/imported/kunak.dialogue-238e67cd8f06cf4295b9a86dd9e75b7a.tres"
+
+[deps]
+
+source_file="res://data/dialogs/kunak.dialogue"
+dest_files=["res://.godot/imported/kunak.dialogue-238e67cd8f06cf4295b9a86dd9e75b7a.tres"]
+
+[params]
+
+defaults=true

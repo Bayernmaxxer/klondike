@@ -1,0 +1,28 @@
+~ start
+if talk.first()
+	Kunak: Du bist mit Hunden gekommen und nicht mit einem Schiff. Das ist ein guter Anfang. Ich bin Kunak.
+else
+	Kunak: {{talk.greeting()}} Der Wind dreht. Hast du es gemerkt?
+=> menu
+
+~ menu
+- Wo bin ich hier?
+	Kunak: Auf Qikiqtaruk. Das heißt einfach Insel. Die Seeleute sagen Herschel, nach einem Mann, der nie hier war.
+	Kunak: Wir sind Inuvialuit. Meine Leute jagen hier, seit es Geschichten gibt.
+	=> menu
+- Wo finde ich Karibus?
+	Kunak: Auf der Tundra, im Nordwesten. Kein Baum verdeckt dich. Geh gegen den Wind und geh langsam, dann denken sie, du bist ein Stein mit Hunger.
+	Kunak: Es sind weniger als früher. Die Schiffe essen viel. Nimm, was du brauchst, nicht, was du tragen kannst.
+	=> menu
+- Wie komme ich sicher über das Eis?
+	Kunak: Weißes Eis trägt. Schwarzes Wasser nicht, das merkst du schnell. Im Osten ist eine offene Rinne, halt die Hunde davor an.
+	Kunak: Wo sich die Schollen stapeln, suchst du die Lücke. Es gibt immer eine.
+	=> menu
+- Was denkst du über die Walfänger?
+	Kunak: Manche sind Freunde. Manche haben Schnaps gebracht und Krankheiten. Beides hat mehr von uns geholt als jeder Winter.
+	Kunak: Ich handle mit ihnen. Ich vergesse dabei nur nichts.
+	=> menu
+- Hast du etwas Besonderes gesehen? [if talk.has_hint() /]
+	Kunak: {{talk.hint()}}
+	=> menu
+- Gute Jagd. => END

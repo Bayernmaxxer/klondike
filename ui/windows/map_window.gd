@@ -94,7 +94,7 @@ func _draw_marks(ink: Control) -> void:
 				ink.draw_polyline(shape + PackedVector2Array([shape[0]]), INK, 1.6, true)
 			"horse":
 				ink.draw_arc(at, 5.5, -0.6 + PI, TAU + 0.6, 16, Color(0.42, 0.22, 0.10), 3.5, true)
-			"canoe":
+			"canoe", "sled":
 				ink.draw_arc(at - Vector2(0, 5), 9.0, 0.5, PI - 0.5, 12, Color(0.42, 0.22, 0.10), 3.5, true)
 			"player":
 				var turn: float = item["turn"]

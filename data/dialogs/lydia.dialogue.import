@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bcu35bhvthpvb"
+path="res://.godot/imported/lydia.dialogue-979dd8d1aa1c267a62417396f69b804e.tres"
+
+[deps]
+
+source_file="res://data/dialogs/lydia.dialogue"
+dest_files=["res://.godot/imported/lydia.dialogue-979dd8d1aa1c267a62417396f69b804e.tres"]
+
+[params]
+
+defaults=true

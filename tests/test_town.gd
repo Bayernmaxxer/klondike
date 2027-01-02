@@ -33,6 +33,9 @@ func test_all_residents_have_valid_places_and_dialogues() -> void:
 	people = JSON.parse_string(FileAccess.get_file_as_string("res://data/npcs/trochek.json"))
 	assert_eq(people.size(), 4)
 	_check_people(people, JSON.parse_string(FileAccess.get_file_as_string("res://data/town/trochek.json")))
+	people = JSON.parse_string(FileAccess.get_file_as_string("res://data/npcs/pauline.json"))
+	assert_eq(people.size(), 6)
+	_check_people(people, JSON.parse_string(FileAccess.get_file_as_string("res://data/town/pauline.json")))
 
 
 func _check_people(people: Dictionary, plan: Dictionary) -> void:
@@ -53,13 +56,18 @@ func test_every_dialogue_can_be_played_to_the_end() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 11
 	var files := Array(DirAccess.get_files_at(FOLDER)).filter(func(name: String) -> bool: return name.ends_with(".dialogue"))
-	assert_eq(files.size(), 30)
+	assert_eq(files.size(), 36)
 	for file: String in files:
 		var resource: DialogueResource = load(FOLDER + file)
 		var ended := 0
 		for round_number in 12:
 			before_each()
-			state.cents = random.randi_range(0, 3000)
+			state.cents = random.randi_range(0, 12000)
+			if random.randf() < 0.5:
+				state.sled = {"energy": 100.0}
+			if random.randf() < 0.3:
+				state.backpack.add("meat", 6)
+				state.backpack.add("medicine")
 			state.fine = [0, 500].pick_random()
 			state.flags["silas"] = ["", "robbed", "reported"].pick_random()
 			state.flags["lund"] = ["", "helped", "left", "thanked"].pick_random()

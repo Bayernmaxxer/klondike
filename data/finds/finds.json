@@ -43,5 +43,8 @@
 		"action": "Einen Stein dazulegen", "after": "Von hier oben prägst du dir den Weg auf beiden Seiten ein.", "reveal": 420.0},
 	"treasure": {"title": "Unter den Steinen", "at": [-250, -760], "place": "flat", "prop": "treasure", "needs_map": true,
 		"text": "Drei Stücke Papier, ein Ort. Die Steine liegen genau so, wie er sie gezeichnet hat.",
-		"action": "Graben", "after": "Eine Kiste, schwer wie ein Versprechen. Er ist nie zurückgekommen, um sie zu holen.", "gold": 62.0, "cents": 1200, "tool": "shovel"}
+		"action": "Graben", "after": "Eine Kiste, schwer wie ein Versprechen. Er ist nie zurückgekommen, um sie zu holen.", "gold": 62.0, "cents": 1200, "tool": "shovel"},
+	"crushed_boat": {"title": "Vom Eis geholt", "at": [300, 690], "place": "flat", "prop": "boat", "tilt": 0.32, "region": "north", "text": "Ein Walboot, hochkant zwischen die Schollen gedrückt. Das Meer hat es nicht versenkt. Es hat es einfach zugemacht.", "action": "Den Kasten im Bug öffnen", "after": "Zwanzig Patronen, trocken in Wachspapier. Jemand war vorsichtig, nur nicht vorsichtig genug.", "item": "cartridges", "count": 20},
+	"whaler_graves": {"title": "Bretter im Wind", "at": [-150, -60], "place": "flat", "prop": "grave", "region": "north", "text": "Ein Kreuz aus Schiffsplanken, ein zweites daneben, und noch eines. Männer aus warmen Ländern, in einer Erde, die nie auftaut.", "action": "Den Hut abnehmen", "after": "Achttausend Kilometer bis nach Hause. Ich bleibe einen Moment, damit es jemand tut."},
+	"north_tusk": {"title": "Was die Küste freigibt", "at": [-60, -170], "place": "flat", "prop": "mammoth", "region": "north", "text": "Die Küste bröckelt, und aus dem alten Eis darunter ragen Stoßzähne. Kunak sagt, das Land räumt manchmal seine Taschen aus.", "action": "Lose Splitter aufsammeln", "after": "Drei Stücke Elfenbein. Den Rest soll das Land behalten.", "item": "ivory", "count": 3}
 }

@@ -119,8 +119,7 @@ func test_shops_close_at_night_but_the_saloon_stays_open() -> void:
 func test_houses_stand_on_open_dry_ground() -> void:
 	for id: String in Interiors.houses():
 		var info: Dictionary = Interiors.houses()[id]
-		var folder := "creek" if info["region"] == "klondike" else "chilkoot"
-		var data := RegionData.load_from("res://world/regions/%s/data" % folder)
+		var data := RegionData.load_from(RegionStore.info(info["region"])["data"])
 		var low := INF
 		var high := -INF
 		for x in [-5.0, 0.0, 5.0]:

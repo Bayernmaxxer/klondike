@@ -34,6 +34,8 @@ var aim_yaw := NAN
 var horse: Horse
 ## Das Kanu unter der Figur oder null.
 var canoe: Canoe
+## Das Hundegespann vor der Figur oder null.
+var sled: DogSled
 ## Will gerade vorwärts, für den Paddelschlag.
 var wants_to_paddle := false
 ## Blickrichtung des Pferdes oder Kanus.
@@ -53,7 +55,7 @@ func _ready() -> void:
 
 ## Für die Füße: Geländehöhe, auf Brücken, Decks und im Stollen dagegen eben.
 func _ground_below(x: float, z: float) -> float:
-	if region.underground or horse or canoe:
+	if region.underground or horse or canoe or sled:
 		return 0.0
 	if absf(region.data.height_at(global_position.x, global_position.z) - global_position.y) > 0.5:
 		return 0.0
@@ -85,6 +87,19 @@ func board(new_canoe: Canoe) -> void:
 	velocity = Vector3.ZERO
 
 
+func board_sled(new_sled: DogSled) -> void:
+	sled = new_sled
+	heading = sled.rotation.y
+	model.set_pose("mush")
+	(($Shape as CollisionShape3D).shape as CapsuleShape3D).radius = 0.4
+	velocity = Vector3.ZERO
+
+
+func leave_sled() -> void:
+	sled = null
+	dismount()
+
+
 func disembark() -> void:
 	canoe = null
 	wants_to_paddle = false
@@ -112,6 +127,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if canoe:
 		_paddle(direction.limit_length(1.0), run, delta)
+		return
+	if sled:
+		_mush(direction.limit_length(1.0), run, delta)
 		return
 	if horse:
 		_ride(direction.limit_length(1.0), run, delta)
@@ -222,6 +240,43 @@ func _ride(direction: Vector3, run: bool, delta: float) -> void:
 	model.global_position += seat - model.bone_transform("Hips").origin
 
 
+## Hundeschlitten: Die Hunde ziehen, er gleitet lange aus und lenkt nur in Fahrt. Gegen die Fahrtrichtung bremst.
+func _mush(direction: Vector3, run: bool, delta: float) -> void:
+	var now := ground_speed()
+	var goal := 0.0
+	var change := 1.5
+	if direction.length_squared() > 0.01:
+		var angle := wrapf(atan2(direction.x, direction.z) - heading, -PI, PI)
+		if absf(angle) > 2.35 and now > 0.6:
+			change = 6.5
+		else:
+			var grip := smoothstep(0.0, 2.5, maxf(now, 0.9)) * lerpf(1.25, 0.62, clampf(now / DogTeam.GALLOP, 0.0, 1.0))
+			heading = wrapf(rotate_toward(heading, heading + angle, grip * delta), -PI, PI)
+			goal = sled.pace(run, Vector3(sin(heading), 0, cos(heading))) * lerpf(1.0, 0.45, smoothstep(0.6, 2.2, absf(angle)))
+			change = 3.0 if goal > now else 1.5
+	var ahead := Vector3(sin(heading), 0, cos(heading))
+	if _is_blocked(ahead, 4.2, 0.75):
+		goal = 0.0
+		change = 12.0
+		# Vor einem Hindernis lässt sich das Gespann auf der Stelle herumführen.
+		if direction.length_squared() > 0.01:
+			heading = wrapf(rotate_toward(heading, atan2(direction.x, direction.z), 1.1 * delta), -PI, PI)
+			ahead = Vector3(sin(heading), 0, cos(heading))
+	now = move_toward(now, goal, change * delta)
+	var flat := ahead * now
+	var front := global_position + ahead * 4.0
+	if region.data.water_depth_at(front.x, front.z) > 0.12:
+		flat = Vector3.ZERO
+	velocity = Vector3(flat.x, velocity.y - GRAVITY * delta, flat.z)
+	move_and_slide()
+	_keep_in_bounds()
+	model.rotation.y = heading
+	model.advance(0.0, delta)
+	model.position.y = sink() + 0.11
+	model.grip("L", sled.handle(1.0))
+	model.grip("R", sled.handle(-1.0))
+
+
 ## Paddeln: träge in der Kurve, gleitet aus, und der Fluss schiebt ein wenig mit.
 func _paddle(direction: Vector3, run: bool, delta: float) -> void:
 	wants_to_paddle = direction.length_squared() > 0.01
@@ -261,9 +316,9 @@ func _keep_afloat(flat: Vector3) -> Vector3:
 
 
 ## Der Pferdekopf ragt weit vor die Figur.
-func _is_blocked(ahead: Vector3) -> bool:
-	var from := global_position + Vector3.UP * 1.1
-	var ray := PhysicsRayQueryParameters3D.create(from, from + ahead * 1.5)
+func _is_blocked(ahead: Vector3, reach := 1.5, height := 1.1) -> bool:
+	var from := global_position + Vector3.UP * height
+	var ray := PhysicsRayQueryParameters3D.create(from, from + ahead * reach)
 	ray.exclude = [get_rid()]
 	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 

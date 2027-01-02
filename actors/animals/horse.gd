@@ -57,6 +57,7 @@ func buy() -> void:
 func mount() -> void:
 	var player := region.player
 	is_ridden = true
+	state.flags["mount"] = "horse"
 	is_coming = false
 	_body.process_mode = Node.PROCESS_MODE_DISABLED
 	player.global_position = Vector3(global_position.x, player.global_position.y, global_position.z)

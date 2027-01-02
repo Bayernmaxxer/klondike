@@ -21,6 +21,18 @@ else
 		do talk.journey("chilkoot", 1500)
 		=> END
 	- Später vielleicht. => menu
+- Und die Hunde neben deinem Haus? [if not talk.has_sled() /]
+	Samuel: Sechs Stück, mit Schlitten und Geschirr. {{talk.sled_price()}}. Damit brauchst du keinen Ferris mehr. Damit kommst du sogar in den hohen Norden, ans Eismeer.
+	Samuel: Viel Geld, ich weiß. Aber ein Pferd erfriert da oben. Diese hier fangen dann erst an zu lachen.
+	- Abgemacht. Hier ist das Geld. [if talk.can_pay(9000) /]
+		do talk.buy_sled()
+		Samuel: Die vordere Linke heißt Rike, auf sie kommt es an. Trockenfisch gibt es bei Caldwell. Und geh hin und sag Hallo, bevor du Befehle gibst.
+		=> menu
+	- So viel habe ich nicht. => menu
+- Wie fahre ich mit den Hunden? [if talk.has_sled() /]
+	Samuel: Hinten auf die Kufen. Auf Eis und in der alten Spur fliegen sie, im Tiefschnee arbeiten sie. Zieh nach hinten, wenn du bremsen willst, und zwar früher, als du denkst.
+	Samuel: Galopp macht müde. Ruh sie aus oder gib ihnen Fisch. Und am Schlitten kannst du eine weite Reise planen.
+	=> menu
 - Ist das Pferd da drüben zu haben? [if not talk.has_horse() /]
 	Samuel: Der Braune? Ein gutes Tier, geht auch im tiefen Schnee. {{talk.horse_price()}}, mit Sattel.
 	- Abgemacht. Hier ist das Geld. [if talk.can_pay(4000) /]

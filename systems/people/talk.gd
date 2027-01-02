@@ -8,6 +8,7 @@ var shop_requested := Callable()
 var ride_requested := Callable()
 var horse_bought := Callable()
 var canoe_taken := Callable()
+var sled_bought := Callable()
 var journey_requested := Callable()
 ## Liefert einen Hinweis auf den nächsten unentdeckten Ort oder "".
 var hint_source := Callable()
@@ -337,6 +338,13 @@ func give(item: String) -> bool:
 	return true
 
 
+func give_many(item: String, count: int) -> bool:
+	if not state.backpack.add(item, count):
+		return false
+	_tell("Erhalten: %d × %s" % [count, Backpack.info(item)["name"]])
+	return true
+
+
 func news() -> String:
 	return state.demand.event()["text"]
 
@@ -367,6 +375,35 @@ func buy_horse() -> void:
 		if horse_bought.is_valid():
 			horse_bought.call()
 		_tell("Du hast jetzt ein Pferd. Mit H rufst du es.")
+
+
+func has_sled() -> bool:
+	return not state.sled.is_empty()
+
+
+func sled_price() -> String:
+	return Market.money(DogSled.PRICE)
+
+
+func buy_sled() -> void:
+	if not has_sled() and pay(DogSled.PRICE):
+		state.sled = {"energy": 100.0}
+		if sled_bought.is_valid():
+			sled_bought.call()
+		_tell("Das Gespann gehört dir. Mit H rufst du es.")
+
+
+## Sekunden des letzten Rennens bei Taktuk.
+func race_seconds() -> int:
+	return int(state.flags.get("race_time", "999"))
+
+
+func race_text() -> String:
+	return "%d:%02d" % [race_seconds() / 60, race_seconds() % 60]
+
+
+func race_won() -> bool:
+	return race_seconds() <= int(NorthWorld.PAR_SECONDS)
 
 
 func has_canoe() -> bool:

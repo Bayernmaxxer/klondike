@@ -123,7 +123,19 @@ func building_ids() -> Array:
 func door_of(id: String) -> Vector3:
 	var model: String = _places[id]["kind"]
 	var node: Node3D = _places[id]["node"]
+	if _places[id]["model"].has("door"):
+		var at: Array = _places[id]["model"]["door"]
+		return node.to_global(Vector3(at[0], at[1], at[2]))
 	return node.to_global(Vector3({"office": -1.1, "cabin": -0.75}.get(model, 0.0), 0, _places[id]["model"]["half_z"] + 0.9))
+
+
+## Wohin man beim Hinausgehen tritt.
+func exit_of(id: String) -> Vector3:
+	var node: Node3D = _places[id]["node"]
+	if _places[id]["model"].has("exit"):
+		var at: Array = _places[id]["model"]["exit"]
+		return node.to_global(Vector3(at[0], at[1], at[2]))
+	return door_of(id) + node.global_basis.z * 1.2
 
 
 ## Dieses Haus kann man betreten. `options` liefert die Handlungen an der Tür.
@@ -140,6 +152,15 @@ func _ground(x: float, z: float) -> float:
 
 func _add_building(item: Dictionary) -> void:
 	var model: Dictionary = _plan["models"][item["model"]]
+	if model.get("bare", false):
+		# Nur ein Ort, das Modell steht schon woanders, etwa ein Schiff.
+		var anchor := Node3D.new()
+		anchor.name = String(item["id"]).to_pascal_case()
+		anchor.position = Vector3(item["x"], _ground(item["x"], item["z"]), item["z"])
+		anchor.rotation.y = deg_to_rad(item.get("turn", 0.0))
+		add_child(anchor)
+		_places[item["id"]] = {"node": anchor, "model": model, "kind": item["model"]}
+		return
 	var half := Vector2(model["half_x"], model["half_z"])
 	var out: float = _plan.get("street_half", STREET_HALF) + model["porch"] + half.y
 	var node := Node3D.new()
@@ -175,6 +196,9 @@ func _add_building(item: Dictionary) -> void:
 		Props.block(node, Vector3(0.4, 0.45, -0.3), Vector3(0.6, 0.9, 0.5))
 		var glow := _lamp(node, Vector3(-1.9, 1.6, -1.2), 6.0)
 		glow.light_color = Color(1.0, 0.42, 0.14)
+	elif model.has("blocks"):
+		for part: Array in model["blocks"]:
+			Props.block(node, Vector3(part[0], part[1], part[2]), Vector3(part[3], part[4], part[5]))
 	else:
 		Props.block(node, Vector3(0, model["height"] / 2.0 - 0.3, 0), Vector3(half.x * 2, model["height"] + 0.6, half.y * 2))
 	if model["porch"] > 0.0:

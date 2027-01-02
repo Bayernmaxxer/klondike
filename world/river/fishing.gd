@@ -14,6 +14,8 @@ const MIN_DEPTH := 0.45
 const RIVER_DEPTH := 1.5
 const CAST := [3.5, 4.5, 5.5]
 
+## Löcher im Eis, in denen man auch ohne offenes Wasser angeln kann.
+var holes: Array[Vector3] = []
 var run: FishRun
 
 var _region: CreekRegion
@@ -47,12 +49,15 @@ func is_busy() -> bool:
 func options() -> Array[Dictionary]:
 	if not _state.backpack.has("fishing_line") or _region.underground or not find_water().is_finite():
 		return []
-	return [{"text": "Angeln", "call": start}]
+	return [{"text": "Angeln" if holes.is_empty() else "Im Eis angeln", "call": start}]
 
 
 ## Tiefes Wasser in Wurfweite, am liebsten in Blickrichtung. INF, wenn es keines gibt.
 func find_water() -> Vector3:
 	var here := _region.player.global_position
+	for hole in holes:
+		if Vector2(hole.x - here.x, hole.z - here.z).length() < 2.6:
+			return hole
 	var facing := _region.player.model.global_rotation.y
 	for turn: float in [0.0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9, 2.5, -2.5, PI]:
 		for reach: float in CAST:
@@ -71,7 +76,7 @@ func start() -> void:
 		return
 	var river := _region.data.water_depth_at(_spot.x, _spot.z) > RIVER_DEPTH
 	var sun := _state.clock.sun()
-	run = FishRun.new(_random, river, caught_today(), 1.0 - smoothstep(0.05, 0.35, absf(sun)))
+	run = FishRun.new(_random, river, caught_today(), 1.0 - smoothstep(0.05, 0.35, absf(sun)), _region.vegetation.is_sea_ice)
 	_phase = -1
 	var player := _region.player
 	player.work_facing = atan2(_spot.x - player.global_position.x, _spot.z - player.global_position.z)

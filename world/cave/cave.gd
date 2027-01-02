@@ -146,7 +146,7 @@ func _open_chest() -> void:
 
 
 func _pass(entering: bool) -> void:
-	if _busy or region.player.horse:
+	if _busy or region.player.horse or region.player.sled:
 		return
 	_busy = true
 	fade.call(func() -> void:

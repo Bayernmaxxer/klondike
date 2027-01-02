@@ -18,6 +18,7 @@ var region: CreekRegion
 var sites: Array[ClaimSite] = []
 var interactables: Array[Interactable] = []
 
+var _dumps: Array[Interactable] = []
 var _seen := 0.0
 var _digging := 0.0
 var _site: ClaimSite
@@ -40,10 +41,16 @@ func setup(new_region: CreekRegion, new_state: GameState) -> void:
 		interactables.append(Interactable.new(site.shaft_place(), 2.6, _shaft_options.bind(site)))
 		var dump := Interactable.new(site.dump_place(), 3.0, _dump_options.bind(site))
 		interactables.append(dump)
-		state.claims.changed.connect(func() -> void:
-			site.refresh()
-			dump.position = site.dump_place())
+		_dumps.append(dump)
+	# Kein Lambda: Der Spielstand überlebt die Region, eine Methode trennt sich beim Abreisen von selbst.
+	state.claims.changed.connect(_refresh_sites)
 	state.claims.message.connect(message.emit)
+
+
+func _refresh_sites() -> void:
+	for i in sites.size():
+		sites[i].refresh()
+		_dumps[i].position = sites[i].dump_place()
 
 
 func is_busy() -> bool:

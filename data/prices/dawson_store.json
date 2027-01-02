@@ -1,8 +1,9 @@
 {
 	"gold_cents_per_ounce": 1600,
 	"sell_share": 0.5,
-	"wanted": {"hide": 380, "wolf_pelt": 550, "hare_fur": 45, "meat": 30, "grayling": 20, "whitefish": 40, "pike": 95, "ivory": 420, "antler": 350},
+	"wanted": {"hide": 380, "fox_fur": 620, "char": 55, "wolf_pelt": 550, "hare_fur": 45, "meat": 30, "grayling": 20, "whitefish": 40, "pike": 95, "ivory": 420, "antler": 350},
 	"goods": {
+		"dried_fish": 10,
 		"bread": 50,
 		"fishing_line": 65,
 		"beans": 30,

@@ -1,0 +1,35 @@
+~ start
+if talk.at("cough", 0)
+	Crane: Ja? Mach es kurz, mir friert der Bart an den Kragen.
+	- Aviks Enkelin ist krank. Sie braucht Medizin aus Ihrer Kiste.
+		Crane: Diese Kiste muss für vierzig Mann bis Juli reichen.
+		- Ihre Stiefel sind von Avik.
+			Crane: Meine … ja. Ja, das sind sie. Und meine Zehen damit auch.
+		- Der Husten kam mit Ihren Schiffen.
+			Crane: Das weiß ich. Glaub nicht, dass ich das nicht weiß. Ich habe die Gräber gesehen.
+		if talk.give("medicine")
+			Crane: Nimm. Dreimal am Tag einen Löffel. Und sag Avik … sag ihr einfach, dreimal am Tag.
+			do talk.advance("cough")
+		else
+			Crane: Dein Rucksack ist voll. Mach Platz und komm wieder, dann gebe ich dir die Flasche.
+elif talk.first()
+	Crane: Josiah Crane, Kapitän der Ellen Marsh. Sie fährt ausgezeichnet, nur gerade nicht.
+else
+	Crane: {{talk.greeting()}} Das Schiff steht noch da, wo es gestern stand. Ich habe nachgesehen.
+=> menu
+
+~ menu
+- Warum liegt Ihr Schiff im Eis?
+	Crane: Weil der Sommer hier sechs Wochen hat. Wer erst im Juli herkommt, fährt im September ohne Wal nach Hause. Also bleiben wir über den Winter und sind im Sommer die Ersten.
+	Crane: Ringsum Schnee bis an die Reling, oben ein Dach aus Brettern. Es ist fast gemütlich, wenn man vorher woanders nicht glücklich war.
+	=> menu
+- Lohnt sich der Walfang noch?
+	Crane: Jedes Jahr fahren wir weiter und finden weniger. Alles für Korsettstangen und Peitschen. Wenn den Damen etwas anderes einfällt, liegen wir hier umsonst.
+	=> menu
+- Was haben die Schiffe den Leuten hier gebracht?
+	Crane: Mehl, Gewehre, Arbeit. Und Masern und Rum. Ich habe den Rum auf meinem Schiff verboten. Das kam ungefähr fünf Jahre zu spät.
+	=> menu
+- Darf ich an Bord?
+	Crane: Die Rampe hinauf, Tür unter dem Dach. Füße abklopfen. Meine Frau merkt alles.
+	=> menu
+- Guten Tag, Kapitän. => END

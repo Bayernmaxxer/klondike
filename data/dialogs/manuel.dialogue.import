@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cenobnmpam1hy"
+path="res://.godot/imported/manuel.dialogue-9e0af96f72b1281d624fbe12d3c23b5a.tres"
+
+[deps]
+
+source_file="res://data/dialogs/manuel.dialogue"
+dest_files=["res://.godot/imported/manuel.dialogue-9e0af96f72b1281d624fbe12d3c23b5a.tres"]
+
+[params]
+
+defaults=true

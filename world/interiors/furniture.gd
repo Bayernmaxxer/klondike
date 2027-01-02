@@ -40,6 +40,19 @@ static func add(room: Node3D, thing: Array) -> void:
 			box(node, Vector3(0, 0.012, 0), Vector3(length, 0.02, length * 0.62), "Cloth#7a2f28")
 			box(node, Vector3(0, 0.02, 0), Vector3(length - 0.3, 0.02, length * 0.62 - 0.3), "Cloth#a98a55")
 			box(node, Vector3(0, 0.028, 0), Vector3(length - 0.42, 0.02, length * 0.62 - 0.42), "Cloth#5e2a28")
+		"platform":
+			# Schlafplatz: Bretter auf Treibholz, darauf Felle
+			box(node, Vector3(0, 0.2, 0), Vector3(length, 0.4, 1.4), "Driftwood")
+			for i in int(length / 0.9):
+				box(node, Vector3(-length / 2.0 + 0.5 + i * 0.9, 0.43, 0.04 * (i % 3) - 0.04), Vector3(0.95, 0.07, 1.34), "Hide" if i % 2 == 0 else "Cloth#8d7a62", 0.07 * (i % 3 - 1))
+			box(node, Vector3(-length / 2.0 + 0.35, 0.53, -0.4), Vector3(0.5, 0.16, 0.34), "Hide", 0.2)
+			solid = Vector3(length, 0.6, 1.4)
+		"oil_lamp":
+			box(node, Vector3(0, 0.25, 0), Vector3(0.36, 0.5, 0.3), "Driftwood")
+			box(node, Vector3(0, 0.53, 0), Vector3(0.52, 0.07, 0.26), "Stone")
+			for i in 5:
+				box(node, Vector3(-0.18 + i * 0.09, 0.59, 0.09), Vector3(0.05, 0.05, 0.02), "Embers")
+			_glow(node, Vector3(0, 0.85, 0.35), 4.6)
 		"line":
 			_laundry(node, length)
 		"loaves":

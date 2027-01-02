@@ -1,0 +1,47 @@
+~ start
+if talk.ready("cough")
+	Avik: Du hast sie. Gib her, und komm aus dem Wind.
+	do talk.take("medicine", 1)
+	Avik: Meine Enkelin hustet seit zwölf Nächten. Ich habe die Nächte gezählt, weil ich nicht schlafen konnte.
+	Avik: Nimm diese Fäustlinge. Nein sagen hilft nicht, ich bin älter als du.
+	if not talk.give("mittens")
+		Avik: Dein Rucksack ist voll? Dann nimm wenigstens das hier. Ein Seemann gab es mir für Stiefel.
+		do talk.earn(300)
+	do talk.finish("cough")
+elif talk.first()
+	Avik: Zeig deine Ärmel. Wolle. Sie lassen euch mit Wolle hierher. Ich bin Avik, ich nähe.
+else
+	Avik: {{talk.greeting()}} Noch alle Finger? Gut. Zeig trotzdem.
+=> menu
+
+~ menu
+- Nähst du mir etwas Warmes? (Fellparka, 18,00 $) [if not talk.has("parka") and talk.can_pay(1800) /]
+	if talk.buy("parka", 1800)
+		Avik: Karibu, zwei Lagen, Haar nach innen und Haar nach außen. Die Naht hält länger als du.
+	else
+		Avik: Dein Rucksack ist voll. Leg etwas weg, das dich nicht warm hält. Also fast alles.
+	=> menu
+- Du siehst müde aus. Ist jemand krank? [if talk.is_open("cough") /]
+	Avik: Meine Enkelin. Ein Husten, den es hier früher nicht gab. Er kam mit den Schiffen, wie so vieles. Wir haben schon zu viele daran verloren.
+	Avik: Der Kapitän hat eine Kiste mit Medizin. Ich gehe nicht betteln. Aber du könntest fragen.
+	- Ich frage ihn.
+		do talk.start("cough")
+		Avik: Sag ihm, von wem seine Stiefel sind. Das hilft beim Erinnern.
+	- Gerade geht es nicht.
+		Avik: Dann geht es gerade nicht.
+	=> menu
+- Wie geht es deiner Enkelin? [if talk.is_done("cough") /]
+	Avik: Sie hustet weniger und redet mehr. Beides die ganze Nacht. Es ist wunderbar.
+	=> menu
+- Wie ist euer Haus gebaut?
+	Avik: Treibholz aus dem großen Fluss, darüber Erde und Gras, darüber Schnee. Der Gang liegt tief, damit die Kälte draußen sitzen bleibt.
+	Avik: Drinnen schlafen drei Familien. Da friert keiner, da hat auch keiner seine Ruhe.
+	=> menu
+- Arbeitest du auch für die Schiffe?
+	Avik: Jeden Winter. Wir nähen ihre Kleidung und jagen ihr Fleisch. Dann schreiben sie nach Hause, wie tapfer sie überwintert haben.
+	=> menu
+- Darf ich mich aufwärmen? [if talk.is_cold() /]
+	do talk.warm_up()
+	Avik: Setz dich. Stiefel aus. So, jetzt siehst du wieder aus wie ein Mensch.
+	=> menu
+- Leb wohl, Avik. => END

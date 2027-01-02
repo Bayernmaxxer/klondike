@@ -34,6 +34,13 @@ func setup(region: CreekRegion, state: GameState) -> void:
 			return [{"text": "Die Glocke läuten", "call": _ring}] if _bell_wait <= 0.0 else [])]
 
 
+## Hoher Norden: kein Fluss und kein Dampfer, nur das Angeln im Eis.
+func setup_ice(region: CreekRegion, state: GameState) -> void:
+	_region = region
+	add_child(fishing)
+	fishing.setup(region, state)
+
+
 func is_busy() -> bool:
 	return fishing.is_busy()
 

@@ -1,13 +1,17 @@
 extends GutTest
-## Gemeinsamer Aufbau für die Tests am Chilkoot-Pass.
+## Gemeinsamer Aufbau für die Tests in anderen Regionen, hier am Chilkoot-Pass.
 
 var game: Game
+
+
+func prepare(state: GameState) -> void:
+	state.move_to("chilkoot")
 
 
 func before_all() -> void:
 	SaveManager.folder = "user://test_" + get_script().resource_path.get_file().get_basename()
 	SaveManager.start_new(1)
-	SaveManager.state.move_to("chilkoot")
+	prepare(SaveManager.state)
 	game = load("res://ui/game.tscn").instantiate()
 	add_child(game)
 	if not game.region or not game.region.is_built:

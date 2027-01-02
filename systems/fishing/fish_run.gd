@@ -6,9 +6,10 @@ enum { WAIT, BITE, FIGHT, LANDED, LOST }
 
 ## share: Anteil je Gewässer, pull: wie stark der Fisch zieht, tire: wie schnell er müde wird.
 const KINDS := {
-	"grayling": {"pull": 0.55, "tire": 0.30, "creek": 1.0, "river": 0.30},
-	"whitefish": {"pull": 0.75, "tire": 0.20, "creek": 0.12, "river": 0.50},
-	"pike": {"pull": 1.05, "tire": 0.13, "creek": 0.0, "river": 0.20},
+	"grayling": {"pull": 0.55, "tire": 0.30, "creek": 1.0, "river": 0.30, "sea": 0.0},
+	"whitefish": {"pull": 0.75, "tire": 0.20, "creek": 0.12, "river": 0.50, "sea": 0.35},
+	"pike": {"pull": 1.05, "tire": 0.13, "creek": 0.0, "river": 0.20, "sea": 0.0},
+	"char": {"pull": 0.85, "tire": 0.18, "creek": 0.0, "river": 0.0, "sea": 1.0},
 }
 const BITE_SECONDS := 1.1
 ## Ab so vielen Fischen am Tag wird das Warten spürbar länger.
@@ -31,10 +32,10 @@ var _patience := 1.0
 
 
 ## caught: Fische, die heute schon gefangen wurden. twilight: 0 bis 1, in der Dämmerung beißen sie besser.
-func _init(random: RandomNumberGenerator, river: bool, caught: int, twilight: float) -> void:
+func _init(random: RandomNumberGenerator, river: bool, caught: int, twilight: float, sea := false) -> void:
 	_random = random
 	var roll := random.randf()
-	var place := "river" if river else "creek"
+	var place := "sea" if sea else "river" if river else "creek"
 	var total := 0.0
 	for id: String in KINDS:
 		total += KINDS[id][place]
@@ -43,7 +44,7 @@ func _init(random: RandomNumberGenerator, river: bool, caught: int, twilight: fl
 		if roll <= 0.0 and kind.is_empty():
 			kind = id
 	if kind.is_empty():
-		kind = "grayling"
+		kind = "char" if sea else "grayling"
 	_patience = (1.0 + maxf(0.0, caught - DAILY + 1) * 0.8) * lerpf(1.0, 0.6, twilight)
 	_wait()
 

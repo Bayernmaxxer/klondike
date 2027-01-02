@@ -80,6 +80,12 @@ async function main() {
     await page.waitForTimeout(2000);
     await page.screenshot({ path: SHOT.replace(".png", "_pass.png") });
     if (fetched.length !== 7) problems.push(`${fetched.length} statt 7 Landschaftsdateien geladen`);
+    // Und weiter in den hohen Norden.
+    await page.evaluate(() => window.klondikeJourney("north"));
+    await until("KLONDIKE_WORLD_READY", 90, 3);
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: SHOT.replace(".png", "_north.png") });
+    if (fetched.length !== 14) problems.push(`${fetched.length} statt 14 Landschaftsdateien geladen`);
     // Neue Version: U speichert und lädt die Seite neu.
     await page.keyboard.press("u");
     await until("KLONDIKE_READY", 60, 2);

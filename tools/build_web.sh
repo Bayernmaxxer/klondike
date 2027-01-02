@@ -23,9 +23,11 @@ test -s build/web/index.pck
 cp data/news.json build/web/version.json
 
 # Weitere Regionen lädt das Spiel erst bei der ersten Reise nach, siehe core/region_store.gd.
-mkdir -p build/web/regions/chilkoot
-cp world/regions/chilkoot/data/*.z build/web/regions/chilkoot/
-echo "Nachgeladen: Chilkoot $(du -sk build/web/regions/chilkoot | cut -f1) KB"
+for region in chilkoot north; do
+  mkdir -p "build/web/regions/$region"
+  cp world/regions/$region/data/*.z "build/web/regions/$region/"
+  echo "Nachgeladen: $region $(du -sk "build/web/regions/$region" | cut -f1) KB"
+done
 
 total=0
 while IFS= read -r -d '' file; do

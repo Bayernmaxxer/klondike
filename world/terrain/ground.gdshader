@@ -10,6 +10,7 @@ uniform bool use_normal_maps = true;
 uniform float half_cells = 96.0;
 uniform float snow_line = 130.0;
 uniform float winter = 0.0;
+uniform float sea_ice = 0.0; // 1: Der Waldkanal trägt blankes Meereis.
 uniform vec2 patch_center = vec2(0.0);
 uniform float patch_radius = 0.0;
 
@@ -43,6 +44,8 @@ void fragment() {
 	vec3 n = unpack_normal(mix(far_relief.rg, near_relief.rg, inside));
 	vec3 w = mix(vec3(0.0, far_relief.a, 0.35), near_ground.rgb, inside);
 	float forest = mix(far_relief.b, near_relief.b, inside);
+	float ice = smoothstep(0.35, 0.65, forest) * sea_ice;
+	forest *= 1.0 - sea_ice;
 	float away = distance(CAMERA_POSITION_WORLD, world);
 
 	float macro = texture(colors, vec3(uv * 0.013, 1.0)).g + texture(colors, vec3(uv.yx * 0.0037, 1.0)).g;
@@ -59,8 +62,18 @@ void fragment() {
 	float ew = smoothstep(0.2, 0.8, w.b + forest * 0.35 + (macro - 0.35) * 0.5);
 	float rw = smoothstep(0.3, 0.7, w.g + (dot(r, vec3(0.33)) - 0.25) * 0.6);
 	vec3 color = mix(mix(mix(g, e, ew), k, gw), r, rw);
+	// Tundra: trockenes Braun statt Wiese.
+	color = mix(color, dot(color, vec3(0.34, 0.50, 0.16)) * vec3(1.20, 0.98, 0.78), 0.85 * sea_ice);
 	color *= 0.72 + macro * 0.75;
 
+	// Meereis: dunkle, glatte Flächen mit hellen Rissen.
+	if (ice > 0.0) {
+		vec2 warp = vec2(texture(colors, vec3(uv * 0.011, 1.0)).r, texture(colors, vec3(uv.yx * 0.013, 1.0)).g) * 9.0;
+		float veins = abs(texture(colors, vec3((uv + warp * 3.0) * 0.045, 1.0)).g - 0.33);
+		float crack = 1.0 - smoothstep(0.0, 0.022 + away * 0.0004, veins);
+		vec3 blue = mix(vec3(0.10, 0.19, 0.25), vec3(0.30, 0.42, 0.50), smoothstep(0.45, 0.95, macro + (texture(colors, vec3(uv * 0.19, 1.0)).g - 0.3)));
+		color = mix(color, mix(blue, vec3(0.60, 0.68, 0.74), crack * 0.45), ice);
+	}
 	float snow = smoothstep(snow_line, snow_line + 90.0, world.y + macro * 70.0 - 20.0) * smoothstep(0.55, 0.8, n.y + macro * 0.15);
 	// Hoch oben bläst der Wind Grate und Flanken frei.
 	float high = 0.26 * smoothstep(110.0, 420.0, world.y);
@@ -73,14 +86,15 @@ void fragment() {
 	float beyond = smoothstep(1100.0, 2300.0, max(abs(uv.x), abs(uv.y)));
 	color = mix(color, vec3(0.075, 0.095, 0.085), forest * mix(0.0, 0.72, beyond) * smoothstep(0.15, 0.55, forest + macro - 0.35));
 	ALBEDO = color;
-	ROUGHNESS = mix(0.95, 0.8, gw);
-	SPECULAR = 0.25;
+	float bare = ice * (1.0 - snow);
+	ROUGHNESS = mix(mix(0.95, 0.8, gw), 0.22, bare);
+	SPECULAR = mix(0.25, 0.55, bare);
 	if (use_normal_maps) {
 		vec2 d = mix(texture(normals, vec3(uv * 0.33, 0.0)).xy, texture(normals, vec3(uv * 0.28, 1.0)).xy, ew);
 		d = mix(d, texture(normals, vec3(uv * 0.42, 2.0)).xy, gw);
 		d = mix(d, texture(normals, vec3(rock_uv * 0.11, 3.0)).xy, rw);
 		d = mix(d, texture(normals, vec3(uv * 0.35, 4.0)).xy, snow);
-		n.xz += (d * 2.0 - 1.0) * vec2(1.0, -1.0) * mix(0.8, 0.28, snow) * smoothstep(160.0, 30.0, away);
+		n.xz += (d * 2.0 - 1.0) * vec2(1.0, -1.0) * mix(0.8, 0.28, max(snow, ice)) * smoothstep(160.0, 30.0, away);
 	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n), 0.0)).xyz);
 }

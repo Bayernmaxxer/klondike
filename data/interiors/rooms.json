@@ -2,9 +2,11 @@
 	"doors": {
 		"dawson/store": "store", "dawson/saloon": "saloon", "dawson/hotel": "hotel", "dawson/bakery": "bakery", "dawson/gold": "office",
 		"dawson/doctor": "doctor", "dawson/paper": "paper", "dawson/police": "police", "dawson/laundry": "laundry", "dawson/church": "church",
-		"dawson/sawmill": "workroom", "landing/office": "office", "sheep_camp/shop": "supply", "sheep_camp/hotel": "bunks", "summit/post": "police"
+		"dawson/sawmill": "workroom", "landing/office": "office", "sheep_camp/shop": "supply", "sheep_camp/hotel": "bunks", "summit/post": "police",
+		"pauline/hotel": "community", "pauline/shop": "supply", "pauline/ship": "shipcabin",
+		"pauline/kunak": "sodhouse", "pauline/taktuk": "sodhouse", "pauline/avik": "sodhouse"
 	},
-	"always": ["saloon", "hotel", "church", "bunks"],
+	"always": ["community", "saloon", "hotel", "church", "bunks"],
 	"rooms": {
 		"store": {"size": [9, 9], "wall": "Paint#bcb2a5", "floor": "Planks", "owner": [0, -2.6, 0],
 			"things": [["counter", 0, -1.7, 0, 4.4], ["shelf", 0, -4.1, 0, 7.6], ["shelf", -4.1, -0.5, 90, 4.6], ["shelf", 4.1, -0.5, -90, 4.6], ["barrel", -2.9, 2.6, 0], ["barrel", -3.6, 2.1, 40], ["sack", -2.7, 1.7, 20],
@@ -60,6 +62,9 @@
 			"lamps": [[0.3, 0]], "bed": [-1.2, -1.4], "stove": [1.9, -1.5], "chest": [-0.6, -2.0]},
 		"lodge": {"size": [9.5, 8.5], "wall": "Wood", "floor": "Planks", "height": 3.5,
 			"things": [["bed", -3.7, -2.9, 0], ["screen", -2.6, -3.1, 90, 2.2], ["chest", -1.8, -3.7, 0], ["hearth", 1.9, -3.8, 0], ["table", 2.9, 0.4, 0], ["stool", 1.9, 0.4, 90], ["stool", 3.9, 0.4, -90], ["bench", 1.9, -1.9, 180], ["shelf", -4.35, 0.6, 90, 2.6], ["rug", 0, 0.6, 0, 3.0], ["antlers", 1.9, -3.5, 0, 0, 2.3, 0.22], ["rifle", -1.9, -4.1, 0, 0, 1.9], ["barrel", 4.1, 2.9, 0]],
-			"lamps": [[-1.4, 0.4], [2.7, 0.6]], "bed": [-3.0, -2.2], "stove": [1.9, -2.7], "chest": [-1.7, -3.0]}
+			"lamps": [[-1.4, 0.4], [2.7, 0.6]], "bed": [-3.0, -2.2], "stove": [1.9, -2.7], "chest": [-1.7, -3.0]},
+		"community": {"size": [11, 7], "wall": "Planks", "floor": "Planks", "things": [["bed", -4.6, -2.3, 0], ["bed", -2.6, -2.3, 0], ["bed", -0.6, -2.3, 0], ["table", 2.6, 0.6, 0], ["stool", 1.6, 0.6, 90], ["stool", 3.6, 0.6, -90], ["stool", 2.6, -0.4, 0], ["table", -3.2, 1.5, 20], ["stool", -4.2, 1.4, 90], ["stove", 4.6, -2.5, -45], ["shelf", 2.0, -3.2, 0, 3.0], ["barrel", 5.0, 2.7, 0], ["sack", 4.3, 2.9, 40]], "lamps": [[-2.6, 0.3], [2.6, 0.3]], "seats": [[-2.1, 1.3, -90, "stand"], [1.6, 0.6, 90, "sit"]], "guests": [{"kind": "man_heavy", "at": [3.6, 0.6, -90, "sit"], "look": {"hair": "8a5a34", "beard": 1.0, "head": "cap", "hat": "2f3a46", "wear_coat": true, "coat": "38424e"}, "lines": ["Zehn Monate Eis, zwei Monate Wale. Und dafür bin ich zur See gegangen.", "Der Kapitän sagt, im Juli kommen wir frei. Er sagt nicht, in welchem.", "Wir haben Theater gespielt. Ich war die Gräfin. Lach nicht, ich war gut."]}, {"kind": "man_old", "at": [-4.2, 1.4, 90, "sit"], "look": {"hair": "9a948c", "beard": 0.8, "head": "cap", "hat": "4a3c30", "wear_coat": true, "coat": "4e4638"}, "lines": ["Als ich anfing, kamen die Wale bis in die Bucht. Jetzt suchen wir sie tagelang. Denk dir deinen Teil.", "Ohne die Näherinnen an Land hätten wir hier keine zwanzig Zehen mehr. Alle zusammen.", "Hör mal. Das Eis singt. Heute klingt es gut gelaunt."]}], "service": "room"},
+		"shipcabin": {"size": [7.5, 7], "wall": "Paint#8d7350", "floor": "Planks", "height": 2.7, "owner": [-0.2, -1.9, 0], "things": [["table", -0.2, -1.0, 0], ["papers", -0.2, -1.0, 0], ["stool", -0.2, -2.0, 0], ["bed", -3.0, -2.2, 0], ["shelf", 1.8, -3.1, 0, 2.4], ["stove", 3.0, 0.2, -90], ["bottles", 3.4, -1.8, -90, 1.6], ["bench", -3.3, 1.2, 90], ["rug", 0, 0.9, 0, 2.6], ["chest", -1.7, -3.0, 0], ["barrel", 2.9, 2.6, 0], ["lantern", 0.3, -1.0, 0, 0, 0.8]], "lamps": [[0, 0.2]], "seats": [[1.5, 0.2, 210, "stand"], [-1.6, 0.6, 140, "stand"]]},
+		"sodhouse": {"size": [6.4, 6], "wall": "Driftwood", "floor": "Planks", "height": 2.5, "windows": false, "owner": [0.9, -0.9, 0], "things": [["platform", 0, -2.25, 0, 4.4], ["platform", -2.45, 0.3, 90, 2.6], ["platform", 2.45, 0.3, -90, 2.6], ["oil_lamp", -1.5, -1.1, 35], ["oil_lamp", 1.7, -1.25, -35], ["pot", -0.7, -1.35, 0], ["sack", -2.6, 2.4, 20], ["bucket", 2.5, 2.3, 0]], "lamps": [[0, 0.5]], "seats": [[-0.9, 0.3, 150, "stand"], [0.9, 1.0, 200, "stand"]]}
 	}
 }

@@ -1,0 +1,35 @@
+~ start
+if talk.ready("sun")
+	Lydia: Du warst oben! Ich habe dich durch das Fernrohr gesehen, bis du ein Punkt warst. Und?
+	- Im Süden glüht ein Streifen. Das Licht kommt zurück.
+		Lydia: Wie breit? Welche Farbe? Nein, warte, langsam, ich schreibe mit. Meine Finger sind dafür warm genug.
+	Lydia: Weißt du, was so ein Strich Licht hier wert ist? Neun Dollar. Mehr ist nicht in der Haushaltskasse.
+	do talk.finish("sun")
+elif talk.first()
+	Lydia: Sehr kalt, Wind aus Nordost, Besuch aus dem Süden. Entschuldige, ich schreibe alles auf. Lydia Crane.
+else
+	Lydia: {{talk.greeting()}} Du stehst vor meinem Thermometer. Bleib ruhig, dann wird die Zahl schöner.
+=> menu
+
+~ menu
+- Was schreibst du da auf?
+	Lydia: Wetter, dreimal am Tag. Mein Mann sucht Wale, ich suche Muster. Ich finde öfter etwas.
+	=> menu
+- Wie wird das Wetter?
+	Lydia: {{talk.forecast()}}
+	=> menu
+- Ist es hier immer so dunkel? [if talk.is_open("sun") /]
+	Lydia: Die Sonne streift mittags nur den Horizont. Von hier unten sieht man sie kaum. Von der Tundrahöhe im Nordwesten müsste man mehr sehen.
+	Lydia: Ich käme gern selbst hinauf. Aber in diesem Rock komme ich bis zur Küste, dann gewinnt der Schnee.
+	- Ich fahre hinauf und sehe nach.
+		do talk.start("sun")
+		Lydia: Sieh genau hin! Und komm zurück, bevor du festfrierst. Ein Bericht ohne Berichterstatter nützt mir nichts.
+	- Vielleicht später. => menu
+	=> menu
+- Wie hält man einen Winter auf dem Schiff aus?
+	Lydia: Mit Büchern, Streit und Versöhnung. In dieser Reihenfolge. Und ich besuche Avik. Ich wollte ihr das Sticken beibringen. Jetzt bringt sie mir das Nähen bei.
+	=> menu
+- Man sieht hier viel Nordlicht.
+	Lydia: Fast jede klare Nacht. Ich habe siebzehn Wörter für Grün verbraucht. Geh hinaus aufs Eis, weg von den Laternen.
+	=> menu
+- Auf Wiedersehen. => END

@@ -8,6 +8,9 @@ const SKY_STEP := 0.25
 var light := DirectionalLight3D.new()
 var environment := Environment.new()
 
+## Hoher Norden im Winter: Die Sonne streift mittags nur den Horizont.
+var polar := false
+
 var _material := ShaderMaterial.new()
 var _since := 99.0
 var _shift := Vector2.ZERO
@@ -76,10 +79,16 @@ func set_indoors() -> void:
 	environment.fog_density = 0.0
 
 
+## Sonnenhöhe an diesem Ort. `sun` kommt von der Uhr.
+func elevation(sun: float) -> float:
+	return sun * 0.50 - 0.28 if polar else sun
+
+
 ## Stärke des Nordlichts, in etwa jeder zweiten klaren Nacht.
-static func aurora_at(hour: float, day: int, clouds: float) -> float:
-	var active := 1.0 if hash(day if hour > 12.0 else day - 1) % 100 < 55 else 0.15
-	return active * (1.0 - smoothstep(-0.16, 0.30, GameClock.sun_at(hour))) * (1.0 - smoothstep(0.2, 0.7, clouds))
+static func aurora_at(hour: float, day: int, clouds: float, in_north := false) -> float:
+	var active := 1.0 if in_north or hash(day if hour > 12.0 else day - 1) % 100 < 55 else 0.15
+	var height := GameClock.sun_at(hour) * 0.50 - 0.28 if in_north else GameClock.sun_at(hour)
+	return active * (1.0 - smoothstep(-0.16, 0.30 if not in_north else 0.06, height)) * (1.0 - smoothstep(0.2, 0.7, clouds))
 
 
 func show_time(hour: float, day: int, weather: Dictionary, winter: bool, delta: float, at_once := false) -> void:
@@ -89,7 +98,7 @@ func show_time(hour: float, day: int, weather: Dictionary, winter: bool, delta: 
 	if (_since < SKY_STEP and not at_once) or _underground:
 		return
 	_since = 0.0
-	var height := GameClock.sun_at(hour)
+	var height := elevation(GameClock.sun_at(hour))
 	var bright := smoothstep(-0.16, 0.30, height)
 	var golden: float = smoothstep(-0.12, 0.08, height) * (1.0 - smoothstep(0.12, 0.60, height)) * (1.0 - 0.8 * weather["clouds"])
 	var clouds: float = weather["clouds"]
@@ -127,6 +136,6 @@ func show_time(hour: float, day: int, weather: Dictionary, winter: bool, delta: 
 	_material.set_shader_parameter("cloud_shift", _shift)
 	_material.set_shader_parameter("night", 1.0 - bright)
 	_material.set_shader_parameter("moon_direction", Basis.from_euler(moon).z)
-	_material.set_shader_parameter("aurora", aurora_at(hour, day, clouds))
+	_material.set_shader_parameter("aurora", aurora_at(hour, day, clouds, polar))
 	_material.set_shader_parameter("aurora_time", _aurora_time)
 	Props.set_window_glow(1.0 - smoothstep(-0.05, 0.35, height))

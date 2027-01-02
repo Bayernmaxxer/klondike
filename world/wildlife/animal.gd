@@ -9,6 +9,7 @@ const KINDS := {
 	"caribou": {"name": "Karibu", "walk": 1.0, "run": 8.5, "notice": 34.0, "health": 100.0, "radius": 0.40, "length": 0.75, "gives": {"meat": 4, "hide": 1}},
 	"hare": {"name": "Hase", "walk": 1.0, "run": 7.0, "notice": 13.0, "health": 10.0, "radius": 0.15, "length": 0.12, "gives": {"meat": 1, "hare_fur": 1}},
 	"wolf": {"name": "Wolf", "walk": 2.6, "run": 7.2, "notice": 90.0, "health": 60.0, "radius": 0.27, "length": 0.45, "gives": {"wolf_pelt": 1}},
+	"fox": {"name": "Polarfuchs", "walk": 1.3, "run": 7.6, "notice": 26.0, "health": 20.0, "radius": 0.18, "length": 0.22, "gives": {"fox_fur": 1}, "model": "wolf", "size": 0.5, "tint": [1.75, 1.8, 1.9]},
 }
 const CIRCLE := 8.5
 const BITE_REACH := 1.5
@@ -41,7 +42,12 @@ func setup(region: CreekRegion, camp: Camp, new_kind: String, place: Vector3) ->
 	kind = new_kind
 	info = KINDS[kind]
 	health = info["health"]
-	model.kind = kind
+	model.kind = info.get("model", kind)
+	model.size = info.get("size", 1.0)
+	model.scale = Vector3.ONE * model.size
+	if info.has("tint"):
+		model.even = 0.92
+		model.tint = Color(info["tint"][0], info["tint"][1], info["tint"][2])
 	if kind == "hare" and not Settings.winter:
 		model.tint = Color(0.42, 0.32, 0.24)
 	add_child(model)
@@ -180,7 +186,7 @@ func _give_up_lunge() -> void:
 func _notice_range() -> float:
 	var player := _region.player
 	var factor := 1.0
-	if player.horse:
+	if player.horse or player.sled:
 		factor = 1.5
 	elif player.ground_speed() > 3.0:
 		factor = 1.5

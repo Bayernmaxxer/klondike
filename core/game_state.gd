@@ -43,6 +43,8 @@ var difficulty := 1
 var horse := {}
 ## Ort des eigenen Kanus {"x", "z", "turn", "aboard"}, leer = noch keines.
 var canoe := {}
+## Eigenes Hundegespann {"energy", "x", "z", "turn"}, leer = noch keines. Ohne Ort wartet es dort, wo die Figur ankommt.
+var sled := {}
 var explored := Explored.new()
 var demand := Demand.new()
 var claims := ClaimBook.new()
@@ -77,12 +79,16 @@ func introduce(new_name: String, new_origin: String, new_look: Dictionary) -> vo
 ## Aussehen samt der Winterkleidung aus dem Rucksack.
 func outfit() -> Dictionary:
 	var worn := look.duplicate()
-	worn["wear_coat"] = backpack.has("coat")
-	worn["wear_scarf"] = backpack.has("coat")
+	worn["wear_coat"] = backpack.has("coat") or backpack.has("parka")
+	worn["wear_scarf"] = backpack.has("coat") and not backpack.has("parka")
 	worn["mittens"] = backpack.has("mittens")
 	if backpack.has("fur_cap"):
 		worn["head"] = "cap"
 		worn["hat"] = "6a4a34"
+	if backpack.has("parka"):
+		worn["coat"] = "b0895e"
+		worn["head"] = "cap"
+		worn["hat"] = "8a7358"
 	return worn
 
 
@@ -99,6 +105,9 @@ func move_to(id: String) -> void:
 	var kept: Dictionary = away.get(id, {})
 	away.erase(id)
 	region = id
+	# Die Hunde laufen mit, egal wer den Schlitten lenkt.
+	for key: String in ["x", "z", "turn"]:
+		sled.erase(key)
 	position = kept.get("position", [])
 	camp.assign(kept.get("camp", []))
 	explored = Explored.new()
@@ -116,6 +125,9 @@ func add_gold(grams: float) -> void:
 func clothing() -> float:
 	var total := 0.0
 	for id in backpack.ids():
+		# Unter der Parka hat kein Mantel mehr Platz.
+		if id == "coat" and backpack.has("parka"):
+			continue
 		total += Backpack.info(id).get("warmth", 0.0)
 	return total
 
@@ -127,7 +139,7 @@ func to_dictionary() -> Dictionary:
 		"sluices": sluices.map(func(run: SluiceRun) -> Dictionary: return run.save_state()),
 		"played": roundi(played), "region": region, "away": away, "stashes": stashes, "position": position, "stats": stats,
 		"hours": snappedf(clock.hours, 0.001), "vitals": vitals.save_state(), "difficulty": difficulty, "camp": camp,
-		"horse": horse, "canoe": canoe, "explored": explored.save_state(), "demand": demand.save_state(), "claims": claims.save_state(),
+		"horse": horse, "canoe": canoe, "sled": sled, "explored": explored.save_state(), "demand": demand.save_state(), "claims": claims.save_state(),
 	}
 
 
@@ -165,6 +177,7 @@ static func from_dictionary(data: Variant) -> GameState:
 	state.camp.assign(data.get("camp", []))
 	state.horse = data.get("horse", {})
 	state.canoe = data.get("canoe", {})
+	state.sled = data.get("sled", {})
 	state.explored.load_state(data.get("explored", {}))
 	state._use_seed()
 	state.demand.load_state(data.get("demand", {}))

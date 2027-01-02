@@ -21,6 +21,8 @@ var inner_trees: int
 var rocks: PackedFloat32Array
 var places: Array
 var waters: Array
+## Schollen auf den Pressrücken, nur im hohen Norden: x, z, Größe, Drehung, Neigung.
+var ice: Array
 ## Texturen für die Shader, siehe world/terrain/region.gdshaderinc.
 var textures := {}
 
@@ -48,6 +50,7 @@ static func load_from(folder: String, notes := "") -> RegionData:
 	data.inner_trees = int(info["inner_trees"])
 	data.places = info["places"]
 	data.waters = info["waters"]
+	data.ice = info.get("ice", [])
 	data.textures = {
 		"height_map": _texture(raw_height, SIDE, Image.FORMAT_RF, false),
 		"far_height_map": _texture(raw_far, FAR_SIDE, Image.FORMAT_RF, false),
@@ -88,6 +91,11 @@ func height_at(x: float, z: float) -> float:
 func surface_at(x: float, z: float) -> Color:
 	var i := _index(roundi((x + HALF) / CELL), roundi((z + HALF) / CELL))
 	return Color8(_ground[i], _ground[i + 1], _ground[i + 2])
+
+
+## Waldanteil, im hohen Norden stattdessen Meereis.
+func forest_at(x: float, z: float) -> float:
+	return _relief[_index(roundi((x + HALF) / CELL), roundi((z + HALF) / CELL)) + 2] / 255.0
 
 
 ## Schneetiefe im Winter in Metern.

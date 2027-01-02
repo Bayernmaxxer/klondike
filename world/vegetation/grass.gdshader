@@ -5,6 +5,7 @@ uniform sampler2D albedo : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 focus = vec3(0.0);
 uniform float radius = 30.0;
 uniform float winter = 0.0;
+uniform float tundra = 0.0;
 
 varying float variation;
 
@@ -24,6 +25,8 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(albedo, UV);
+	float dry = dot(t.rgb, vec3(0.34, 0.50, 0.16));
+	t.rgb = mix(t.rgb, vec3(1.15, 0.92, 0.66) * dry, tundra);
 	ALBEDO = t.rgb * mix(mix(vec3(0.50, 0.56, 0.32), vec3(0.75, 0.66, 0.42), variation), vec3(0.80, 0.76, 0.66), winter) * mix(mix(0.35, 0.8, winter), 1.0, 1.0 - UV.y);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;

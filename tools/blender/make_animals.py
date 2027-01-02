@@ -1,6 +1,6 @@
 """Baut Tiere aus Kugelketten, die zu einer weichen Haut verschmelzen (eigene Arbeit).
 
-Aufruf: python make_animals.py <zielordner> <art> [vorschau.png]   Arten: horse, caribou, wolf, hare
+Aufruf: python make_animals.py <zielordner> <art> [vorschau.png]   Arten: horse, caribou, wolf, hare, dog
 Achsen: y oben, das Tier blickt nach +z, Längen in Metern. Die Gelenke bewegt actors/animals/animal_model.gd.
 """
 import math
@@ -46,6 +46,16 @@ SPECIES = {
         "hind": [(0.070, 0.57, -0.32, 0.110, 0.65), (0.085, 0.42, -0.27, 0.062, 0.75), (0.080, 0.25, -0.42, 0.029, 0.8), (0.080, 0.08, -0.38, 0.025, 1.0), (0.080, 0.022, -0.35, 0.032, 1.0)],
         "tail": [(0, 0.63, -0.46, 0.036, 1.0), (0, 0.50, -0.58, 0.055, 0.9), (0, 0.34, -0.64, 0.045, 0.9), (0, 0.25, -0.66, 0.018, 0.9)],
         "eye": (0.050, 0.815, 0.655, 0.010)},
+    "dog": {
+        "voxel": 0.013, "tris": 2600,
+        "body": [(0, 0.52, 0.27, 0.165, 0.86), (0, 0.505, 0.12, 0.17, 0.90), (0, 0.50, -0.05, 0.155, 0.92), (0, 0.52, -0.20, 0.145, 0.92), (0, 0.53, -0.31, 0.135, 0.88)],
+        "neck": [(0, 0.58, 0.33, 0.160, 0.92), (0, 0.67, 0.42, 0.140, 0.98)],
+        "head": [(0, 0.755, 0.49, 0.100, 1.08), (0, 0.745, 0.55, 0.082, 1.0), (0, 0.715, 0.625, 0.050, 0.90), (0, 0.708, 0.675, 0.040, 0.90)],
+        "ears": [(0.056, 0.815, 0.485), (0.066, 0.915, 0.48), 0.030],
+        "front": [(0.078, 0.47, 0.26, 0.085, 0.7), (0.084, 0.26, 0.25, 0.036, 0.9), (0.084, 0.08, 0.24, 0.028, 1.0), (0.084, 0.022, 0.265, 0.034, 1.0)],
+        "hind": [(0.074, 0.49, -0.28, 0.108, 0.68), (0.088, 0.36, -0.24, 0.062, 0.78), (0.084, 0.215, -0.37, 0.031, 0.85), (0.084, 0.075, -0.33, 0.027, 1.0), (0.084, 0.022, -0.305, 0.034, 1.0)],
+        "tail": [(0, 0.60, -0.40, 0.036, 1.0), (0, 0.72, -0.47, 0.058, 0.95), (0, 0.83, -0.43, 0.066, 0.95), (0, 0.85, -0.33, 0.045, 0.95), (0, 0.80, -0.27, 0.020, 0.95)],
+        "eye": (0.049, 0.768, 0.592, 0.010)},
     "hare": {
         "voxel": 0.0075, "tris": 1500,
         "body": [(0, 0.165, 0.07, 0.066, 0.85), (0, 0.175, 0.0, 0.080, 0.88), (0, 0.165, -0.08, 0.086, 0.90), (0, 0.145, -0.13, 0.066, 0.95)],
@@ -144,6 +154,17 @@ def paint(p):
         c = c * (1 - muzzle) + np.array([0.42, 0.39, 0.35]) * muzzle
         if z > 0.775:
             c = np.array([0.01, 0.01, 0.01])
+    elif KIND == "dog":
+        # Dunkler Rücken, helle Beine, helle Maske mit dunklem Streifen auf der Stirn
+        c = np.array([0.16, 0.15, 0.14])
+        pale = np.clip((top - 0.02 - y) / 0.10, 0, 1)
+        if z > 0.42:
+            pale = max(pale, np.clip((z - 0.52) / 0.04, 0, 1) * np.clip((abs(x) - 0.012) / 0.012, 0, 1), np.clip((0.735 - y) / 0.03, 0, 1))
+        if z < -0.36 and y > 0.74:
+            pale = 0.6
+        c = c * (1 - pale) + np.array([0.52, 0.50, 0.47]) * pale
+        if z > 0.695:
+            c = np.array([0.01, 0.01, 0.01])
     else:
         c = np.array([0.66, 0.67, 0.70])
         if z > 0.215:
@@ -235,6 +256,15 @@ if KIND == "horse":
         ring = [(rr * 0.80 * math.cos(a), *(np.array([0, y, z]) + u * rr * 1.02 * math.sin(a))[1:]) for a in np.linspace(0, 2 * math.pi, 15)]
         v, f = tube([(*q, 0.010) for q in ring], 4)
         pieces.append(add_piece("Tack", v, f, (0.05, 0.025, 0.012), "Head"))
+if KIND == "dog":
+    # Zuggeschirr aus Lederbändern
+    for z, y, rx, ry in ((0.30, 0.56, 0.165, 0.19), (-0.02, 0.50, 0.158, 0.172)):
+        ring = [(rx * math.sin(a), y + ry * math.cos(a), z + 0.05 * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 15)]
+        v, f = tube([(*q, 0.012) for q in ring], 4)
+        pieces.append(add_piece("Tack", v, f, (0.16, 0.035, 0.022), "Body"))
+    for s in (-1, 1):
+        v, f = tube([(0.150 * s, 0.58, 0.31, 0.010), (0.156 * s, 0.53, 0.0, 0.010), (0.140 * s, 0.56, -0.26, 0.010), (0.02 * s, 0.60, -0.50, 0.010)], 4)
+        pieces.append(add_piece("Tack", v, f, (0.16, 0.035, 0.022), "Body"))
 if KIND == "caribou":
     for s in (-1, 1):
         def m(points):

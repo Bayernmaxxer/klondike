@@ -1,0 +1,40 @@
+~ start
+if talk.ready("race")
+	Taktuk: {{talk.race_text()}}. Ich habe mitgezählt. Die Hunde auch, sie sind nur schlechter im Rechnen.
+	if talk.race_won()
+		Taktuk: Das war schnell. Wirklich schnell. Hier, der ganze Preis. Und sag deiner Leithündin, sie kann jederzeit bei mir anfangen.
+		do talk.finish("race", 1500)
+	else
+		Taktuk: Ordentlich. Meine Großmutter wäre schneller gewesen, aber die war auch sehr gut. Fünf Dollar, weil du nicht umgekippt bist.
+		do talk.finish("race")
+elif talk.first()
+	Taktuk: Langsam! Nicht du, die Hunde. Die wollen dich nur begrüßen. Alle gleichzeitig. Ich bin Taktuk.
+else
+	Taktuk: {{talk.greeting()}} Wie laufen deine Pfoten?
+=> menu
+
+~ menu
+- Fährst du Rennen? [if talk.is_open("race") and talk.has_sled() /]
+	Taktuk: Jeden Tag. Meistens gegen mich selbst, da gewinne ich öfter.
+	Taktuk: Draußen auf dem Eis stehen Tore mit roten Tüchern, einmal um die Bucht. Unter zweieinhalb Minuten gibt es fünfzehn Dollar. Darüber gibt es Mitleid und fünf.
+	- Ich bin dabei.
+		do talk.start("race")
+		Taktuk: Die Zeit läuft ab dem ersten Tor. Füttere sie vorher. Müde Hunde lesen keine Uhr.
+	- Ein andermal.
+		Taktuk: Das Eis bleibt noch eine Weile.
+	=> menu
+- Hast du Futter für meine Hunde? (Fünf Trockenfische, 0,40 $) [if talk.has_sled() and talk.can_pay(40) /]
+	if talk.give_many("dried_fish", 5)
+		do talk.pay(40)
+		Taktuk: Im Sommer gefangen, im Wind getrocknet. Riecht man, oder?
+	else
+		Taktuk: Dein Rucksack ist voll. Die Hunde tragen ihn nicht für dich.
+	=> menu
+- Was macht ein gutes Gespann aus?
+	Taktuk: Nicht der stärkste Hund. Der, der zuhört, wenn alle anderen bellen. Den spannst du nach vorn.
+	Taktuk: Und fahr in deiner alten Spur, wenn du eine hast. Im tiefen Schnee zahlt jede Pfote.
+	=> menu
+- Wie viel zieht so ein Hund?
+	Taktuk: Mehr als du. Sechs Hunde ziehen eine ganze Familie mit Haus und Kessel. Und dann heulen sie noch, weil es schon vorbei ist.
+	=> menu
+- Bis bald. => END

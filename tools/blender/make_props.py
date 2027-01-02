@@ -1,6 +1,6 @@
 """Baut Gebäude, Werkzeuge und Lagerdinge. Holz, Metall und Kleinteile stammen von Poly Haven (CC0).
 
-Aufruf: python make_props.py <polyhaven-ordner> <zielordner>
+Aufruf: python make_props.py <polyhaven-ordner> <zielordner> [name,name]   (mit Namen: nur diese Modelle)
 Achsen wie in Godot: y nach oben, Vorderseite zeigt nach +z, Längen in Metern.
 Die Materialnamen verbindet world/props/prop_materials.gd mit den Shadern.
 """
@@ -14,13 +14,15 @@ import numpy as np
 from PIL import Image
 
 SRC, OUT = sys.argv[1:3]
+ONLY = sys.argv[3].split(",") if len(sys.argv) > 3 else []
 os.makedirs(OUT, exist_ok=True)
 random.seed(1897)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 # Größe einer Bildkachel in Metern.
 TILE = {"Planks": 1.6, "Grey": 1.5, "Wood": 1.0, "Bark": 0.9, "Metal": 1.2, "Canvas": 0.8, "Snow": 2.0, "Glass": 1.0,
-        "Stone": 0.8, "Paint": 1.5, "Rope": 0.2, "Trim": 1.5, "Sign": 1.5, "Embers": 0.6, "Leather": 0.5, "Gravel": 1.2, "Dark": 1.0, "Quartz": 0.5, "Birch": 0.8, "White": 1.5, "Bone": 0.6, "Char": 0.9, "Nugget": 0.3}
+        "Stone": 0.8, "Paint": 1.5, "Rope": 0.2, "Trim": 1.5, "Sign": 1.5, "Embers": 0.6, "Leather": 0.5, "Gravel": 1.2, "Dark": 1.0, "Quartz": 0.5, "Birch": 0.8, "White": 1.5, "Bone": 0.6, "Char": 0.9, "Nugget": 0.3,
+        "Dirt": 1.6, "Driftwood": 0.9, "Hide": 0.8, "Hull": 1.5, "Tar": 0.3}
 for source, name, tint in (("weathered_planks", "planks", 1.25), ("wood_planks_grey", "grey", 1.45), ("rough_wood", "wood", 1.0),
                            ("metal_plate_02", "metal", 1.0), ("pine_bark", "bark", 0.8), ("rock_face_03", "stone", 0.9), ("ganges_river_pebbles", "gravel", 1.0)):
     image = Image.open(os.path.join(SRC, source, "diff.jpg")).convert("RGB").resize((512, 512), Image.LANCZOS)
@@ -110,6 +112,8 @@ class Prop:
                 self.face(q, [np.array(u) / TILE[mat] for u in uvs], mat, smooth)
 
     def build(self):
+        if ONLY and self.name not in ONLY:
+            return
         v = np.array(self.v)
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata(np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1).tolist(), [], self.f)
@@ -379,6 +383,9 @@ p.sheet(rows, "Canvas")
 p.build()
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "town_props.py")).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "north_props.py")).read())
+if ONLY:
+    sys.exit()
 
 # --- Kleinteile von Poly Haven, verkleinert ---
 for source, name, tris, size in (("wine_barrel_01", "barrel", 700, 256), ("wooden_crate_01", "crate_a", 420, 256), ("wooden_crate_02", "crate_b", 300, 256),

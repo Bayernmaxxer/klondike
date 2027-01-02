@@ -5,6 +5,12 @@ extends Node3D
 
 const TREE_FILES: Array[String] = ["spruce_a", "spruce_b", "spruce_c"]
 const TREE_HEIGHTS: Array[float] = [13.0, 9.0, 4.2]
+## Hoher Norden: Der Waldkanal trägt Meereis, dort wächst nichts.
+var is_sea_ice := false:
+	set(value):
+		is_sea_ice = value
+		_grass_material.set_shader_parameter("tundra", 1.0 if value else 0.0)
+
 const NEAR_LIMIT := 420
 const BUCKET := 32.0
 const FIELD := 256.0
@@ -288,6 +294,8 @@ func _update_grass(focus: Vector3, amount: int) -> void:
 		var z := focus.z + fposmod(_grass_cells[i].y * span - focus.z + _grass_distance, span) - _grass_distance
 		var ground := _data.surface_at(x, z)
 		var size := (1.0 - ground.r) * (1.0 - ground.g) * (1.0 - 0.6 * ground.b)
+		if is_sea_ice and _data.forest_at(x, z) > 0.4:
+			size = 0.0
 		if _winter > 0.5:
 			# Im Winter schauen nur an dünnen Stellen einzelne Halme heraus.
 			size *= 1.0 - smoothstep(0.05, 0.16, _data.snow_depth_at(x, z))
