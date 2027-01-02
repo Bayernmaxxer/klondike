@@ -22,6 +22,7 @@ Jeder Meilenstein ist für sich spielbar. Du kannst nach jedem aufhören, umplan
 | **M8b** Chilkoot-Pass | Zweite Region mit Hundeschlitten-Reise, Goldene Treppe, Lasten tragen, Rutschbahn, Sheep Camp, drei Tlingit, Kompass, Meldung bei neuen Versionen | Macht das Tragen Spaß oder ist es zu lang? Rutscht es sich gut? |
 | **v0.15** Häuser und Bewegung | 15 Häuser zum Hineingehen, vier Häuser zum Kaufen mit Bett, Ofen und Truhe, Bewegungen aus echten Aufnahmen | Wirken Gehen und Laufen echt? Sind die Räume hell genug? Passen die Hauspreise? |
 | **M8c** Hoher Norden | Dritte Region mit Meereis, tiefer Sonne und Polarlicht, eigenes Hundegespann, Walfangschiffe, Inuvialuit-Siedlung, Rennen, Eisangeln, Polarfüchse | Fährt sich das Gespann gut? Ist es zu kalt oder zu dunkel? |
+| **v0.17** | Fort Halloran mit ganzem Regiment, US-Kavallerie in Camp Garrett, Winterlager am Steinbach, Dienst mit Rang, Gefechte, Waffenruhe | erledigt |
 | **Danach** | Weitere Geschäfte und Räume, Feinschliff | |
 
 ## Änderungen gegenüber deinem ersten Plan

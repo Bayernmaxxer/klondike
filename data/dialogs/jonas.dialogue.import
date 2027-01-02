@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b15idohx6gpkk"
+path="res://.godot/imported/jonas.dialogue-972bd43f576a05298b48f6b2cbb09ace.tres"
+
+[deps]
+
+source_file="res://data/dialogs/jonas.dialogue"
+dest_files=["res://.godot/imported/jonas.dialogue-972bd43f576a05298b48f6b2cbb09ace.tres"]
+
+[params]
+
+defaults=true

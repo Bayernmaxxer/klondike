@@ -34,6 +34,8 @@ func build(region: CreekRegion) -> void:
 		_add_building(item)
 	for item: Dictionary in _plan["props"]:
 		_add_prop(item)
+	if _plan.has("fence"):
+		_add_fence(_plan["fence"])
 	for item: Dictionary in _plan["camp"]:
 		var tent := Props.spawn("tent", self, Vector3(item["x"], _ground(item["x"], item["z"]) + 0.15, item["z"]), deg_to_rad(item["turn"]))
 		tent.name = "Tent"
@@ -62,8 +64,13 @@ func player() -> Player:
 	return _region.player
 
 
-## Weltkoordinaten zu einem Ort wie {"at": "saloon", "side": 1.0, "out": 1.2, "turn": 0, "pose": "stand"}.
+## Weltkoordinaten zu einem Ort wie {"at": "saloon", "side": 1.0, "out": 1.2, "turn": 0, "pose": "stand"}
+## oder frei auf dem Platz: {"at": "", "x": 12.0, "z": 8.0, "turn": 90, "pose": "stand"}.
 func resolve(spot: Dictionary) -> Dictionary:
+	if spot.has("x"):
+		var free := Vector3(spot["x"], 0, spot["z"])
+		free.y = floor_at(free)
+		return {"position": free, "facing": wrapf(deg_to_rad(spot["turn"]), -PI, PI), "pose": spot["pose"], "node": self, "exit": free}
 	var place: Dictionary = _places[spot["at"]]
 	var node: Node3D = place["node"]
 	var at := node.to_global(Vector3(spot["side"], 0, place["model"]["half_z"] + spot["out"]))
@@ -252,9 +259,9 @@ func _door_options(id: String) -> Array[Dictionary]:
 
 
 func _add_prop(item: Dictionary) -> void:
-	var place: Dictionary = _places[item["at"]]
-	var node: Node3D = place["node"]
-	var local := Vector3(item["side"], 0, place["model"]["half_z"] + item["out"])
+	# Ohne "at" stehen die Dinge frei auf dem Platz.
+	var node: Node3D = self if item.has("x") else _places[item["at"]]["node"]
+	var local := Vector3(item["x"], 0, item["z"]) if item.has("x") else Vector3(item["side"], 0, _places[item["at"]]["model"]["half_z"] + item["out"])
 	var at := node.to_global(local)
 	local.y = floor_at(at) - node.global_position.y
 	var turn := deg_to_rad(item.get("turn", 0.0))
@@ -272,6 +279,44 @@ func _add_prop(item: Dictionary) -> void:
 		var hang := Vector3(0.5, 2.15, 0).rotated(Vector3.UP, turn)
 		Props.spawn("lantern", node, local + hang)
 		_lights.append(_lamp(node, local + hang + Vector3.DOWN * 0.1, 11.0))
+
+
+## Palisade aus 6 m langen Stücken, die dem Boden folgen. In jedem Tor fehlt ein Stück.
+func _add_fence(info: Dictionary) -> void:
+	var low := Vector2(info["x"][0], info["z"][0])
+	var high := Vector2(info["x"][1], info["z"][1])
+	var pieces: Array[Array] = []
+	for i in roundi((high.x - low.x) / 6.0):
+		var x := low.x + 3.0 + i * 6.0
+		pieces.append([x, high.y, 0.0])
+		pieces.append([x, low.y, PI])
+	for i in roundi((high.y - low.y) / 6.0):
+		var z := low.y + 3.0 + i * 6.0
+		pieces.append([high.x, z, PI / 2.0])
+		pieces.append([low.x, z, -PI / 2.0])
+	for piece: Array in pieces:
+		var at := Vector3(piece[0], _ground(piece[0], piece[1]), piece[1])
+		var sign := ""
+		for gate: Array in info["gates"]:
+			if absf(at.z - gate[1]) < 1.0 and is_equal_approx(at.x, high.x if gate[0] == "east" else low.x):
+				sign = gate[2]
+		if sign.is_empty():
+			Props.spawn("palisade", self, at, piece[2])
+			Props.block(self, at + Vector3.UP * 1.4, Vector3(6.0, 3.6, 0.4), Vector3(0, piece[2], 0))
+			continue
+		var gate_node := Props.spawn("fort_gate", self, at, piece[2])
+		for side: float in [-1.0, 1.0]:
+			Props.block(self, gate_node.transform * Vector3(side * 2.45, 1.5, -1.1), Vector3(0.7, 3.4, 2.5), Vector3(0, piece[2], 0))
+		var label := Label3D.new()
+		label.text = sign
+		label.font_size = 64
+		label.pixel_size = 0.0052
+		label.modulate = Color(0.93, 0.86, 0.68)
+		label.outline_size = 0
+		label.shaded = true
+		label.transform = gate_node.transform * Transform3D(Basis.IDENTITY, Vector3(0, 3.45, 0.17))
+		label.visibility_range_end = 130.0
+		add_child(label)
 
 
 func _lamp(node: Node3D, at: Vector3, reach: float) -> OmniLight3D:

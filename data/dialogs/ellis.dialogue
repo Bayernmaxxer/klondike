@@ -1,0 +1,26 @@
+~ start
+if talk.first()
+	Ellis: Private Ellis. Ich wollte Trompeter werden. Jetzt rühre ich Bohnen.
+else
+	Ellis: {{talk.greeting()}} Es gibt Bohnen. Es gibt immer Bohnen.
+=> menu
+
+~ menu
+- Dann nehme ich Bohnen. (0,50 $) [if talk.can_pay(50) /]
+	do talk.meal(50)
+	Ellis: Mit Speck! Also, in der Nähe von Speck gekocht. Und Kaffee, schwarz wie mein Topf.
+	=> menu
+- Eine Dose für unterwegs? (0,45 $) [if talk.can_pay(45) /]
+	if talk.buy("beans", 45)
+		Ellis: Die schmecken sogar besser als meine. Sag das nicht Ruiz.
+	else
+		Ellis: Wohin damit? Dein Rucksack ist voll.
+	=> menu
+- Warst du schon in einem Gefecht?
+	Ellis: Einmal, am Steinbach. Ich lag hinter einem Baum und habe die Ringe gezählt. Von der Seite geht das gar nicht.
+	Ellis: Danach hat mir einer von drüben meine Mütze zurückgebracht. Er war jünger als ich. Wir wussten beide nicht, was wir sagen sollen.
+	=> menu
+- Was vermisst du am meisten?
+	Ellis: Pfirsiche. Meine Schwester. In der Reihenfolge, aber schreib ihr das nicht.
+	=> menu
+- Halt die Ohren warm. => END

@@ -27,8 +27,11 @@ static func region(id: String) -> String:
 	return data()[id].get("region", RegionStore.HOME)
 
 
+## Manche Aufträge ("again": Stunden) gibt es nach einer Pause wieder.
 func is_open(id: String) -> bool:
-	return not _state.quests.has(id)
+	if not _state.quests.has(id):
+		return true
+	return is_done(id) and data()[id].has("again") and _state.clock.hours - float(_state.flags.get("done_" + id, "0")) >= float(data()[id]["again"])
 
 
 func is_done(id: String) -> bool:
@@ -79,6 +82,8 @@ func ready(id: String) -> bool:
 func finish(id: String, cents := -1) -> int:
 	var paid := cents if cents >= 0 else int(data()[id]["cents"])
 	_state.quests[id] = DONE
+	if data()[id].has("again"):
+		_state.flags["done_" + id] = "%.1f" % _state.clock.hours
 	_state.cents += paid
 	_state.stats["earned"] += paid
 	var fame: Dictionary = data()[id]["fame"]

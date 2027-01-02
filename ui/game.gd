@@ -41,6 +41,8 @@ var cave := Cave.new()
 var claims := ClaimsWorld.new()
 var finds := FindsWorld.new()
 var encounters := Encounters.new()
+var troops := Troops.new()
+var battles := Battles.new()
 var river := RiverWorld.new()
 var pass_world := PassWorld.new()
 var north := NorthWorld.new()
@@ -208,7 +210,7 @@ func _arrive(index: int) -> void:
 
 ## Ruhig genug für eine Kamerafahrt?
 func _is_calm() -> bool:
-	return wildlife.hunters() == 0 and not (_is_working() or horse.is_ridden or sled.is_ridden or river.canoe.is_boarded or region.player.is_sliding or cinema.is_following or cinema.is_playing or cinema.is_announcing() or hunting.is_aiming)
+	return wildlife.hunters() == 0 and not battles.is_active() and not (_is_working() or horse.is_ridden or sled.is_ridden or river.canoe.is_boarded or region.player.is_sliding or cinema.is_following or cinema.is_playing or cinema.is_announcing() or hunting.is_aiming)
 
 
 ## Erstes Polarlicht, erster Sturm und so weiter, nur wenn die Kamera freie Sicht hat.
@@ -289,6 +291,7 @@ func _start_town() -> void:
 	talk.canoe_taken = river.canoe.take
 	talk.sled_bought = sled.buy
 	talk.wood_requested = _saw_wood
+	talk.duty_requested = _serve
 	talk.hint_source = func() -> String: return finds.hint(region.player.global_position)
 	for place: Town in region.towns():
 		place.populate(state)
@@ -335,7 +338,7 @@ func _start_wild() -> void:
 	hunting.reloaded.connect(sounds.play.bind("reload", 0.5))
 	hunting.struck.connect(sounds.play.bind("chop", 0.4))
 	hunting.hurt.connect(hud.flash_wound)
-	hunting.hurt.connect(sounds.play.bind("growl", 0.8))
+	wildlife.bitten.connect(func(_power: float) -> void: sounds.play("growl", 0.8))
 	hunting.progress_worth_saving.connect(save)
 	region.add_child(cave)
 	if region.is_home():
@@ -357,6 +360,18 @@ func _start_wild() -> void:
 	finds.gold_found.connect(func(_grams: float) -> void: sounds.play("gold", 0.9))
 	finds.progress_worth_saving.connect(save)
 	finds.ravens.called.connect(func(distance: float) -> void: sounds.play("raven", 0.5 * (1.0 - smoothstep(30.0, 420.0, distance)), 0.12))
+	region.add_child(troops)
+	troops.setup(region, state)
+	region.add_child(battles)
+	battles.setup(region, state, quests)
+	battles.is_free = func() -> bool:
+		return not (_menu.visible or _window or _conversation or _is_working() or cinema.is_playing or encounters.stranger)
+	battles.message.connect(hud.say)
+	battles.shot.connect(func(distance: float) -> void:
+		sounds.play("shot", lerpf(0.75, 0.10, smoothstep(5.0, 220.0, distance)), 0.12))
+	battles.wounded.connect(hunting.wound)
+	battles.progress_worth_saving.connect(save)
+	hunting.battles = battles
 	region.add_child(river)
 	if region.is_home():
 		river.setup(region, state)
@@ -520,6 +535,29 @@ func _saw_wood() -> void:
 		_resting = false
 		save()
 		hud.say("Nach %d Stunden an der Säge bist du mit der Polizei quitt." % ceili(hours)))
+
+
+## Eine Schicht im Fort oder bei der Kavallerie. Die Zeit vergeht im Dunkeln.
+func _serve(duty: String) -> void:
+	if _resting or not Duty.is_open(state, duty):
+		return
+	_resting = true
+	var info: Dictionary = Duty.data()[duty]
+	sounds.play(info["sound"], 0.7)
+	hud.fade_through(func() -> void:
+		var before := Duty.rank(state, info["post"])
+		var day := state.clock.day()
+		life.sleep_through(info["hours"], true)
+		# Zum Dienst gehören ein Ofen und ein Teller Eintopf.
+		state.vitals.warmth = maxf(state.vitals.warmth, 60.0)
+		var cents := Duty.finish(state, duty, day)
+		_resting = false
+		save()
+		sounds.play("coins", 0.6)
+		var words := "%s\n+ %s" % [info["text"], Market.money(cents)]
+		if Duty.rank(state, info["post"]) != before:
+			words += "\nBefördert! Du bist jetzt %s." % Duty.rank(state, info["post"])
+		hud.say(words))
 
 
 func _ride_to_creek() -> void:
@@ -729,7 +767,7 @@ func _find_options() -> Array[Dictionary]:
 	if region.is_home():
 		all.append_array([region.post.interactable, horse.interactable])
 	all.append(sled.interactable)
-	for entry: Interactable in all + gold_work.interactables + camp.interactables + river.interactables + pass_world.interactables + quest_world.interactables + cave.interactables + interiors.interactables + claims.interactables + finds.interactables + encounters.interactables + wildlife.interactables():
+	for entry: Interactable in all + gold_work.interactables + camp.interactables + river.interactables + pass_world.interactables + quest_world.interactables + cave.interactables + interiors.interactables + claims.interactables + finds.interactables + encounters.interactables + battles.interactables + wildlife.interactables():
 		var distance := entry.position.distance_to(here)
 		if distance < entry.radius and distance < nearest and not (entry.options.call() as Array).is_empty():
 			nearest = distance

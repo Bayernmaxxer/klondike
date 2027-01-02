@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ky60iyo5ho8q"
+path="res://.godot/imported/esther.dialogue-91e08351d91f2e829d09856978a73ad8.tres"
+
+[deps]
+
+source_file="res://data/dialogs/esther.dialogue"
+dest_files=["res://.godot/imported/esther.dialogue-91e08351d91f2e829d09856978a73ad8.tres"]
+
+[params]
+
+defaults=true

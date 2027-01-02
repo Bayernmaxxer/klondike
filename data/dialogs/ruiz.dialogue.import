@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://blsu6xrj6ujan"
+path="res://.godot/imported/ruiz.dialogue-30ee33fdd3068554c9f1b03bccc2f90f.tres"
+
+[deps]
+
+source_file="res://data/dialogs/ruiz.dialogue"
+dest_files=["res://.godot/imported/ruiz.dialogue-30ee33fdd3068554c9f1b03bccc2f90f.tres"]
+
+[params]
+
+defaults=true

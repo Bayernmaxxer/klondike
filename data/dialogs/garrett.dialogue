@@ -1,0 +1,36 @@
+~ start
+if talk.at("truce", 1)
+	Garrett: Hallorans Unterschrift. Und Platz für meine. Der Mann hat eine Art, einem die Feder in die Hand zu drücken.
+	- Ihre Männer wären dankbar.
+		Garrett: Meine Männer wollen nach Hause. Ich auch. Hier, unterschrieben.
+	- Eine Woche ohne Verwundete, Captain.
+		Garrett: Sieben Tage, an denen ich keinen Brief an eine Mutter schreibe. Hier, unterschrieben.
+	do talk.advance("truce")
+elif talk.fame("cavalry") < 0
+	Garrett: Du bist das, der auf uns geschossen hat. Mutig, hier aufzutauchen. Oder dumm. Ich entscheide mich noch.
+elif talk.first()
+	Garrett: Captain Garrett, United States Cavalry. Ja, ich weiß, wo die Grenze liegt. Nein, ich möchte nicht darüber reden.
+elif talk.serves("cavalry")
+	Garrett: {{talk.rank("cavalry")}} {{talk.name}}. Sitzt du schon gerade im Sattel?
+else
+	Garrett: {{talk.greeting()}} Camp Garrett. Kaffee gibt es bei Ellis.
+=> menu
+
+~ menu
+- Was tun Sie hier oben eigentlich?
+	Garrett: Amerikanische Schürfer schützen. Dreißigtausend sind gekommen, und jeder zweite schreibt seinem Senator. Also schickte man Reiter in ein Land, in dem der Schnee bis zum Sattel reicht.
+	=> menu
+- Warum reiten Sie durch die Jagdgründe am Steinbach?
+	Garrett: Weil es auf der Karte der kürzeste Weg ist. Die Karte wurde in Washington gezeichnet. Dort schneit es selten.
+	- Dann nehmen Sie den längeren Weg.
+		Garrett: Das habe ich vorgeschlagen. Man hat mir eine neue Karte geschickt. Es ist dieselbe.
+	- Und dafür wird geschossen?
+		Garrett: Sie haben gewarnt, bevor sie schossen. Das muss man ihnen lassen. Wir haben nicht gehört. Das muss man uns vorwerfen.
+	=> menu
+- Haben Sie Arbeit? [if not talk.serves("cavalry") /]
+	Garrett: Sergeant Ruiz führt das Buch. Er steht am Platz bei der Fahne.
+	=> menu
+- Hält die Waffenruhe? [if talk.has_truce() /]
+	Garrett: Ja. Gestern hat einer vom Steinbach meinen Spähern den richtigen Weg gezeigt. Er war kürzer.
+	=> menu
+- Captain. => END

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c1b2ceryv8y66"
+path="res://.godot/imported/mercer.dialogue-2486e0b8a1ca314f3a5f319c5dad5138.tres"
+
+[deps]
+
+source_file="res://data/dialogs/mercer.dialogue"
+dest_files=["res://.godot/imported/mercer.dialogue-2486e0b8a1ca314f3a5f319c5dad5138.tres"]
+
+[params]
+
+defaults=true

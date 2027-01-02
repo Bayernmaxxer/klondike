@@ -41,6 +41,8 @@ Auch hier stammen alle Angaben aus Suchauszügen. Die Seiten selbst waren aus de
 
 ## Bewusste Abweichungen
 
+- Erfunden in v0.17, auf Wunsch nicht historisch genau: Fort Halloran mit einem ganzen Regiment, Camp Garrett, alle Personen dort, Dienst, Sold und Ränge. US-Kavallerie war in Kanada nicht stationiert, das Spiel macht darüber Witze. Die North-West Mounted Police hatte im Yukon nur wenige Hundert Mann.
+- Erfunden sind auch die „Leute vom Steinbach“ und die „Jäger vom Ostkap“. Sie stehen für kein wirkliches Volk. Gefechte zwischen Polizei oder Armee und indigenen Gruppen sind am Klondike nicht belegt. Echte Gemeinschaften (Tr'ondëk Hwëch'in, Tlingit, Inuvialuit) kommen in keinem Gefecht vor.
 - Erfunden im hohen Norden: alle Personen, beide Schiffe, der Auftrag mit der Medizin, das Rennen, alle Preise und Fangregeln. Die Namen Kunak, Taktuk und Avik sind als Inuvialuit-Familiennamen belegt, die Figuren haben kein Vorbild.
 - Wie viele Schiffe im Winter 1897/98 wirklich dort lagen, ist nicht belegt. Das Spiel zeigt zwei.
 - Fünf Tage von Dawson bis ans Eismeer sind viel zu kurz. Insel, Landzunge und Berge sind verkleinert und frei geformt, ebenso die offene Rinne.

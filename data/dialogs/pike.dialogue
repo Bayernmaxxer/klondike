@@ -55,6 +55,10 @@ else
 	Pike: Such dir am Bach einen Pfosten, auf dem „Frei“ steht, und steck den Claim ab. Dann hast du drei Tage, um ihn hier eintragen zu lassen.
 	Pike: Der Boden ist gefroren bis auf den Fels. Die Leute machen Feuer im Schacht, schaufeln, machen wieder Feuer. Wer Geld hat, lässt schaufeln.
 	=> menu
+- Gibt es bei euch Arbeit?
+	Pike: Nicht hier. Im Südwesten liegt Fort Halloran, da steht ein ganzes Regiment im Schnee. Frag nach Sergeant Mercer, er schreibt die Schichten auf.
+	Pike: Und im Nordosten, ganz auf der anderen Seite, sitzt amerikanische Kavallerie. Frag mich nicht, warum. Ich habe auch gefragt.
+	=> menu
 - Was macht die Polizei hier?
 	Pike: Zoll, Post, Streit schlichten, Verirrte suchen. Meistens Verirrte.
 	Pike: Wer sich verläuft, soll dem Wasser folgen. Jeder Bach hier führt am Ende zu Leuten.

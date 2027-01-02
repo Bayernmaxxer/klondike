@@ -1,0 +1,28 @@
+~ start
+if talk.first()
+	Quinn: Nell Quinn. Ich koche für hundert Mann, und hundert Mann haben eine Meinung dazu.
+elif talk.is_cold()
+	Quinn: Du bist ja blau. Ans Feuer, sofort. Reden kannst du, wenn die Zähne stillhalten.
+else
+	Quinn: {{talk.greeting()}} Hunger?
+=> menu
+
+~ menu
+- Einen Teller Eintopf, bitte. (0,50 $) [if talk.can_pay(50) /]
+	do talk.meal(50)
+	Quinn: Elch, Bohnen, Zwiebel. Die Zwiebel ist aus Dawson und hat mehr gekostet als der Elch.
+	=> menu
+- Zwei Brote zum Mitnehmen? (0,60 $) [if talk.can_pay(60) /]
+	if talk.buy("bread", 30) and talk.buy("bread", 30)
+		Quinn: Heute früh gebacken. Lass sie nicht gefrieren, sonst brauchst du eine Axt.
+	else
+		Quinn: In deinen Rucksack passt das nicht mehr. Iss erst etwas.
+	=> menu
+- Wie lebt es sich hier unter lauter Soldaten?
+	Quinn: Laut. Um sechs brüllt Mercer, um sieben brüllt die Trompete, um acht brülle ich. Danach ist Ruhe.
+	=> menu
+- Kommen viele verwundet zurück?
+	Quinn: Nach jedem Streit am Steinbach. Ich koche dann Suppe, für die, die nicht kauen können. Einmal saß einer von dort mit am Tisch, mit verbundenem Arm. Er hat zweimal nachgenommen.
+	Quinn: Keiner hat etwas gesagt. Es war das friedlichste Essen seit Herbst.
+	=> menu
+- Danke, Mrs. Quinn. => END

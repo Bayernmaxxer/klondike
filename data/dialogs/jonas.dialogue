@@ -1,0 +1,22 @@
+~ start
+if talk.first()
+	Jonas: Jonas. Ich bin siebzehn und darf beim nächsten Mal nicht mit. Sagt Esther. Sagt auch Abel. Sagt eigentlich jeder.
+else
+	Jonas: {{talk.greeting()}} Hast du Neuigkeiten? Irgendwas?
+=> menu
+
+~ menu
+- Warum darfst du nicht mit?
+	Jonas: Weil ich letztes Mal einem Soldaten die Mütze zurückgebracht habe. Mitten im Gefecht war es nicht! Danach. Fast danach.
+	=> menu
+- Was machst du den ganzen Tag?
+	Jonas: Fisch wenden, Holz holen, Schlitten flicken. Und ich lerne lesen, damit uns keiner mehr ein Papier vorliest, in dem etwas anderes steht.
+	- Das ist klug.
+		Jonas: Esthers Idee. Meine war, das Papier zu verbrennen. Ihre ist besser, aber langsamer.
+	- Was liest du?
+		Jonas: Eine Zeitung aus Seattle. Da steht, hier liegt das Gold auf der Straße. Ich wollte fragen, welche Straße.
+	=> menu
+- Wie komme ich von hier zum Fort?
+	Jonas: Nach Süden, immer weiter, bis dich jemand anbrüllt. Dann bist du da.
+	=> menu
+- Mach's gut, Jonas. => END

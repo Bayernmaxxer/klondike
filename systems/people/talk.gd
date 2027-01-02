@@ -13,6 +13,7 @@ var journey_requested := Callable()
 ## Liefert einen Hinweis auf den nächsten unentdeckten Ort oder "".
 var hint_source := Callable()
 var wood_requested := Callable()
+var duty_requested := Callable()
 ## Kurze Rückmeldung für den Spieler ("+2,50 $").
 var notice := Callable()
 
@@ -201,6 +202,64 @@ func work_text() -> String:
 ## Nach dem Gespräch geht es an die Säge.
 func saw_wood() -> void:
 	afterwards = wood_requested
+
+
+func serves(post: String) -> bool:
+	return Duty.post(state) == post
+
+
+func serves_elsewhere(post: String) -> bool:
+	return Duty.post(state) not in ["", post]
+
+
+## Anwerben. Die Uniform gibt es dazu, wenn sie in den Rucksack passt.
+func enlist(post: String) -> void:
+	Duty.enlist(state, post)
+	for other: String in Duty.UNIFORM:
+		var item: String = Duty.UNIFORM[other]
+		if other != post:
+			state.backpack.remove(item, state.backpack.count(item))
+		elif not state.backpack.has(item) and state.backpack.add(item):
+			_tell("Erhalten: %s" % Backpack.info(item)["name"])
+	state.changed.emit()
+
+
+func quit_service() -> void:
+	var item: String = Duty.UNIFORM.get(Duty.post(state), "")
+	if item:
+		state.backpack.remove(item, state.backpack.count(item))
+	Duty.leave(state)
+
+
+func rank(post: String) -> String:
+	return Duty.rank(state, post)
+
+
+func duty_open(duty: String) -> bool:
+	return Duty.is_open(state, duty)
+
+
+func duty_text(duty: String) -> String:
+	var info: Dictionary = Duty.data()[duty]
+	return "%s (%d Stunden, %s)" % [info["title"], info["hours"], Market.money(Duty.pay(state, duty))]
+
+
+func is_worn_out() -> bool:
+	return Duty.done_today(state) >= Duty.PER_DAY
+
+
+## Nach dem Gespräch beginnt die Schicht.
+func serve(duty: String) -> void:
+	afterwards = duty_requested.bind(duty)
+
+
+func has_truce() -> bool:
+	return Battles.has_truce(state)
+
+
+func make_truce() -> void:
+	state.flags["truce_until"] = "%.1f" % (state.clock.hours + Battles.TRUCE_HOURS)
+	_tell("Eine Woche Waffenruhe am Steinbach")
 
 
 func rob(share: float) -> void:

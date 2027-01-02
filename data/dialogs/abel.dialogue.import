@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dqdebp7y4kvis"
+path="res://.godot/imported/abel.dialogue-f62e0207f1d50478e03f30b4ce80db4b.tres"
+
+[deps]
+
+source_file="res://data/dialogs/abel.dialogue"
+dest_files=["res://.godot/imported/abel.dialogue-f62e0207f1d50478e03f30b4ce80db4b.tres"]
+
+[params]
+
+defaults=true

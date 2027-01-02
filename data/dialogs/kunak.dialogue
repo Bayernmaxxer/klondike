@@ -22,6 +22,10 @@ else
 	Kunak: Manche sind Freunde. Manche haben Schnaps gebracht und Krankheiten. Beides hat mehr von uns geholt als jeder Winter.
 	Kunak: Ich handle mit ihnen. Ich vergesse dabei nur nichts.
 	=> menu
+- Draußen wird manchmal geschossen. Was ist da los?
+	Kunak: Die Jäger vom Ostkap. Eine Patrouille hat ihnen Schlitten und Felle abgenommen, wegen einer Steuer, von der hier nie jemand gehört hat. Jetzt holen sie sich alles zurück.
+	Kunak: Das sind nicht meine Leute, aber ich kenne ihre Hunde. Gute Hunde. Halt dich fern, wenn es knallt, oder nimm Verbandszeug mit.
+	=> menu
 - Hast du etwas Besonderes gesehen? [if talk.has_hint() /]
 	Kunak: {{talk.hint()}}
 	=> menu

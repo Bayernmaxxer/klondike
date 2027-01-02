@@ -1,0 +1,58 @@
+{
+ "fort_stable": {
+  "post": "police",
+  "title": "Stalldienst",
+  "hours": 4,
+  "cents": 350,
+  "hunger": 8,
+  "sound": "dig",
+  "text": "Zwölf Pferde gestriegelt, drei Karren Mist gefahren. Eins der Pferde mag dich."
+ },
+ "fort_wood": {
+  "post": "police",
+  "title": "Holz und Palisade",
+  "hours": 5,
+  "cents": 450,
+  "hunger": 12,
+  "sound": "chop",
+  "text": "Du hast Stämme gespitzt und die Palisade geflickt. Deine Hände riechen nach Harz."
+ },
+ "fort_watch": {
+  "post": "police",
+  "title": "Nachtwache",
+  "night": true,
+  "hours": 6,
+  "cents": 700,
+  "hunger": 8,
+  "sound": "step_snow_0",
+  "text": "Sechs Stunden auf dem Wachturm. Nichts geschah, und genau dafür wurdest du bezahlt."
+ },
+ "camp_horses": {
+  "post": "cavalry",
+  "title": "Pferde bewegen",
+  "hours": 4,
+  "cents": 380,
+  "hunger": 9,
+  "sound": "whistle",
+  "text": "Acht Pferde bewegt, eins davon hat dich bewegt. In eine Schneewehe."
+ },
+ "camp_gun": {
+  "post": "cavalry",
+  "title": "Geschütze putzen",
+  "hours": 4,
+  "cents": 360,
+  "hunger": 7,
+  "sound": "hammer",
+  "text": "Beide Geschütze glänzen. Geschossen hat damit hier noch niemand, sagt Ruiz. Er klingt zufrieden."
+ },
+ "camp_watch": {
+  "post": "cavalry",
+  "title": "Nachtposten",
+  "night": true,
+  "hours": 6,
+  "cents": 720,
+  "hunger": 8,
+  "sound": "step_snow_1",
+  "text": "Sechs Stunden am Waldrand. Zwei Füchse, ein Kaninchen, keine besonderen Vorkommnisse."
+ }
+}

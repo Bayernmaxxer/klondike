@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dx1ixkb3otmq2"
+path="res://.godot/imported/tobin.dialogue-a797e387b32306e4feaa0726c363db97.tres"
+
+[deps]
+
+source_file="res://data/dialogs/tobin.dialogue"
+dest_files=["res://.godot/imported/tobin.dialogue-a797e387b32306e4feaa0726c363db97.tres"]
+
+[params]
+
+defaults=true

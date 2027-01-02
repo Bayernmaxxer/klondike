@@ -5,7 +5,7 @@ var game: Game
 
 
 func before_all() -> void:
-	SaveManager.folder = "user://test_flow"
+	SaveManager.folder = "user://test_wild"
 	SaveManager.start_new(1)
 	game = load("res://ui/game.tscn").instantiate()
 	add_child(game)
@@ -226,7 +226,7 @@ func test_z_trochek_has_people_a_warm_fire_and_remembers_felled_trees() -> void:
 	var town := game.region.trochek
 	assert_eq(town.residents.size(), 4)
 	game.region.travel_to_point(-106.0, 850.0)
-	assert_eq(game.region.data.place_at(-106.0, 850.0), game.region.data.places.size() - 1)
+	assert_eq(game.region.data.place_at(-106.0, 850.0), 8)
 	assert_eq(town.fires.size(), 1)
 	assert_gt(game.camp.fire_near(town.fires[0].global_position + Vector3(1, 0, 0)), 0.9)
 	assert_eq(game.camp.fire_near(Vector3(600, 0, 62)), 0.0)

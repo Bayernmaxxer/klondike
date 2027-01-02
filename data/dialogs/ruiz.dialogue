@@ -1,0 +1,71 @@
+~ start
+if talk.ready("camp_dispatch")
+	Ruiz: Hallorans Antwort? Lass mich raten: nein, aber höflich.
+	- Sehr höflich.
+		Ruiz: Der Mann könnte einem Bären die Haut ausreden. Hier, für den weiten Weg.
+	do talk.finish("camp_dispatch")
+elif talk.ready("camp_fight")
+	Ruiz: Du lebst. Gut. Wie schlimm war es?
+	- Verwundete auf beiden Seiten.
+		Ruiz: Ellis kocht schon Verbände aus. Im selben Topf wie die Bohnen, fürchte ich.
+	- Für einen Weg, den keiner braucht.
+		Ruiz: Sag das lauter. Der Captain steht gleich da drüben, und er denkt dasselbe.
+	do talk.finish("camp_fight")
+elif talk.fame("cavalry") < 0
+	Ruiz: Du. Ich habe noch ein Loch im Hut von dir. Arbeit gibt es hier keine.
+elif talk.first()
+	Ruiz: Sergeant Ruiz. Ich komme aus Arizona. Frag mich nicht, wie ich das Wetter finde.
+elif talk.serves("cavalry")
+	Ruiz: {{talk.rank("cavalry")}}. Dein Pferd hat nach dir gefragt.
+else
+	Ruiz: {{talk.greeting()}} Brauchst du etwas?
+=> menu
+
+~ menu
+- Ich möchte mitreiten. [if not talk.serves("cavalry") and talk.fame("cavalry") >= 0 /]
+	if talk.serves_elsewhere("cavalry")
+		Ruiz: In dem roten Rock? Halloran wird mir schreiben. Höflich. Wenn du hier unterschreibst, bist du dort raus.
+	else
+		Ruiz: Sold nach jeder Schicht, höchstens zwei am Tag. Mantel gibt es von uns, Frostbeulen vom Land.
+	- Ich unterschreibe.
+		do talk.enlist("cavalry")
+		Ruiz: Willkommen, {{talk.name}}. Regel eins: erst das Pferd, dann du. Regel zwei gibt es nicht.
+	- Doch lieber nicht.
+		Ruiz: Kluger Mensch. Ich war damals nicht so klug.
+	=> menu
+- {{talk.duty_text("camp_horses")}} [if talk.duty_open("camp_horses") /]
+	Ruiz: Acht Stück, jedes einmal ums Lager. Das graue beißt. Die anderen auch.
+	do talk.serve("camp_horses")
+	=> END
+- {{talk.duty_text("camp_gun")}} [if talk.duty_open("camp_gun") /]
+	Ruiz: Öl, Lappen, Geduld. Und steck nicht den Arm hinein, Ellis hat das probiert.
+	do talk.serve("camp_gun")
+	=> END
+- {{talk.duty_text("camp_watch")}} [if talk.duty_open("camp_watch") /]
+	Ruiz: Drüben am Waldrand. Lauf auf und ab, sonst frierst du fest.
+	do talk.serve("camp_watch")
+	=> END
+- Noch eine Schicht? [if talk.serves("cavalry") and talk.is_worn_out() /]
+	Ruiz: Zwei am Tag reichen. Selbst die Pferde bekommen Pause.
+	=> menu
+- Habt ihr einen Botenritt? [if talk.is_open("camp_dispatch") and talk.fame("cavalry") >= 0 /]
+	Ruiz: Eine Depesche für Halloran, ins Fort. Einmal quer über die Karte, unten links. Ohne Pferd bist du ein Held, mit Pferd bist du zum Abendessen zurück.
+	- Her damit.
+		do talk.start("camp_dispatch")
+		Ruiz: Nicht knicken. Der Captain achtet auf so etwas.
+	- Zu weit.
+		Ruiz: Das sagt jeder. Deshalb wird es gut bezahlt.
+	=> menu
+- Wo kann ich helfen? [if talk.is_open("camp_fight") and not talk.has_truce() and talk.fame("cavalry") >= 0 /]
+	Ruiz: Ein Trupp von uns steckt auf dem Weg zum Steinbach fest. Abels Leute lassen sie nicht durch. Ich rechne mit Schüssen.
+	- Ich reite hin.
+		do talk.start("camp_fight")
+		Ruiz: Westlich von hier, auf halbem Weg. Bring sie zurück. Recht haben können sie zu Hause.
+	- Ohne mich.
+		Ruiz: Verständlich. Ich würde auch lieber Geschütze putzen.
+	=> menu
+- Ich gebe den Mantel zurück. [if talk.serves("cavalry") /]
+	Ruiz: Schade. Deine Schichten bleiben im Buch, falls du wiederkommst.
+	do talk.quit_service()
+	=> menu
+- Bis bald, Sergeant. => END

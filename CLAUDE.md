@@ -45,6 +45,10 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Chilkoot-Pass: `world/pass/` – `PassWorld` (Lasten, Rutschbahn), `Climbers` (Menschenkette), `Stairs` (Stufen, Seil, Lastenseilbahn).
 - Innenräume und Häuser zum Kaufen: `world/interiors/` – `Interiors` (Türen, Räume, Kauf), `Furniture` (Möbel). Daten: `data/interiors/rooms.json`, `houses.json`. Besitz und Truhe: `GameState.stashes`. Drinnen gilt `region.indoors` und `region.underground`.
 - Bewegungen: `actors/player/gait.gd` spielt Aufnahmen aus `data/motion/people.json` (`tools/motion/make_motion.py`), `player_model.gd` setzt Arme, Kopf und Füße darauf.
+- Fort, Feldlager, Winterlager: drei weitere `Town`s (`fort`, `garrett`, `steinbach`). Dinge und Orte dürfen dort frei stehen (`"x"`, `"z"` statt `"at"`), `"fence"` baut die Palisade. Die Bauplätze ebnet `tools/world/clear_ground.py` **nach** `make_region.py` ein.
+- Truppen: `world/troops/` – leichte Soldaten (`assets/props/soldier.glb`, aus `tools/blender/bake_soldier.gd` und `make_soldier.py`), den Gleichschritt macht `soldier.gdshader`. Aufstellung in `data/troops/troops.json`. Dienst, Rang, Sold: `Duty` mit `data/npcs/duties.json`.
+- Gefechte: `world/battle/` – `Battles` (Ablauf, Parteinahme, Verwundete), `Fighter`. Gruppen und Gründe in `data/battles/battles.json`. Ein Auftragsschritt mit `"battle"` löst eines aus. Niemand stirbt, Getroffene werden verwundet. Indigene Gruppen in Gefechten sind erfunden, haben einen Grund und im Spiel eine Stimme (GDD 7).
+- Aufträge mit `"again": Stunden` gibt es nach dieser Pause wieder.
 - Neue Version: Nummer in `project.godot` **und** Nummer und Text in `data/news.json` ändern. `Updates` zeigt dann laufenden Spielen die Meldung und nach dem Neuladen einmal, was neu ist.
 - Tr'ochëk: zweite `Town` (`region.trochek`) mit `data/town/trochek.json` und `data/npcs/trochek.json`, Straße von Nord nach Süd (`street_x`). Ansehen in `state.fame["trondek"]`.
 - Indigene Völker: vor jedem Inhalt `docs/RECHERCHE_M7.md` und GDD Abschnitt 7 lesen.

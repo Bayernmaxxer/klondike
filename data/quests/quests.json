@@ -117,5 +117,67 @@
 	"race": {"title": "Einmal um die Bucht", "giver": "taktuk", "region": "north", "cents": 500, "fame": {"inuvialuit": 1}, "steps": [{"text": "Fahr mit dem Gespann durch das erste Tor mit den roten Tüchern.", "x": 250.0, "z": 130.0, "radius": 9.0, "turn": 30, "found": "Los! Das nächste Tor liegt im Norden."}, {"text": "Durch das zweite Tor!", "x": 330.0, "z": -30.0, "radius": 10.0, "turn": 40, "found": "Weiter nach Osten!"}, {"text": "Durch das dritte Tor!", "x": 500.0, "z": 40.0, "radius": 10.0, "turn": 70, "found": "Jetzt nach Süden, lang und schnell!"}, {"text": "Durch das vierte Tor!", "x": 480.0, "z": 300.0, "radius": 10.0, "turn": 0, "found": "Zurück nach Nordwesten, am Eisrücken vorbei!"}, {"text": "Durch das fünfte Tor!", "x": 400.0, "z": 130.0, "radius": 10.0, "turn": 60, "found": "Letzte Gerade nach Westen!"}, {"text": "Ins Ziel, zurück zum ersten Tor!", "x": 250.0, "z": 130.0, "radius": 10.0, "found": "Im Ziel!"}, {"text": "Frag Taktuk nach deiner Zeit.", "npc": "taktuk"}]},
 	"cough": {"title": "Der lange Husten", "giver": "avik", "region": "north", "cents": 0, "fame": {"inuvialuit": 2}, "steps": [{"text": "Bitte Kapitän Crane auf der Ellen Marsh um Medizin.", "npc": "crane"}, {"text": "Bring Avik die Medizin.", "npc": "avik", "bring": "medicine", "count": 1}]},
 	"sun": {"title": "Der Rand des Lichts", "giver": "lydia", "region": "north", "cents": 900, "fame": {"traders": 1}, "steps": [{"text": "Steig auf die Tundrahöhe im Nordwesten und sieh nach Süden.", "x": -862.0, "z": -898.0, "radius": 45.0, "found": "Weit im Süden glüht ein schmaler Streifen. Das Licht kommt zurück. Das muss Lydia wissen."}, {"text": "Erzähl Lydia Crane, was du gesehen hast.", "npc": "lydia"}]},
-	"meat": {"title": "Frisches Fleisch", "giver": "manuel", "region": "north", "cents": 900, "fame": {"traders": 1}, "steps": [{"text": "Bring Manuel sechs Stück Wildfleisch. Karibus ziehen über die Tundra, Hasen gibt es auch.", "npc": "manuel", "bring": "meat", "count": 6}]}
+	"meat": {"title": "Frisches Fleisch", "giver": "manuel", "region": "north", "cents": 900, "fame": {"traders": 1}, "steps": [{"text": "Bring Manuel sechs Stück Wildfleisch. Karibus ziehen über die Tundra, Hasen gibt es auch.", "npc": "manuel", "bring": "meat", "count": 6}]},
+	"fort_patrol": {
+		"title": "Auf Patrouille", "giver": "mercer", "cents": 900, "fame": {"police": 1}, "again": 30,
+		"steps": [
+			{"text": "Reite die Westschlucht ab. Achte auf frische Spuren.", "x": -432.0, "z": 166.0, "radius": 45.0, "found": "Die Westschlucht ist ruhig. Nur ein Fuchs hat heute hier Dienst getan."},
+			{"text": "Sieh an der Eldorado-Mündung nach dem Rechten.", "x": 41.0, "z": -160.4, "radius": 45.0, "found": "Zwei Schürfer winken dir zu. Alles in Ordnung."},
+			{"text": "Zeig dich in Tr'ochëk und frag, ob etwas fehlt.", "x": -109.0, "z": 834.0, "radius": 35.0, "found": "Daniel schüttelt den Kopf. Es fehlt nichts, was ein Constable bringen könnte."},
+			{"text": "Melde dich bei Sergeant Mercer im Fort.", "npc": "mercer"}
+		]
+	},
+	"fort_whiskey": {
+		"title": "Drei Schlitten Whiskey", "giver": "mercer", "cents": 1200, "fame": {"police": 2}, "again": 48,
+		"steps": [
+			{"text": "Stell mit der Patrouille die Schmuggler westlich der Westschlucht.", "x": -560.0, "z": 300.0, "radius": 70.0, "found": "Da sind sie! Die Patrouille geht in Stellung."},
+			{"text": "Steh der Patrouille bei, bis es vorbei ist.", "x": -560.0, "z": 300.0, "battle": "smugglers"},
+			{"text": "Berichte Sergeant Mercer, wie es ausging.", "npc": "mercer"}
+		]
+	},
+	"fort_fight": {
+		"title": "Streit am Steinbach", "giver": "mercer", "cents": 1300, "fame": {"police": 2}, "again": 72,
+		"steps": [
+			{"text": "Die Patrouille trifft am Weg zum Steinbach auf bewaffnete Jäger. Geh hin.", "x": -470.0, "z": -300.0, "radius": 70.0, "found": "Beide Seiten stehen sich gegenüber. Dann fällt der erste Schuss."},
+			{"text": "Bleib, bis es vorbei ist. Ob du schießt, entscheidest du.", "x": -470.0, "z": -300.0, "battle": "fort_steinbach"},
+			{"text": "Berichte Sergeant Mercer, was du gesehen hast.", "npc": "mercer"}
+		]
+	},
+	"camp_dispatch": {
+		"title": "Depesche für das Fort", "giver": "ruiz", "cents": 1500, "fame": {"cavalry": 1}, "again": 48,
+		"steps": [
+			{"text": "Bring die Depesche quer über die ganze Karte zu Superintendent Halloran ins Fort.", "npc": "halloran"},
+			{"text": "Bring Sergeant Ruiz die Antwort nach Camp Garrett.", "npc": "ruiz"}
+		]
+	},
+	"camp_fight": {
+		"title": "Der Weg durch die Jagdgründe", "giver": "ruiz", "cents": 1400, "fame": {"cavalry": 2}, "again": 72,
+		"steps": [
+			{"text": "Ein Trupp Reiter sitzt auf halbem Weg zum Steinbach fest. Reite hin.", "x": -60.0, "z": -640.0, "radius": 70.0, "found": "Die Reiter haben abgesessen. Drüben zwischen den Bäumen warten die Leute vom Steinbach."},
+			{"text": "Bleib, bis es vorbei ist. Ob du schießt, entscheidest du.", "x": -60.0, "z": -640.0, "battle": "garrett_steinbach"},
+			{"text": "Berichte Sergeant Ruiz, was passiert ist.", "npc": "ruiz"}
+		]
+	},
+	"stone_meat": {
+		"title": "Acht hungrige Mäuler", "giver": "esther", "cents": 600, "fame": {"steinbach": 1}, "again": 60,
+		"steps": [
+			{"text": "Bring Esther vier Stück Wildfleisch ins Winterlager am Steinbach.", "npc": "esther", "bring": "meat", "count": 4}
+		]
+	},
+	"stone_line": {
+		"title": "Bis hierher", "giver": "abel", "cents": 500, "fame": {"steinbach": 2}, "again": 72,
+		"steps": [
+			{"text": "Abels Leute halten die Reiter östlich vom Winterlager auf. Geh zu ihnen.", "x": -120.0, "z": -700.0, "radius": 70.0, "found": "Abel hebt die Hand. Drüben sitzen die Reiter auf."},
+			{"text": "Bleib bei Abels Leuten, bis es vorbei ist.", "x": -120.0, "z": -700.0, "battle": "garrett_steinbach"},
+			{"text": "Sprich mit Abel im Winterlager.", "npc": "abel"}
+		]
+	},
+	"truce": {
+		"title": "Drei Unterschriften", "giver": "esther", "cents": 800, "fame": {"steinbach": 2, "police": 1, "cavalry": 1}, "again": 240,
+		"steps": [
+			{"text": "Bring Esthers Vorschlag zu Superintendent Halloran ins Fort.", "npc": "halloran"},
+			{"text": "Hol in Camp Garrett die Unterschrift von Captain Garrett.", "npc": "garrett"},
+			{"text": "Bring das Papier zurück zu Esther ins Winterlager.", "npc": "esther"}
+		]
+	}
 }

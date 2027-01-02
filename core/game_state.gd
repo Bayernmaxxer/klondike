@@ -89,6 +89,11 @@ func outfit() -> Dictionary:
 		worn["coat"] = "b0895e"
 		worn["head"] = "cap"
 		worn["hat"] = "8a7358"
+	# Wer Uniform dabei hat, trägt sie.
+	for uniform: Array in [["red_coat", "9e2a1c", "6d563c", "2c3550"], ["blue_coat", "27365c", "5a4a34", "6f8096"]]:
+		if backpack.has(uniform[0]):
+			worn.merge({"wear_coat": true, "wear_scarf": false, "coat": uniform[1], "head": "hat", "hat": uniform[2], "trousers": uniform[3]}, true)
+			break
 	return worn
 
 

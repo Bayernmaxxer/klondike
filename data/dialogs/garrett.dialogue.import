@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bgaetv84stm0s"
+path="res://.godot/imported/garrett.dialogue-78a3e09de444d739623abc18f1d281b4.tres"
+
+[deps]
+
+source_file="res://data/dialogs/garrett.dialogue"
+dest_files=["res://.godot/imported/garrett.dialogue-78a3e09de444d739623abc18f1d281b4.tres"]
+
+[params]
+
+defaults=true

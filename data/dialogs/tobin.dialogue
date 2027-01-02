@@ -1,0 +1,25 @@
+~ start
+if talk.first()
+	Tobin: Tobin Ashe, Hufschmied. Halt Abstand, es spritzt.
+else
+	Tobin: {{talk.greeting()}} Red ruhig, ich höre beim Hämmern zu.
+=> menu
+
+~ menu
+- Wie viele Pferde gibt es hier?
+	Tobin: Zwölf. Dreizehn, wenn man das mitzählt, das nur frisst. Das gehört dem Superintendent.
+	=> menu
+- Kann man hier ein Pferd kaufen? [if not talk.has_horse() /]
+	Tobin: Von der Krone? Nein. Geh zu Samuel nach Dawson. Der verkauft ehrliche Pferde und lügt nur über ihr Alter.
+	=> menu
+- Was denkst du über den Streit am Steinbach?
+	Tobin: Abel bringt mir manchmal Hufeisen, die unsere Pferde dort verlieren. Nach einem Gefecht. Ordentlich aufgefädelt.
+	Tobin: Ich weiß nie, ob das freundlich ist oder ein Witz. Vermutlich beides.
+	=> menu
+- Hast du Patronen übrig? (1,00 $ für zehn) [if talk.can_pay(100) /]
+	if talk.buy_bundle("cartridges", 100)
+		Tobin: Hier. Die Schachtel ist offiziell nass geworden.
+	else
+		Tobin: Dein Rucksack platzt gleich. Erst ausräumen.
+	=> menu
+- Ich lasse dich arbeiten. => END

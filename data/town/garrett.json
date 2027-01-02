@@ -1,0 +1,368 @@
+{
+	"street_z": -744.0,
+	"street_half": 5.0,
+	"models": {
+		"office": {
+			"half_x": 2.75,
+			"half_z": 3.6,
+			"height": 4.4,
+			"porch": 1.7,
+			"floor": 0.24,
+			"posts": 3,
+			"sign_y": 3.65,
+			"chimney": [
+				1.24,
+				5.3,
+				-1.8
+			]
+		},
+		"log_house": {
+			"half_x": 4.1,
+			"half_z": 3.0,
+			"height": 4.0,
+			"porch": 1.95,
+			"floor": 0.18,
+			"posts": 4,
+			"sign_y": 3.05,
+			"chimney": [
+				2.2,
+				5.4,
+				-1.2
+			]
+		},
+		"workshop": {
+			"half_x": 3.7,
+			"half_z": 3.1,
+			"height": 3.0,
+			"porch": 0.0,
+			"floor": 0.0,
+			"sign_y": 3.45,
+			"chimney": [
+				-1.9,
+				5.1,
+				-2.3
+			],
+			"open": true
+		},
+		"station": {
+			"half_x": 6.3,
+			"half_z": 3.7,
+			"height": 4.2,
+			"porch": 0.0,
+			"floor": 0.06,
+			"sign_y": 2.75,
+			"chimney": [
+				-3.6,
+				6.2,
+				-1.0
+			],
+			"door": [
+				0,
+				0,
+				4.6
+			],
+			"exit": [
+				0,
+				0,
+				6.0
+			]
+		}
+	},
+	"buildings": [
+		{
+			"id": "command",
+			"model": "log_house",
+			"x": 486.0,
+			"side": "north",
+			"sign": "HAUPTQUARTIER"
+		},
+		{
+			"id": "mess",
+			"model": "log_house",
+			"x": 500.0,
+			"side": "north",
+			"sign": "KÜCHE"
+		},
+		{
+			"id": "barracks",
+			"model": "station",
+			"x": 472.0,
+			"side": "south",
+			"sign": "CAMP GARRETT",
+			"paint": "5b6a78"
+		},
+		{
+			"id": "stable",
+			"model": "workshop",
+			"x": 490.0,
+			"side": "south",
+			"sign": "STALL"
+		}
+	],
+	"props": [
+		{
+			"model": "flagpole_us",
+			"x": 476.0,
+			"z": -772.0,
+			"turn": 90
+		},
+		{
+			"model": "field_gun",
+			"x": 477.0,
+			"z": -780.0,
+			"turn": -90,
+			"block": [
+				2.0,
+				1.3,
+				1.8
+			]
+		},
+		{
+			"model": "field_gun",
+			"x": 477.0,
+			"z": -765.0,
+			"turn": -90,
+			"block": [
+				2.0,
+				1.3,
+				1.8
+			]
+		},
+		{
+			"model": "watchtower",
+			"x": 443.0,
+			"z": -732.0,
+			"turn": 180,
+			"block": [
+				3.3,
+				5.5,
+				3.3
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 428,
+			"z": -791.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 433.5,
+			"z": -791.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 439,
+			"z": -791.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 444.5,
+			"z": -791.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 450,
+			"z": -791.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 455.5,
+			"z": -791.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 461,
+			"z": -791.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 466.5,
+			"z": -791.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 480,
+			"z": -783.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 486,
+			"z": -783.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "wall_tent",
+			"x": 492,
+			"z": -783.0,
+			"turn": 0,
+			"block": [
+				3.4,
+				2.2,
+				4.6
+			]
+		},
+		{
+			"model": "campfire",
+			"x": 489.0,
+			"z": -772.0
+		},
+		{
+			"model": "bench",
+			"x": 489.0,
+			"z": -770.2,
+			"turn": 180
+		},
+		{
+			"model": "bench",
+			"x": 491.2,
+			"z": -772.0,
+			"turn": -90
+		},
+		{
+			"model": "barrel",
+			"at": "mess",
+			"side": -3.3,
+			"out": 0.6,
+			"block": [
+				0.7,
+				0.9,
+				0.7
+			]
+		},
+		{
+			"model": "sack",
+			"at": "mess",
+			"side": 3.2,
+			"out": 0.5,
+			"turn": 40
+		},
+		{
+			"model": "hitching_post",
+			"at": "stable",
+			"side": -0.5,
+			"out": 2.4
+		},
+		{
+			"model": "hitching_post",
+			"at": "barracks",
+			"side": -3.5,
+			"out": 2.4
+		},
+		{
+			"model": "hitching_post",
+			"at": "barracks",
+			"side": 3.5,
+			"out": 2.4
+		},
+		{
+			"model": "hay",
+			"at": "stable",
+			"side": 4.9,
+			"out": -0.6,
+			"turn": 80,
+			"block": [
+				1.6,
+				1.0,
+				2.0
+			]
+		},
+		{
+			"model": "hay",
+			"at": "stable",
+			"side": 5.0,
+			"out": -3.2,
+			"turn": 95,
+			"block": [
+				1.6,
+				1.0,
+				2.0
+			]
+		},
+		{
+			"model": "woodpile",
+			"at": "barracks",
+			"side": 7.8,
+			"out": -2.2,
+			"turn": 90
+		},
+		{
+			"model": "crate_b",
+			"at": "command",
+			"side": -3.0,
+			"out": 0.6,
+			"turn": 14,
+			"block": [
+				0.8,
+				0.7,
+				0.8
+			]
+		},
+		{
+			"model": "lamp_post",
+			"at": "command",
+			"side": 4.9,
+			"out": 2.6,
+			"light": true
+		}
+	],
+	"camp": []
+}

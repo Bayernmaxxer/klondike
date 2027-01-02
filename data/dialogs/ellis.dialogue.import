@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bv8w1m6rb3fa5"
+path="res://.godot/imported/ellis.dialogue-ffbb4f037ffeec4322991c7ba376462d.tres"
+
+[deps]
+
+source_file="res://data/dialogs/ellis.dialogue"
+dest_files=["res://.godot/imported/ellis.dialogue-ffbb4f037ffeec4322991c7ba376462d.tres"]
+
+[params]
+
+defaults=true

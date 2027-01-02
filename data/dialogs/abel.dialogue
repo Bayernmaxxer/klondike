@@ -1,0 +1,35 @@
+~ start
+if talk.ready("stone_line")
+	Abel: Du warst da. Das haben alle gesehen.
+	- Wie geht es den Verwundeten?
+		Abel: Sie essen und schimpfen. Wer schimpft, wird gesund.
+	- War es das wert?
+		Abel: Frag mich im Frühjahr, wenn die Elche noch da sind.
+	do talk.finish("stone_line")
+elif talk.fame("steinbach") < 0
+	Abel: Ich habe gesehen, auf wen du gezielt hast. Hier schießt keiner auf dich. Aber erwarte kein Lächeln.
+elif talk.first()
+	Abel: Abel. Du läufst laut. Ich wusste schon am Bach, dass du kommst.
+else
+	Abel: {{talk.greeting()}} Du läufst immer noch laut.
+=> menu
+
+~ menu
+- Kann ich euch beistehen? [if talk.is_open("stone_line") and not talk.has_truce() and talk.fame("steinbach") >= 0 /]
+	Abel: Die Reiter kommen wieder. Wir stellen uns östlich vom Lager in den Weg. Erst reden wir. Meistens reden wir nicht lange.
+	- Ich stelle mich dazu.
+		do talk.start("stone_line")
+		Abel: Bleib bei uns und nicht dazwischen. Dazwischen ist der schlechteste Platz.
+	- Das kann ich nicht.
+		Abel: Dann steh wenigstens nicht auf der anderen Seite.
+	=> menu
+- Wo jagst du?
+	Abel: Hochwiese, Oberlauf, überall, wo keine Trompete geblasen wird. Ein Elch mag keine Marschmusik.
+	=> menu
+- Hast du keine Angst vor so vielen Soldaten?
+	Abel: Doch. Aber die marschieren im Kreis, den ganzen Tag. Ich habe zugesehen. Nach zwei Stunden hatte ich Mitleid.
+	=> menu
+- Hast du etwas Besonderes gesehen? [if talk.has_hint() /]
+	Abel: {{talk.hint()}}
+	=> menu
+- Gute Jagd. => END

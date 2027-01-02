@@ -102,7 +102,11 @@ Zu Fuß, Pferd, Kanu, Hundeschlitten, Flussdampfer. Der Dampfer dient als Schnel
 - Gewalt ohne drastische Darstellung.
 - **Abweichung vom Auftrag:** Für die Gegend um Skagway und Dyea belegen die Quellen US-**Infanterie** (14. Regiment ab Februar 1898, ab Mai 1899 Kompanie L des 24. Regiments aus schwarzen Soldaten), keine Kavallerie. **[Vorschlag]** Wir zeigen diese Infanterie. Reiter sind dann die Mounties.
 
+**Gefechte (v0.17):** Ab Tag 2 geraten draußen gelegentlich zwei Gruppen aneinander: Mounties, US-Kavallerie, Leute vom Steinbach, Schmuggler, im Norden die Jäger vom Ostkap. Die Spielfigur kann wegbleiben, helfen, Verwundete verbinden oder eine Waffenruhe aushandeln. Niemand stirbt, Getroffene setzen sich verwundet in den Schnee. Wer auf jemanden schießt, hat dessen Seite gegen sich und verliert dort Ansehen.
+
 ## 7. Indigene Völker
+
+Auf Wunsch gibt es seit v0.17 Gefechte mit indigenen Gruppen. Dafür gilt: Die Gruppen sind erfunden, sie haben einen nachvollziehbaren Grund, ein Lager mit Namen und Gesprächen, und man kann sich auf ihre Seite stellen. Belohnt wird auch, wer vermittelt.
 
 **Grundsatz:** eigenständige Gesellschaften mit Namen, Zielen, Humor und Konflikten. Sie sind nie Gegnerhorden, Zaubererfiguren oder bloße Helfer.
 

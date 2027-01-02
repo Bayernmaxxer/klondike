@@ -9,6 +9,8 @@
 	"firewood": {"name": "Feuerholz", "weight": 1.0, "max_stack_size": 30, "text": "Drei Stück ergeben ein Lagerfeuer. Jedes Stück brennt etwa eine Stunde."},
 	"tent": {"name": "Zelt", "weight": 7.0, "text": "Segeltuch mit Stangen. Schützt vor Wind und Schnee, und du kannst darin schlafen."},
 	"coat": {"name": "Wollmantel", "weight": 2.5, "text": "Dicker Mackinaw-Stoff. Hält auch nachts warm.", "warmth": 22},
+	"red_coat": {"name": "Roter Uniformrock", "weight": 2.4, "text": "Scharlachrot, Messingknöpfe. Im Schnee sieht dich damit wirklich jeder.", "warmth": 22},
+	"blue_coat": {"name": "Blauer Reitermantel", "weight": 2.6, "text": "Schwerer blauer Wollmantel der US-Kavallerie, mit Cape.", "warmth": 24},
 	"mittens": {"name": "Fäustlinge", "weight": 0.3, "text": "Aus Elchleder, gefüttert. Halten die Hände warm.", "warmth": 7},
 	"bread": {"name": "Brot", "weight": 0.6, "max_stack_size": 10, "text": "Frisch aus Marthas Ofen.", "food": 30},
 	"moccasins": {"name": "Mokassins", "weight": 0.6, "text": "Aus Elchhaut, innen Kaninchenfell. Von Ruth genäht.", "warmth": 6},

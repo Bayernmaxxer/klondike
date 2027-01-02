@@ -24,6 +24,8 @@ const _HARSHNESS: Array[float] = [0.6, 1.0, 1.35]
 var state: GameState
 var region: CreekRegion
 var wildlife: Wildlife
+## Leute in einem Gefecht, die ein Schuss treffen kann.
+var battles: Battles
 ## Liefert, ob die Figur gerade handeln darf (kein Fenster, keine Arbeit).
 var is_free := Callable()
 var is_aiming := false
@@ -46,7 +48,7 @@ func setup(new_region: CreekRegion, new_state: GameState, new_wildlife: Wildlife
 	state = new_state
 	wildlife = new_wildlife
 	wildlife.harvested.connect(start_harvest)
-	wildlife.bitten.connect(_bite)
+	wildlife.bitten.connect(wound)
 	_rifle = Node3D.new()
 	add_child(_rifle)
 	Props.spawn("rifle", _rifle)
@@ -91,6 +93,12 @@ func shoot() -> Animal:
 	var way := -camera.global_basis.z
 	var animal := aim_at(from, way)
 	var died := false
+	if battles and battles.is_active():
+		var front := minf(_free_distance(from, way), from.distance_to(animal.global_position) if animal else INF)
+		var fighter := battles.aim_at(from, way, front)
+		if fighter:
+			battles.take_hit(fighter)
+			return null
 	if animal:
 		died = animal.hit(DAMAGE + (CHEST_BONUS if _hits_chest(animal, from, way) else 0.0))
 		if died:
@@ -101,12 +109,7 @@ func shoot() -> Animal:
 
 ## Erstes Tier auf der Linie, das nicht hinter Gelände oder Häusern steht.
 func aim_at(from: Vector3, way: Vector3) -> Animal:
-	var limit := RANGE
-	var ray := PhysicsRayQueryParameters3D.create(from + way * 1.2, from + way * RANGE)
-	ray.exclude = [region.player.get_rid()]
-	var wall := get_world_3d().direct_space_state.intersect_ray(ray)
-	if not wall.is_empty():
-		limit = from.distance_to(wall["position"])
+	var limit := _free_distance(from, way)
 	var best: Animal = null
 	for animal in wildlife.animals:
 		if animal.mood == "dead":
@@ -119,6 +122,14 @@ func aim_at(from: Vector3, way: Vector3) -> Animal:
 			best = animal
 			limit = distance
 	return best
+
+
+## So weit fliegt eine Kugel, bis ein Haus, ein Baum oder der Boden sie aufhält.
+func _free_distance(from: Vector3, way: Vector3) -> float:
+	var ray := PhysicsRayQueryParameters3D.create(from + way * 1.2, from + way * RANGE)
+	ray.exclude = [region.player.get_rid()]
+	var wall := get_world_3d().direct_space_state.intersect_ray(ray)
+	return RANGE if wall.is_empty() else from.distance_to(wall["position"])
 
 
 ## Schlag aus der Nähe gegen das nächste Tier.
@@ -210,7 +221,8 @@ func _work(delta: float) -> void:
 		progress_worth_saving.emit()
 
 
-func _bite(power: float) -> void:
+## Biss oder Streifschuss.
+func wound(power: float) -> void:
 	since_bite = 0.0
 	state.vitals.health = maxf(0.0, state.vitals.health - BITE * power * _HARSHNESS[state.difficulty])
 	hurt.emit()

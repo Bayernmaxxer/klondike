@@ -25,6 +25,7 @@ const POSES := {
 	"load": {"lean": 0.42, "hip": 0.0, "knee": 0.0, "arm": 0.50, "elbow": 1.55, "inward": 0.16},
 	"slide": {"lean": -0.30, "hip": 1.38, "knee": 0.30, "arm": -0.25, "elbow": 0.35, "inward": -0.10},
 	"aim": {"lean": 0.02, "hip": 0.0, "knee": 0.0, "arm": 1.02, "elbow": 0.42, "inward": 0.40},
+	"ride_aim": {"lean": 0.02, "hip": 1.15, "knee": 1.15, "arm": 1.02, "elbow": 0.42, "inward": 0.40, "spread": 0.42},
 	"counter": {"lean": 0.06, "hip": 0.0, "knee": 0.0, "arm": 0.42, "elbow": 1.47, "inward": 0.10},
 }
 

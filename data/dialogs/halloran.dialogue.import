@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://q5u8d7tijknp"
+path="res://.godot/imported/halloran.dialogue-3d82dd21cf1552fdec33e4d2dd2739ab.tres"
+
+[deps]
+
+source_file="res://data/dialogs/halloran.dialogue"
+dest_files=["res://.godot/imported/halloran.dialogue-3d82dd21cf1552fdec33e4d2dd2739ab.tres"]
+
+[params]
+
+defaults=true

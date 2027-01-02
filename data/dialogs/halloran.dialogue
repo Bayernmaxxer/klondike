@@ -1,0 +1,40 @@
+~ start
+if talk.at("camp_dispatch", 0)
+	Halloran: Eine Depesche aus Camp Garrett? Der Captain schreibt ordentlicher, als er reitet. Einen Moment.
+	Halloran: So. Meine Antwort. Darin steht nein, aber in sehr freundlichen Worten.
+	do talk.advance("camp_dispatch")
+elif talk.at("truce", 0)
+	Halloran: Ein Papier von Esther? Zeig her. … Ihre Leute behalten ihre Gewehre, meine Patrouillen bleiben diesseits des Bachs. Eine Woche.
+	- Es kostet Sie nichts.
+		Halloran: Es kostet mich einen Brief nach Ottawa. Aber kein Verbandszeug. Gib her, ich unterschreibe.
+	- Und wenn Sie ablehnen?
+		Halloran: Dann zähle ich nächste Woche wieder Verwundete. Nein. Gib her, ich unterschreibe.
+	do talk.advance("truce")
+elif talk.fame("police") < 0
+	Halloran: Ich weiß, was du getan hast. Du darfst hier stehen, weil ich dich lieber sehe als suche.
+elif talk.first()
+	Halloran: Superintendent Halloran. Das Fort trägt meinen Namen, was mir peinlich ist, und hundert Mann, was mir Sorgen macht.
+elif talk.serves("police")
+	Halloran: {{talk.rank("police")}} {{talk.name}}. Mercer sagt, auf dich ist Verlass.
+else
+	Halloran: {{talk.greeting()}} Was führt dich her?
+=> menu
+
+~ menu
+- Ich möchte hier arbeiten. [if not talk.serves("police") /]
+	Halloran: Den Dienstplan macht Sergeant Mercer. Er steht am Platz und sieht aus, als hätte er schlechte Laune. Hat er nicht. Das ist sein Gesicht.
+	=> menu
+- Warum kämpfen Ihre Leute am Steinbach?
+	Halloran: Ottawa will, dass wir dort Gewehre einziehen. Die Leute dort jagen damit. Wer bei vierzig Grad unter null sein Gewehr abgibt, verhungert höflich.
+	Halloran: Ich habe das geschrieben. Zweimal. Die Antwort war der Befehl noch einmal, größer unterstrichen.
+	=> menu
+- Kann man das nicht beenden? [if not talk.has_truce() /]
+	Halloran: Nicht von hier aus. Befehle laufen nur in eine Richtung. Aber wenn jemand vom Steinbach etwas vorschlägt, lese ich es. Sprich mit Esther.
+	=> menu
+- Hält die Waffenruhe? [if talk.has_truce() /]
+	Halloran: Bisher ja. Es ist erstaunlich still. Ich schlafe schlecht dabei.
+	=> menu
+- Was macht die US-Kavallerie in Kanada?
+	Halloran: Die offizielle Antwort: Sie begleitet amerikanische Bürger. Die ehrliche: Sie hat sich verlaufen und ist zu stolz zum Fragen.
+	=> menu
+- Auf Wiedersehen. => END

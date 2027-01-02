@@ -1,0 +1,85 @@
+~ start
+if talk.ready("fort_patrol")
+	Mercer: Zurück? Und?
+	- Alles ruhig. Ein Fuchs, zwei Schürfer, und in Tr'ochëk fehlt nichts.
+		Mercer: So einen Bericht habe ich am liebsten. Den kann ich in einer Zeile abheften.
+	do talk.finish("fort_patrol")
+elif talk.ready("fort_whiskey")
+	Mercer: Man hat die Schüsse bis hierher gehört. Was ist mit dem Whiskey?
+	- Der liegt im Schnee.
+		Mercer: Dann haben heute Nacht die Füchse Kopfweh. Gute Arbeit.
+	- Ich habe ihn nicht gekostet.
+		Mercer: Das habe ich nicht gefragt. Aber jetzt schreibe ich es auf. Gute Arbeit.
+	do talk.finish("fort_whiskey")
+elif talk.ready("fort_fight")
+	Mercer: Setz dich. Erzähl, was du gesehen hast. Nicht, was du denkst.
+	- Auf beiden Seiten Verwundete.
+		Mercer: Unsere kenne ich beim Vornamen. Ihre inzwischen auch. Das macht es nicht besser.
+	- Sie haben nur ihren Weg verteidigt.
+		Mercer: Ja. Und wir nur unseren Befehl. Sag das dem Superintendent, er hört es gern von anderen.
+	do talk.finish("fort_fight")
+elif talk.fame("police") < 0
+	Mercer: Du hast auf meine Leute geschossen. Mach dich anderswo nützlich und komm wieder, wenn ich es vergessen habe.
+elif talk.first()
+	Mercer: Sergeant Mercer. Wer hier steht, arbeitet. Wer nicht arbeitet, steht im Weg.
+elif talk.serves("police")
+	Mercer: {{talk.rank("police")}}! Stiefel zu, Kopf hoch.
+else
+	Mercer: {{talk.greeting()}} Was gibt es?
+=> menu
+
+~ menu
+- Ich möchte mich anwerben lassen. [if not talk.serves("police") and talk.fame("police") >= 0 /]
+	if talk.serves_elsewhere("police")
+		Mercer: Du trägst Blau. Wenn du hier unterschreibst, bist du drüben raus. Und die nehmen das persönlich.
+	else
+		Mercer: Bezahlt wird nach jeder Schicht, zwei Schichten am Tag, mehr macht keiner lange. Wer bleibt, steigt auf. Dafür trägst du Rot.
+	- Wo unterschreibe ich?
+		do talk.enlist("police")
+		Mercer: Hier. Name, Datum, kein Kreuz, wenn es geht. Willkommen im Fort, {{talk.name}}.
+	- Ich überlege es mir.
+		Mercer: Überleg im Gehen. Das hält warm.
+	=> menu
+- {{talk.duty_text("fort_stable")}} [if talk.duty_open("fort_stable") /]
+	Mercer: Die Pferde stehen hinten rechts. Der Mist auch.
+	do talk.serve("fort_stable")
+	=> END
+- {{talk.duty_text("fort_wood")}} [if talk.duty_open("fort_wood") /]
+	Mercer: Die Palisade hat Lücken, da passt ein Elch durch. Mach sie zu.
+	do talk.serve("fort_wood")
+	=> END
+- {{talk.duty_text("fort_watch")}} [if talk.duty_open("fort_watch") /]
+	Mercer: Auf den Turm. Wenn du einschläfst, merke ich es. Wenn du erfrierst, auch.
+	do talk.serve("fort_watch")
+	=> END
+- Gibt es noch eine Schicht? [if talk.serves("police") and talk.is_worn_out() /]
+	Mercer: Zwei am Tag. Geh schlafen, {{talk.name}}. Das ist ein Befehl, und ein guter.
+	=> menu
+- Ich gehe auf Patrouille. [if talk.serves("police") and talk.is_open("fort_patrol") /]
+	do talk.start("fort_patrol")
+	Mercer: Westschlucht, Eldorado-Mündung, Tr'ochëk, zurück. Nimm ein Pferd, wenn du eins hast. Und frag in Tr'ochëk höflich, es ist ihr Ufer.
+	=> menu
+- Ich hörte etwas von Schmugglern. [if talk.is_open("fort_whiskey") /]
+	Mercer: Drei Schlitten, westlich der Westschlucht. Die Männer schießen, bevor sie rechnen. Die Patrouille ist schon unterwegs und kann eine Hand gebrauchen.
+	- Ich komme mit.
+		do talk.start("fort_whiskey")
+		Mercer: Hast du ein Gewehr? Dann bleib hinter etwas Dickem. Wenn nicht, bleib hinter mir. Ach, ich komme ja nicht mit.
+	- Lieber nicht.
+		Mercer: Vernünftig. Langweilig, aber vernünftig.
+	=> menu
+- Was ist am Steinbach los? [if talk.is_open("fort_fight") and not talk.has_truce() /]
+	Mercer: Eine Patrouille soll dort Gewehre einziehen. Abels Jäger haben etwas dagegen. Ich brauche jemanden, der hingeht und mir hinterher die Wahrheit sagt.
+	- Ich gehe hin.
+		do talk.start("fort_fight")
+		Mercer: Nördlich der Westschlucht. Auf wen du schießt und ob überhaupt, das musst du mit dir selbst ausmachen.
+	- Das ist nicht mein Streit.
+		Mercer: Meiner auch nicht. Ich habe nur die Uniform dazu.
+	=> menu
+- Und die Waffenruhe? [if talk.has_truce() /]
+	Mercer: Hält. Die Männer spielen Karten und nehmen zu. Ich beschwere mich nicht.
+	=> menu
+- Ich gebe die Uniform zurück. [if talk.serves("police") /]
+	Mercer: Gefaltet? Gut. Deine Schichten bleiben im Buch. Falls du dich anders besinnst.
+	do talk.quit_service()
+	=> menu
+- Weitermachen. => END

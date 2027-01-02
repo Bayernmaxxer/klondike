@@ -1,0 +1,48 @@
+~ start
+if talk.ready("truce")
+	Esther: Zwei Unterschriften. Halloran schreibt wie ein Zaun, Garrett wie ein fliehendes Kaninchen. Gut. Jetzt noch meine.
+	Esther: Eine Woche. In einer Woche kann man viel jagen, viel reden und viel schlafen.
+	do talk.make_truce()
+	do talk.finish("truce")
+elif talk.ready("stone_meat")
+	Esther: Fleisch. Und du siehst aus, als hättest du es selbst getragen und nicht nur davon erzählt.
+	do talk.finish("stone_meat")
+	Esther: Nimm das Geld. Es kommt von einem Händler, der für Mützen zu viel bezahlt.
+elif talk.fame("steinbach") < 0
+	Esther: Du hast auf unsere Leute geschossen. Setz dich trotzdem. Ich rede lieber mit einem, der sich schämt, als mit einem, der vergisst.
+elif talk.first()
+	Esther: Ich bin Esther. Das ist unser Winterlager. Wir waren hier, bevor jemand eine Karte davon hatte, und wir haben die Karte nicht bestellt.
+elif talk.fame("steinbach") >= 3
+	Esther: {{talk.name}}. Setz dich ans Feuer. Jonas, mach Platz.
+else
+	Esther: {{talk.greeting()}} Das Feuer ist für alle da.
+=> menu
+
+~ menu
+- Warum schießt man hier aufeinander?
+	Esther: Die in Rot wollen unsere Gewehre. Die in Blau wollen durch unser Jagdgebiet. Keiner von beiden hat gefragt, beide hatten ein Papier dabei.
+	Esther: Ich schicke die jungen Leute nicht gern hinaus. Aber ohne Gewehre und ohne Wild brauchen wir im Frühjahr keine Karte mehr.
+	=> menu
+- Kann ich vermitteln? [if talk.is_open("truce") and not talk.has_truce() /]
+	Esther: Kannst du lesen? Dann hör zu: Eine Woche bleibt jeder, wo er ist. Keine Patrouillen über den Bach, keine Reiter in den Jagdgründen, keine Schüsse von uns.
+	- Ich bringe es beiden.
+		do talk.start("truce")
+		Esther: Erst Halloran, der denkt langsam, aber zu Ende. Dann Garrett, der unterschreibt, wenn Halloran unterschrieben hat.
+	- Das wird nichts.
+		Esther: Vielleicht. Aber du hast Beine, und Papier ist leicht.
+	=> menu
+- Die Waffenruhe hält. [if talk.has_truce() /]
+	Esther: Ja. Gestern hat Jonas bei den Blauen Bohnen gegessen. Er sagt, wir sollen ihnen Mitleid schicken.
+	=> menu
+- Braucht ihr etwas? [if talk.is_open("stone_meat") and talk.fame("steinbach") >= 0 /]
+	Esther: Wenn die Männer am Weg stehen, jagen sie nicht. Vier Stück Wildfleisch würden uns über die Woche bringen.
+	- Ich besorge es.
+		do talk.start("stone_meat")
+		Esther: Die Hochwiese im Osten. Aber lass die tragenden Tiere ziehen.
+	- Ich habe selbst kaum etwas.
+		Esther: Dann iss erst einmal. Das Feuer ist für alle da.
+	=> menu
+- Wer seid ihr?
+	Esther: Ein paar Familien vom oberen Fluss. Im Sommer am Wasser, im Winter hier, wo der Wind nicht hinfindet. Meine Schwester hat in Tr'ochëk geheiratet, sie behauptet, dort sei der Fisch besser.
+	=> menu
+- Danke, Esther. => END
