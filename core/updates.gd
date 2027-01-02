@@ -25,6 +25,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	add_child(_request)
+	# Der Browser entpackt die Antwort selbst. Ein zweites Entpacken schlägt fehl, und die Meldung käme nie.
+	_request.accept_gzip = not OS.has_feature("web")
 	_request.timeout = 20.0
 	_request.request_completed.connect(_answered)
 	if OS.has_feature("web"):
