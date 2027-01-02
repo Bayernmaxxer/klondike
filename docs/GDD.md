@@ -73,6 +73,7 @@ Gesichter, Haare und Stoffe bleiben sichtbar einfacher als in großen Produktion
 ### 6.3 Überleben
 
 - Drei Werte: **Wärme, Sättigung, Gesundheit**. Bewusst kein Durst und keine Müdigkeitsleiste.
+- Am brennenden Feuer heilt man von allein (ganz in gut 90 Sekunden, auch hungrig), unterwegs langsam, solange man warm und satt ist.
 - Niedrige Werte schwächen zuerst (langsamer, zitternde Hände beim Schürfen). Gefährlich wird es erst nach langer Vernachlässigung.
 - Schutz: Kleidung, Feuer, Zelt, Hütte. Nasse Kleidung kühlt aus.
 - **Ziel:** Wer vernünftig ausgerüstet losgeht, muss sich höchstens einmal pro Spieltag aktiv kümmern. Ein Schneesturm darf eine Reise bestimmen, der Alltag nicht: alle zwei bis drei Tage, höchstens sechs Stunden, nie am ersten Tag, immer angekündigt und mit der Schaufel überall zu überstehen.

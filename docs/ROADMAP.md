@@ -27,6 +27,7 @@ Jeder Meilenstein ist für sich spielbar. Du kannst nach jedem aufhören, umplan
 | **v0.19** | Schneestürme mit Vorwarnung, Gegenwind und Schneeloch; sechs eigene Geschäfte in der neuen Weststraße; sechs Ränge des Reichtums, Salon Fontaine, Villa, Denkmal | erledigt |
 | **v0.20** | Auf Wunsch mehr Gold: Bäche, Claims und Quarzadern etwa doppelt so reich. Gefallene nach Gefechten ausrauben | erledigt |
 | **v0.21** | Auf Wunsch Funde zum Benutzen: Rodelschlitten für jeden Hang, verlassenes Hundegespann, Kanu, Schneeschuhe, Fernrohr, Gewehr, Ausrüstungsbündel | erledigt |
+| **v0.22** | Auf Wunsch: am Feuer und in geheizten Räumen heilt man von allein (etwa 90 Sekunden), unterwegs viermal so schnell wie bisher | erledigt |
 | **Danach** | Weitere Geschäfte und Räume, Feinschliff | |
 
 ## Änderungen gegenüber deinem ersten Plan

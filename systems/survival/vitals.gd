@@ -3,6 +3,9 @@ extends RefCounted
 ## Wärme, Sättigung und Gesundheit (je 0 bis 100). Gefährlich wird es erst nach langer Vernachlässigung.
 
 const LOW := 25.0
+## Heilung je Spielstunde (100 Sekunden): unterwegs und direkt am Feuer.
+const MEND := 12.0
+const MEND_AT_FIRE := 90.0
 const DIFFICULTIES: Array[String] = ["Entspannt", "Normal", "Hart"]
 const _HARSHNESS: Array[float] = [0.5, 1.0, 1.5]
 
@@ -11,6 +14,8 @@ var food := 85.0
 var health := 100.0
 ## 0 = trocken, 1 = durchnässt.
 var wet := 0.0
+## Gesundheit, die gerade je Spielstunde dazukommt (negativ: schwindet). Für die Anzeige.
+var healing := 0.0
 
 
 ## Umgebung: temperature, wind, water (Tiefe in m), fire (0 bis 1), shelter (0 bis 1), clothing (Punkte), running, resting.
@@ -33,8 +38,12 @@ func update(hours: float, around: Dictionary, difficulty := 1) -> void:
 		change -= 7.0 * harsh
 	if food < 5.0:
 		change -= 3.0 * harsh
-	if change == 0.0 and warmth > 35.0 and food > 25.0:
-		change = 6.0 if resting else 3.0
+	if fire > 0.0:
+		# Am Feuer erholt man sich immer, mit leerem Magen nur halb so schnell.
+		change += MEND_AT_FIRE * fire * (1.0 if food >= 5.0 else 0.5)
+	elif change == 0.0 and warmth > 35.0 and food > 25.0:
+		change = MEND
+	healing = change if health < 100.0 else 0.0
 	health = clampf(health + change * hours, 0.0, 100.0)
 
 

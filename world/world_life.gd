@@ -25,6 +25,7 @@ var film_clear := false
 var _now := {}
 var _sense := 0.0
 var _creek_volume := 0.0
+var _mending := false
 var _last_warning := ""
 var _warn_wait := 0.0
 var _fill := 0.0
@@ -141,6 +142,12 @@ func _process(delta: float) -> void:
 		region.snow.tracks.snow_on(_fill)
 		_fill = 0.0
 	_warn(delta)
+	if state.vitals.healing > Vitals.MEND and state.vitals.health < 80.0 and not region.underground:
+		if not _mending:
+			_mending = true
+			message.emit("Am Feuer kommst du wieder zu Kräften. Bleib einfach stehen.")
+	elif state.vitals.healing <= 0.0:
+		_mending = false
 	_listen(delta)
 	if state.vitals.is_down():
 		passed_out.emit()

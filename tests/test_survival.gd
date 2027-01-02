@@ -93,6 +93,27 @@ func test_fire_warms_and_dries() -> void:
 	assert_lt(vitals.wet, 0.05)
 
 
+func test_fire_heals_by_itself() -> void:
+	var cold := {"temperature": -20.0, "wind": 1.0}
+	var vitals := Vitals.new()
+	vitals.health = 10.0
+	vitals.warmth = 20.0
+	vitals.food = 15.0
+	for second in 90:
+		vitals.update(1.0 / GameClock.SECONDS_PER_HOUR, cold.merged({"fire": 1.0}))
+	assert_gt(vitals.health, 85.0, "nach 90 Sekunden fast gesund, auch kalt und hungrig")
+	assert_gt(vitals.healing, Vitals.MEND)
+	vitals.health = 50.0
+	vitals.warmth = 80.0
+	vitals.food = 80.0
+	vitals.update(0.5, {"temperature": 0.0})
+	assert_almost_eq(vitals.health, 50.0 + Vitals.MEND * 0.5, 0.1, "unterwegs langsamer")
+	vitals.health = 50.0
+	vitals.food = 0.0
+	vitals.update(0.5, {"temperature": 0.0})
+	assert_lt(vitals.health, 50.0, "ohne Essen und Feuer nicht")
+
+
 func test_wading_makes_wet_and_cold() -> void:
 	var dry := Vitals.new()
 	var soaked := Vitals.new()
