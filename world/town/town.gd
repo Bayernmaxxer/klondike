@@ -88,7 +88,10 @@ func route(from: Vector3, old: Dictionary, to: Dictionary, lane: float) -> Array
 	var goal: Vector3 = to["exit"]
 	if from.distance_to(to["position"]) > 6.0:
 		path.append(start)
-		if _plan.has("street_x"):
+		if _plan.get("free", false):
+			# Einsiedler haben keine Straße.
+			pass
+		elif _plan.has("street_x"):
 			var x: float = _plan["street_x"] + lane * 0.4
 			path.append(Vector3(x, 0, start.z))
 			path.append(Vector3(x, 0, goal.z))
@@ -109,6 +112,15 @@ func floor_at(at: Vector3) -> float:
 		if absf(local.x) < entry["half_x"] and local.z > entry["from"] and local.z < entry["to"]:
 			return maxf(ground, (entry["node"] as Node3D).global_position.y + entry["y"])
 	return ground
+
+
+## Einzelne Häuser mit Namen, für die Karte.
+func labels() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for item: Dictionary in _plan["buildings"]:
+		if item.has("label"):
+			result.append({"name": item["label"], "x": item["x"], "z": item["z"]})
+	return result
 
 
 ## Abends brennen die Laternen.
@@ -175,6 +187,8 @@ func _add_building(item: Dictionary) -> void:
 	var x: float = item.get("x", 0.0)
 	var z: float = item.get("z", _plan.get("street_z", 0.0))
 	match item["side"]:
+		"free":
+			node.rotation.y = deg_to_rad(item["turn"])
 		"north":
 			z -= out
 		"south":

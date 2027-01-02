@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cgf6yot2tnwcf"
+path="res://.godot/imported/amos.dialogue-503441c97deaf61f6e31d2711c44ff79.tres"
+
+[deps]
+
+source_file="res://data/dialogs/amos.dialogue"
+dest_files=["res://.godot/imported/amos.dialogue-503441c97deaf61f6e31d2711c44ff79.tres"]
+
+[params]
+
+defaults=true

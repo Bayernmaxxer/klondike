@@ -36,7 +36,7 @@ func test_all_residents_have_valid_places_and_dialogues() -> void:
 	people = JSON.parse_string(FileAccess.get_file_as_string("res://data/npcs/pauline.json"))
 	assert_eq(people.size(), 6)
 	_check_people(people, JSON.parse_string(FileAccess.get_file_as_string("res://data/town/pauline.json")))
-	var sizes := {"fort": 4, "garrett": 3, "steinbach": 3}
+	var sizes := {"fort": 4, "garrett": 3, "steinbach": 3, "wilds": 6}
 	for file: String in sizes:
 		people = JSON.parse_string(FileAccess.get_file_as_string("res://data/npcs/%s.json" % file))
 		assert_eq(people.size(), sizes[file])
@@ -61,7 +61,7 @@ func test_every_dialogue_can_be_played_to_the_end() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 11
 	var files := Array(DirAccess.get_files_at(FOLDER)).filter(func(name: String) -> bool: return name.ends_with(".dialogue"))
-	assert_eq(files.size(), 46)
+	assert_eq(files.size(), 52)
 	for file: String in files:
 		var resource: DialogueResource = load(FOLDER + file)
 		var ended := 0
@@ -78,6 +78,8 @@ func test_every_dialogue_can_be_played_to_the_end() -> void:
 			state.fame = {"police": random.randi_range(-1, 4), "cavalry": random.randi_range(-1, 4), "steinbach": random.randi_range(-1, 4)}
 			if random.randf() < 0.3:
 				state.flags["truce_until"] = "9999"
+			state.flags["ned"] = ["", "found", "free", "thanked"].pick_random()
+			state.flags["find_piano"] = ["seen", "done"].pick_random()
 			state.flags["silas"] = ["", "robbed", "reported"].pick_random()
 			state.flags["lund"] = ["", "helped", "left", "thanked"].pick_random()
 			state.gold = random.randf_range(0.0, 12.0)

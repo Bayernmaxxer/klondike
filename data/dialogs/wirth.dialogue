@@ -1,0 +1,33 @@
+~ start
+if talk.ready("wirth_readings")
+	Wirth: Die Werte! Bitte, schnell, bevor sie kalt werden. Das war ein Scherz. Ich mache selten welche.
+	- Im Norden eisig, im Süden fast Frühling.
+		Wirth: Fast Frühling? Dann sitzt dort wieder der Häher auf der Kugel und brütet. Großartig. Das wird eine Fußnote!
+	do talk.finish("wirth_readings")
+elif talk.first()
+	Wirth: Ah, ein Mensch! Bitte nicht auf das Instrument atmen. Professor Ignaz Wirth, aus Wien. Ich messe hier das Wetter. Alles davon.
+else
+	Wirth: {{talk.greeting()}} Ein Zwanzigstel Grad kälter als bei Ihrem letzten Besuch. Nehmen Sie es nicht persönlich.
+=> menu
+
+~ menu
+- Wie wird das Wetter?
+	Wirth: {{talk.forecast()}}
+	- Sind Sie sicher?
+		Wirth: Junger Freund, ich bin Wissenschaftler. Ich bin nie sicher, aber immer genau.
+	=> menu
+- Brauchen Sie Hilfe? [if talk.is_open("wirth_readings") /]
+	Wirth: Zwei Thermometer, eines im Norden, eines im Süden. Ich müsste an zwei Orten gleichzeitig sein. Ich habe es versucht.
+	- Ich lese sie ab.
+		do talk.start("wirth_readings")
+		Wirth: Nur schauen, nicht anhauchen! Und notieren Sie auch, wenn es Ihnen unsinnig vorkommt. Gerade dann.
+	- Ich habe keine Zeit.
+		Wirth: Zeit ist auch nur eine Messung.
+	=> menu
+- Warum ausgerechnet hier oben?
+	Wirth: Weil noch niemand hier gemessen hat. Alle suchen Gold, und keiner schreibt auf, wie kalt es dabei war. In hundert Jahren wird man mir danken. Sie werden sehen. Nun ja, vermutlich nicht.
+	=> menu
+- Darf ich mich aufwärmen?
+	Wirth: Das Feuer steht Ihnen offen. Aber bitte auf der Seite ohne Messgerät.
+	=> menu
+- Auf Wiedersehen, Herr Professor. => END

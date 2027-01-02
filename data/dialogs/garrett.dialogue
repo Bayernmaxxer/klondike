@@ -27,6 +27,11 @@ else
 	- Und dafür wird geschossen?
 		Garrett: Sie haben gewarnt, bevor sie schossen. Das muss man ihnen lassen. Wir haben nicht gehört. Das muss man uns vorwerfen.
 	=> menu
+- Was würden Sie mit Ned Colby machen, wenn er auftaucht? [if talk.flag("ned") == "found" /]
+	Garrett: Colby? Den suche ich seit dem Herbst. Nicht sehr gründlich. Er war der Einzige, der an jenem Morgen das Richtige getan hat, und der schlechteste Kartenspieler im ganzen Regiment.
+	Garrett: Sagen Sie ihm, sein Pferd frisst gut. Und seine Entlassung liegt unterschrieben in meiner Schublade.
+	do talk.set_flag("ned", "free")
+	=> menu
 - Haben Sie Arbeit? [if not talk.serves("cavalry") /]
 	Garrett: Sergeant Ruiz führt das Buch. Er steht am Platz bei der Fahne.
 	=> menu

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bcpb45pbiqg5b"
+path="res://.godot/imported/ned.dialogue-9815cecd99806aa169563e1b5e4c52cd.tres"
+
+[deps]
+
+source_file="res://data/dialogs/ned.dialogue"
+dest_files=["res://.godot/imported/ned.dialogue-9815cecd99806aa169563e1b5e4c52cd.tres"]
+
+[params]
+
+defaults=true

@@ -16,6 +16,18 @@ SITES = [
     ("Camp Garrett", 470.0, -760.0, 54.0, 60.0, [(446, -772, 52, 24, 0.03), (478, -744, 76, 8, 0.05)]),
     ("Winterlager am Steinbach", -318.0, -598.0, 30.0, 36.0, [(-334, -603, 32, 9, 0.05)]),
 ]
+# Kleine Lichtungen in der Wildnis: Kennung, Mitte, Radius, einebnen. Die Kennungen merkt sich region.json in "cleared".
+WILD = [
+    ("ghost", -784, -612, 21, True), ("chapel", 688, 636, 13, True), ("table", 292, -584, 11, True),
+    ("tilda", -648, -4, 12, True), ("amos", 708, -460, 12, True), ("wirth", 896, 12, 11, True),
+    ("favre", -174, 444, 10, True), ("ned", 820, -908, 9, True), ("ada", -800, 814, 13, True),
+    ("piano", -652, 308, 6, True), ("sawpit", -936, 268, 10, True), ("cannon", 688, -588, 7, True),
+    ("lookout", 172, -760, 7, True), ("wreck", 256, -284, 7, True), ("whiskey", -436, 356, 6, True),
+    ("survey", 924, 424, 8, True), ("hunters", -912, -144, 8, True), ("claim13", 274, -188, 7, True),
+    ("stable", 880, 816, 8, True), ("chimney", -428, -404, 7, True), ("dog", -904, 640, 5, True),
+    ("canoe", 236, 448, 6, True), ("laundry", 268, 208, 6, True), ("dinner", -240, 60, 5, True),
+    ("hope", -538, -802, 9, False), ("widow", 926, -466, 9, False), ("twelve", 514, 248, 9, False),
+]
 
 
 def read(name, kind, shape):
@@ -46,7 +58,8 @@ rocks = read("rocks.z", "<f4", (-1, 6))
 info = json.load(open(f"{DATA}/region.json"))
 done = {p["name"] for p in info["places"]}
 SITES = [site for site in SITES if site[0] not in done]
-if not SITES:
+WILD = [site for site in WILD if site[0] not in info.get("cleared", [])]
+if not SITES and not WILD:
     sys.exit("Alle Plätze sind schon eingeebnet.")
 axis = np.arange(SIDE) * CELL - HALF
 gx, gz = np.meshgrid(axis, axis)
@@ -67,6 +80,18 @@ for name, x, z, flat, radius, treads in SITES:
         entry = {"x": tx, "z": tz, "width": w, "depth": deep, "snow": snow}
         if entry not in info["streets"]:
             info["streets"].append(entry)
+for name, x, z, flat, level_it in WILD:
+    d = np.hypot(gx - x, gz - z)
+    if level_it:
+        edge = flat + 14.0
+        assert relief[..., 3][d < edge].max() == 0, f"{name}: Wasser im Weg"
+        level = float(height[d < flat].mean())
+        height = (level + (height - level) * smooth(flat, edge, d)).astype("<f4")
+        relief[..., 2] = np.round(relief[..., 2] * smooth(flat, flat + 8.0, d)).astype("u1")
+    bare = d < flat + 2.0
+    ground[..., 0][bare] = 0
+    ground[..., 1][bare] = 0
+    info.setdefault("cleared", []).append(name)
 height = np.round(height * 128.0) / 128.0
 changed = np.abs(height - old) > 0.004
 dz, dx = np.gradient(height.astype(float), CELL)
@@ -80,7 +105,7 @@ for channel, n in ((0, -dx * inv), (1, -dz * inv)):
 def settle(rows, room, inner=None):
     """Entfernt Bäume oder Felsen auf den Plätzen und setzt die am Rand auf die neue Höhe."""
     keep = np.ones(len(rows), bool)
-    for _name, x, z, flat, _radius, _treads in SITES:
+    for _name, x, z, flat, *_rest in SITES + WILD:
         keep &= np.hypot(rows[:, 0] - x, rows[:, 2] - z) > flat + room
     inside = np.maximum(np.abs(rows[:, 0]), np.abs(rows[:, 2])) < HALF - 3
     rows[inside, 1] += (height_at(height, rows[inside, 0], rows[inside, 2]) - height_at(old, rows[inside, 0], rows[inside, 2])).astype("<f4")

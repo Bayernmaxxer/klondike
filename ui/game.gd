@@ -357,6 +357,8 @@ func _start_wild() -> void:
 	finds.discovered.connect(_discover)
 	finds.rest_requested.connect(_sleep.bind(true))
 	finds.picked.connect(sounds.play.bind("dig", 0.5))
+	finds.boomed.connect(sounds.play.bind("shot", 1.0))
+	finds.tuned.connect(score.play.bind("title"))
 	finds.gold_found.connect(func(_grams: float) -> void: sounds.play("gold", 0.9))
 	finds.progress_worth_saving.connect(save)
 	finds.ravens.called.connect(func(distance: float) -> void: sounds.play("raven", 0.5 * (1.0 - smoothstep(30.0, 420.0, distance)), 0.12))
@@ -408,7 +410,10 @@ func _start_wild() -> void:
 		north.message.connect(hud.say)
 		north.barked.connect(func(power: float) -> void: sounds.play("bark", power, 0.16))
 	region.add_child(interiors)
-	interiors.setup(region, state)
+	interiors.setup(region, state, finds)
+	interiors.strike = cave.strike
+	interiors.picked.connect(sounds.play.bind("dig", 0.5))
+	interiors.gold_struck.connect(func(_grams: float) -> void: sounds.play("gold", 0.8))
 	interiors.fade = hud.fade_through
 	interiors.message.connect(hud.say)
 	interiors.sleep_requested.connect(_sleep.bind(true))
@@ -852,6 +857,10 @@ func _open_map() -> void:
 	var names: Array[Dictionary] = []
 	for index: int in state.explored.places:
 		names.append(region.data.places[index])
+	for place: Town in region.towns():
+		for label in place.labels():
+			if state.explored.knows(label["x"], label["z"]):
+				names.append(label)
 	if region.post:
 		names.append({"name": "Handelsposten", "x": region.post.global_position.x, "z": region.post.global_position.z, "below": true})
 	open_window(MapWindow.new(state.explored, marks, names, RegionStore.info(region.id)["map"]))

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cayvqpfd1r56c"
+path="res://.godot/imported/tilda.dialogue-2e83a30e10f13e04ffe13ddf96f1220c.tres"
+
+[deps]
+
+source_file="res://data/dialogs/tilda.dialogue"
+dest_files=["res://.godot/imported/tilda.dialogue-2e83a30e10f13e04ffe13ddf96f1220c.tres"]
+
+[params]
+
+defaults=true

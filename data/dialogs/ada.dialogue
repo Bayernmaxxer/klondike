@@ -1,0 +1,34 @@
+~ start
+if talk.ready("ada_wood")
+	Ada: Zehn Stück, und alle trocken. Du hast das schon einmal gemacht.
+	do talk.finish("ada_wood")
+elif talk.first()
+	Ada: Achtung, Baum! War nur Spaß. Der fällt erst nachher. Ada Nyström. Halb Dawson ist aus meinem Holz gebaut. Die schiefe Hälfte ist von jemand anderem.
+else
+	Ada: {{talk.greeting()}} Axt dabei? Man weiß ja nie.
+=> menu
+
+~ menu
+- Verkaufst du Brennholz? (fünf Stück für 0,40 $) [if talk.can_pay(40) /]
+	if talk.give_many("firewood", 5)
+		do talk.pay(40)
+		Ada: Birke. Brennt auch, wenn sie beleidigt ist.
+	else
+		Ada: Und wohin damit? Dein Rucksack platzt ja jetzt schon.
+	=> menu
+- Hast du Arbeit? [if talk.is_open("ada_wood") /]
+	Ada: Immer. Bring mir zehn Stück Feuerholz, gehackt und trocken. Das Fort zahlt gut, und ich habe nur zwei Hände.
+	- Abgemacht.
+		do talk.start("ada_wood")
+		Ada: Eine Axt brauchst du. Bäume sind genug da.
+	- Später.
+		Ada: Bäume haben Geduld. Ich nicht so.
+	=> menu
+- Ist das nicht einsam hier draußen?
+	Ada: Meine Schwester hat in Stockholm eine Wohnung mit drei Nachbarn über sich. Sie schreibt mir, wie laut es ist. Ich lese den Brief dann ganz langsam, in aller Ruhe.
+	=> menu
+- Was findet man hier in der Gegend?
+	Ada: Geh nach Norden. Da liegt ein kleines Grab, mit einem Hundenamen darauf. Ich stelle im Sommer Blumen hin. Und nordöstlich davon eine Hütte, in der jeder schlafen darf, der friert.
+	do talk.reveal(-904.0, 640.0, 90.0)
+	=> menu
+- Gute Arbeit noch. => END

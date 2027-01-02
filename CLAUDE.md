@@ -49,6 +49,8 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Truppen: `world/troops/` – leichte Soldaten (`assets/props/soldier.glb`, aus `tools/blender/bake_soldier.gd` und `make_soldier.py`), den Gleichschritt macht `soldier.gdshader`. Aufstellung in `data/troops/troops.json`. Dienst, Rang, Sold: `Duty` mit `data/npcs/duties.json`.
 - Gefechte: `world/battle/` – `Battles` (Ablauf, Parteinahme, Verwundete), `Fighter`. Gruppen und Gründe in `data/battles/battles.json`. Ein Auftragsschritt mit `"battle"` löst eines aus. Niemand stirbt, Getroffene werden verwundet. Indigene Gruppen in Gefechten sind erfunden, haben einen Grund und im Spiel eine Stimme (GDD 7).
 - Aufträge mit `"again": Stunden` gibt es nach dieser Pause wieder.
+- Fundorte aus mehreren Dingen: in `finds.json` mit `"scene"`, `"turn"` und `"use"` (wo man steht). `"room"` macht sie betretbar (Raum in `rooms.json`, Fundstelle `"search"`), `"mine"` setzt einen Mineneingang davor. Gänge baut `world/interiors/tunnel.gd` aus `"tunnel"`-Punkten. Der Platz muss vorher als Lichtung in `clear_ground.py` (`WILD`) stehen.
+- Einsiedler: die `Town` `wilds` mit `"free": true`. Häuser stehen frei (`"side": "free"`), `"label"` steht auf der Papierkarte, sobald die Gegend erkundet ist.
 - Neue Version: Nummer in `project.godot` **und** Nummer und Text in `data/news.json` ändern. `Updates` zeigt dann laufenden Spielen die Meldung und nach dem Neuladen einmal, was neu ist.
 - Tr'ochëk: zweite `Town` (`region.trochek`) mit `data/town/trochek.json` und `data/npcs/trochek.json`, Straße von Nord nach Süd (`street_x`). Ansehen in `state.fame["trondek"]`.
 - Indigene Völker: vor jedem Inhalt `docs/RECHERCHE_M7.md` und GDD Abschnitt 7 lesen.

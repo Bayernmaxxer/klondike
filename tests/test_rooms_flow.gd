@@ -49,8 +49,8 @@ func test_every_door_leads_into_a_room_with_free_floor() -> void:
 	for key: String in rooms["doors"]:
 		assert_true(rooms["rooms"].has(rooms["doors"][key]), key)
 	var seen := {}
-	for key: String in rooms["doors"].keys() + ["house/eldorado", "house/west"]:
-		var kind: String = Interiors.houses()[key.get_slice("/", 1)]["room"] if key.begins_with("house") else rooms["doors"][key]
+	for key: String in rooms["doors"].keys() + ["house/eldorado", "house/west"] + game.finds.with_rooms().map(func(id: String) -> String: return "finds/" + id):
+		var kind: String = FindsWorld.data()[key.get_slice("/", 1)]["room"] if key.begins_with("finds") else Interiors.houses()[key.get_slice("/", 1)]["room"] if key.begins_with("house") else rooms["doors"][key]
 		if seen.has(kind):
 			continue
 		seen[kind] = true
@@ -58,6 +58,9 @@ func test_every_door_leads_into_a_room_with_free_floor() -> void:
 		await wait_physics_frames(8)
 		var start := player.global_position
 		assert_almost_eq(start.y, Interiors.DEPTH, 0.1, kind + ": steht auf dem Boden")
+		if rooms["rooms"][kind].has("tunnel"):
+			await _walk_tunnel(kind, rooms["rooms"][kind]["tunnel"])
+			continue
 		# Jede Stelle, an der es etwas zu tun gibt, muss zu Fuß erreichbar sein.
 		for spot in game.interiors.interactables:
 			player.global_position = start
@@ -79,6 +82,32 @@ func test_every_door_leads_into_a_room_with_free_floor() -> void:
 	assert_eq(seen.size(), rooms["rooms"].size(), "alle Räume geprüft")
 	game.interiors.leave()
 	assert_false(game.region.underground)
+
+
+## Läuft den Gang ab. Unterwegs muss jede Ader, die Fundstelle und der Ausgang in Reichweite kommen.
+func _walk_tunnel(kind: String, points: Array) -> void:
+	var player := game.region.player
+	var base := game.interiors._room.global_position
+	var near := {}
+	for point: Array in points.slice(1):
+		var goal := base + Vector3(point[0], 0, point[1])
+		# Im letzten Raum endet der Gang an der Felswand.
+		var close := 1.3 if point == points[-1] else 0.9
+		var left := INF
+		for i in 400:
+			var way := goal - player.global_position
+			way.y = 0.0
+			left = way.length()
+			for spot in game.interiors.interactables:
+				if spot.position.distance_to(player.global_position) < spot.radius:
+					near[spot] = true
+			if left < close:
+				break
+			player.scripted_move = way.normalized()
+			await wait_physics_frames(1)
+		assert_lt(left, close, "%s: Gang bis %s" % [kind, point])
+	player.scripted_move = Vector3.ZERO
+	assert_eq(near.size(), game.interiors.interactables.size(), kind + ": alles erreichbar")
 
 
 func test_door_talk_and_way_out() -> void:

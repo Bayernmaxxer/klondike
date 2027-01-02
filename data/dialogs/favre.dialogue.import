@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://s8s0joro7pw3"
+path="res://.godot/imported/favre.dialogue-11f2254bb75ccfc93221ace576b2138b.tres"
+
+[deps]
+
+source_file="res://data/dialogs/favre.dialogue"
+dest_files=["res://.godot/imported/favre.dialogue-11f2254bb75ccfc93221ace576b2138b.tres"]
+
+[params]
+
+defaults=true

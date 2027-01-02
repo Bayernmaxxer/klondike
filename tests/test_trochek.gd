@@ -98,7 +98,7 @@ func test_louis_sells_a_whole_bundle() -> void:
 
 func test_every_quest_giver_and_target_lives_somewhere() -> void:
 	var known := ["ole"]
-	for file: String in ["residents", "trochek", "landing", "sheep_camp", "scales", "summit", "crater", "pauline", "fort", "garrett", "steinbach"]:
+	for file: String in ["residents", "trochek", "landing", "sheep_camp", "scales", "summit", "crater", "pauline", "fort", "garrett", "steinbach", "wilds"]:
 		known.append_array((JSON.parse_string(FileAccess.get_file_as_string("res://data/npcs/%s.json" % file)) as Dictionary).keys())
 	for id: String in QuestLog.data():
 		assert_has(known, QuestLog.data()[id]["giver"], id)

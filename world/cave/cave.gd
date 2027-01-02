@@ -30,7 +30,7 @@ var _veins: Array[Node3D] = []
 var _entry: Interactable
 var _exit: Interactable
 var _work := 0.0
-var _vein := -1
+var _struck := Callable()
 var _pick: Node3D
 var _drip := 3.0
 var _busy := false
@@ -42,26 +42,32 @@ func setup(new_region: CreekRegion, new_state: GameState, new_quests: QuestLog) 
 	quests = new_quests
 	_info = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 	var ground := region.data.height_at(MOUTH.x, MOUTH.z)
-	var mouth := Props.spawn("adit", self, Vector3(MOUTH.x, ground + 0.12, MOUTH.z), MOUTH_TURN)
-	for side: float in [-1.2, 1.2]:
-		Props.block(mouth, Vector3(side, 1.2, -1.0), Vector3(0.35, 2.8, 2.6))
-	Props.block(mouth, Vector3(0, 1.2, -0.6), Vector3(2.4, 2.8, 0.2))
-	var label := Label3D.new()
-	label.text = "KEIN ZUTRITT"
-	label.font_size = 48
-	label.pixel_size = 0.0028
-	label.modulate = Color(0.85, 0.78, 0.6)
-	label.outline_size = 0
-	label.shaded = true
-	label.position = Vector3(0, 2.05, 0.335)
-	label.visibility_range_end = 60.0
-	mouth.add_child(label)
+	var mouth := add_mouth(self, Vector3(MOUTH.x, ground + 0.12, MOUTH.z), MOUTH_TURN, "KEIN ZUTRITT")
 	_entry = Interactable.new(mouth.to_global(Vector3(0, 0, 1.0)), 2.3, func() -> Array[Dictionary]:
 		var ready := state.backpack.has("lantern")
 		return [{"text": "In den Stollen gehen", "call": _pass.bind(true), "enabled": ready,
 			"note": "" if ready else "Stockfinster. Ohne Laterne hat das keinen Sinn."}])
 	interactables.append(_entry)
 	_build_inside()
+
+
+## Eingang einer Mine mit Schild.
+static func add_mouth(parent: Node3D, at: Vector3, turn: float, words: String) -> Node3D:
+	var mouth := Props.spawn("adit", parent, at, turn)
+	for side: float in [-1.2, 1.2]:
+		Props.block(mouth, Vector3(side, 1.2, -1.0), Vector3(0.35, 2.8, 2.6))
+	Props.block(mouth, Vector3(0, 1.2, -0.6), Vector3(2.4, 2.8, 0.2))
+	var label := Label3D.new()
+	label.text = words
+	label.font_size = 48
+	label.pixel_size = minf(0.0028, 0.055 / maxf(1.0, words.length()))
+	label.modulate = Color(0.85, 0.78, 0.6)
+	label.outline_size = 0
+	label.shaded = true
+	label.position = Vector3(0, 2.05, 0.335)
+	label.visibility_range_end = 60.0
+	mouth.add_child(label)
+	return mouth
 
 
 func is_busy() -> bool:
@@ -180,9 +186,14 @@ func leave() -> void:
 
 
 func _start_strike(i: int) -> void:
-	_vein = i
+	strike(_veins[i].global_position, break_vein.bind(i))
+
+
+## Drei Schläge mit der Spitzhacke auf diese Stelle, dann geschieht `done`.
+func strike(place: Vector3, done: Callable) -> void:
+	_struck = done
 	_work = STRIKES * STRIKE_SECONDS
-	var way := _veins[i].global_position - region.player.global_position
+	var way := place - region.player.global_position
 	region.player.work_facing = atan2(way.x, way.z)
 	region.player.model.set_pose("dig")
 	_pick = Node3D.new()
@@ -191,7 +202,7 @@ func _start_strike(i: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if state == null or not region.underground:
+	if state == null or not region.underground or (region.indoors and _work <= 0.0):
 		return
 	_drip -= delta
 	if _drip <= 0.0:
@@ -214,7 +225,7 @@ func _process(delta: float) -> void:
 	model.set_pose("stand")
 	region.player.work_facing = NAN
 	_pick.queue_free()
-	break_vein(_vein)
+	_struck.call()
 
 
 ## Je tiefer im Berg, desto reicher die Ader.

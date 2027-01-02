@@ -8,6 +8,8 @@ signal rest_requested
 signal gold_found(grams: float)
 signal progress_worth_saving
 signal picked
+signal boomed
+signal tuned
 
 const PATH := "res://data/finds/finds.json"
 const SEE := 15.0
@@ -17,6 +19,20 @@ static var _data := {}
 
 var interactables: Array[Interactable] = []
 var ravens := Ravens.new()
+## Anstoßen: große Modelle (Mitte, Größe). Kleine stehen in Furniture.SOLID.
+const BLOCKS := {
+	"cabin": [Vector3(0, 1.4, 0), Vector3(5.0, 3.0, 4.3)], "log_house": [Vector3(0, 1.8, 0), Vector3(8.2, 4.0, 6.0)],
+	"church": [Vector3(0, 2.2, 0), Vector3(6.0, 5.0, 10.0)], "sod_house": [Vector3(0, 0.8, -0.9), Vector3(6.2, 1.8, 5.6)],
+	"wall_tent": [Vector3(0, 1.2, 0), Vector3(4.6, 2.6, 4.2)], "tent": [Vector3(0, 0.8, 0), Vector3(2.0, 1.6, 2.2)],
+	"watchtower": [Vector3(0, 1.5, 0), Vector3(3.6, 4.0, 3.6)], "windlass": [Vector3(0, 0.6, 0), Vector3(1.9, 1.3, 1.4)],
+	"sluice": [Vector3(0, 0.5, 0.3), Vector3(0.7, 1.0, 3.6)], "field_gun": [Vector3(0, 0.6, -0.3), Vector3(1.5, 1.2, 2.6)],
+	"canoe": [Vector3(0, 0.3, 0), Vector3(0.9, 0.7, 4.6)], "boat": [Vector3(0, 0.3, 0), Vector3(1.4, 0.8, 4.8)],
+	"fish_rack_broken": [Vector3(0, 0.8, 0), Vector3(1.8, 1.6, 3.2)], "hide_frame": [Vector3(0, 0.9, 0), Vector3(1.9, 1.8, 0.4)],
+	"hay": [Vector3(0, 0.45, 0), Vector3(2.0, 0.9, 0.6)], "workshop": [Vector3(0, 1.5, -1.4), Vector3(7.4, 3.0, 3.4)],
+	"burnt_tree": [Vector3(0, 2.0, 0), Vector3(1.0, 4.0, 1.0)], "grave": [Vector3(0, 0.6, 0), Vector3(0.8, 1.2, 0.3)],
+	"hitching_post": [Vector3(0, 0.6, 0), Vector3(3.0, 1.1, 0.2)], "cairn": [Vector3(0, 0.8, 0), Vector3(1.0, 1.6, 1.0)],
+}
+
 ## Solange ein anderer Film läuft, warten neue Funde.
 var is_waiting := false
 ## Lage je Fundort.
@@ -85,7 +101,7 @@ func is_open(id: String) -> bool:
 
 ## Vorderseite von Zelt und Hütte, sonst null.
 func front(id: String) -> Vector3:
-	return (get_node(id) as Node3D).global_basis.z if data()[id]["prop"] in ["cabin", "tent"] else Vector3.ZERO
+	return (get_node(id) as Node3D).global_basis.z if data()[id]["prop"] in ["cabin", "tent"] or data()[id].has("turn") else Vector3.ZERO
 
 
 func _process(delta: float) -> void:
@@ -125,6 +141,9 @@ func _look(here: Vector3) -> void:
 
 func _build(id: String) -> void:
 	var info: Dictionary = data()[id]
+	if info.has("scene") or info.has("mine"):
+		_build_scene(id, info)
+		return
 	var at := _find_spot(info["at"][0], info["at"][1], info["place"] == "high", info.get("size", 2.5))
 	spots[id] = at
 	var node := Node3D.new()
@@ -142,6 +161,52 @@ func _build(id: String) -> void:
 		_show_done(id)
 
 
+## Mehrere Dinge auf einer gerodeten Lichtung. "scene": [Modell, x, z, Drehung, Länge, Höhe, Größe, Neigung vor, Neigung seitlich]
+func _build_scene(id: String, info: Dictionary) -> void:
+	var at := Vector3(info["at"][0], 0, info["at"][1])
+	at.y = _region.data.height_at(at.x, at.z) + _region.terrain.snow_depth_at(at.x, at.z) * 0.3
+	spots[id] = at
+	var node := Node3D.new()
+	node.name = id
+	add_child(node)
+	node.position = at
+	node.rotation.y = deg_to_rad(info["turn"])
+	if info.has("mine"):
+		Cave.add_mouth(node, Vector3.UP * 0.1, 0.0, info["mine"])
+	for thing: Array in info.get("scene", []):
+		var holder := Node3D.new()
+		node.add_child(holder)
+		var place := node.to_global(Vector3(thing[1], 0, thing[2]))
+		var ground := _region.data.height_at(place.x, place.z) + _region.terrain.snow_depth_at(place.x, place.z) * 0.3 - at.y
+		holder.position = Vector3(thing[1], ground + (thing[5] if thing.size() > 5 else 0.0), thing[2])
+		holder.rotation = Vector3(deg_to_rad(thing[7] if thing.size() > 7 else 0.0), deg_to_rad(thing[3]), deg_to_rad(thing[8] if thing.size() > 8 else 0.0))
+		Furniture.add(holder, [thing[0], 0, 0, 0, thing[4] if thing.size() > 4 else 0.0, 0.0, thing[6] if thing.size() > 6 else 1.0], true)
+		if BLOCKS.has(thing[0]):
+			Props.block(holder, BLOCKS[thing[0]][0], BLOCKS[thing[0]][1])
+	# Hier brennt seit Monaten nichts mehr.
+	for part in Props.meshes(node):
+		for surface in part.mesh.get_surface_count():
+			if part.get_surface_override_material(surface) == Props.material("Embers"):
+				part.set_surface_override_material(surface, Props.material("Dark"))
+	Props.merge(node, 1000.0)
+	if not info.has("room"):
+		var reach: Array = info.get("use", [0, 0])
+		var use := node.to_global(Vector3(reach[0], 0, reach[1]))
+		interactables.append(Interactable.new(Vector3(use.x, _region.terrain.top_at(use.x, use.z), use.z), info.get("reach", 3.0), _options.bind(id)))
+
+
+## Wo man vor der Tür steht, als Ort in der Welt.
+func door(id: String, ahead := 0.0) -> Vector3:
+	var info: Dictionary = data()[id]
+	var at := (get_node(id) as Node3D).to_global(Vector3(info["door"][0], 0, info["door"][1] + ahead))
+	return Vector3(at.x, _region.terrain.top_at(at.x, at.z), at.z)
+
+
+## Verlassene Häuser und Minen, die man betreten kann.
+func with_rooms() -> Array:
+	return spots.keys().filter(func(id: String) -> bool: return data()[id].has("room"))
+
+
 func _block(id: String, node: Node3D) -> void:
 	match data()[id]["prop"]:
 		"cabin":
@@ -154,6 +219,10 @@ func _block(id: String, node: Node3D) -> void:
 			Props.block(node, Vector3(0, 0.8, 0), Vector3(2.0, 1.6, 2.2))
 		_:
 			Props.block(node, Vector3(0, 0.6, 0), Vector3(1.0, 1.6, 1.0))
+
+
+func options(id: String) -> Array[Dictionary]:
+	return _options(id)
 
 
 func _options(id: String) -> Array[Dictionary]:
@@ -182,7 +251,14 @@ func search(id: String) -> void:
 		var spot: Vector3 = spots[id]
 		_state.explored.reveal(spot.x, spot.z, info["reveal"])
 	_state.changed.emit()
-	picked.emit()
+	match info.get("sound", ""):
+		"shot":
+			_state.backpack.remove("cartridges")
+			boomed.emit()
+		"music":
+			tuned.emit()
+		_:
+			picked.emit()
 	var words: String = info["after"]
 	if info.get("map", false):
 		var pieces := map_pieces(_state)

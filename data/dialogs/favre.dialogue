@@ -1,0 +1,34 @@
+~ start
+if talk.ready("favre_notes")
+	Favre: Ist das ... Zeig her. Mein Walzer! Mit Schneerand.
+	- Er lag vor der Kirche.
+		Favre: Dort wollte ich spielen, am ersten Sonntag. Es kam kein Sonntag. Also, es kam einer, aber keine Leute. Nimm das, und keine Widerrede.
+	do talk.finish("favre_notes")
+elif talk.first()
+	Favre: Lucien Favre, Pianist. Aus Québec. Fragen Sie nicht, wo das Klavier ist.
+	- Wo ist das Klavier?
+		Favre: Im Wald! Nordwestlich, hinter der Schlucht. Vier Männer, zwei Schlitten, ein Hügel. Der Hügel hat gewonnen.
+		do talk.reveal(-652.0, 308.0, 90.0)
+else
+	Favre: {{talk.greeting()}} Hören Sie das? Nein? Ich auch nicht. Es ist schrecklich still hier.
+=> menu
+
+~ menu
+- Warum bist du nicht in Dawson geblieben?
+	Favre: Im Saloon wollten sie jeden Abend dasselbe Lied. Siebzehnmal. Beim achtzehnten bin ich aufgestanden und gegangen. In Hausschuhen.
+	=> menu
+- Fehlt dir etwas? [if talk.is_open("favre_notes") /]
+	Favre: Mein Notenheft. Ich habe es bei der Kirche im Osten verloren, der ohne Dorf. Ein Walzer, drei Jahre Arbeit. Im Kopf habe ich nur noch die linke Hand.
+	- Ich suche danach.
+		do talk.start("favre_notes")
+		Favre: Es ist weit, und es ist verrückt. Sie gefallen mir.
+	- Schreib doch einen neuen.
+		Favre: Und Sie graben sich einfach neues Gold, ja?
+	=> menu
+- Hat das Klavier noch einen Ton? [if talk.flag("find_piano") == "done" /]
+	Favre: Sie haben es gespielt? Welche Taste? Nein, sagen Sie nichts. Das tiefe Es. Es war immer das Mutigste von allen.
+	=> menu
+- Was gibt es Neues?
+	Favre: {{talk.rumor()}}
+	=> menu
+- Adieu. => END

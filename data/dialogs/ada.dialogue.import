@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bnvbfllmd8vsm"
+path="res://.godot/imported/ada.dialogue-bff8322f6f74eca8cf2825762086cd97.tres"
+
+[deps]
+
+source_file="res://data/dialogs/ada.dialogue"
+dest_files=["res://.godot/imported/ada.dialogue-bff8322f6f74eca8cf2825762086cd97.tres"]
+
+[params]
+
+defaults=true

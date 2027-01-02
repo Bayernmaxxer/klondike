@@ -13,7 +13,8 @@ const SOLID := {
 const GOODS: Array[String] = ["Paint#8a4a36", "Paint#4f6277", "Paint#8f7a4e", "Tex_Bark", "Metal", "White", "Paint#3f5a44", "Canvas"]
 
 
-static func add(room: Node3D, thing: Array) -> void:
+## `cold`: Ofen und Kamin sind aus.
+static func add(room: Node3D, thing: Array, cold := false) -> void:
 	var kind: String = thing[0]
 	var at := Vector3(thing[1], thing[5] if thing.size() > 5 else 0.0, thing[2])
 	var length: float = thing[4] if thing.size() > 4 else 0.0
@@ -55,6 +56,8 @@ static func add(room: Node3D, thing: Array) -> void:
 			_glow(node, Vector3(0, 0.85, 0.35), 4.6)
 		"line":
 			_laundry(node, length)
+		"pole":
+			box(node, Vector3(0, length / 2.0 - 0.2, 0), Vector3(0.11, length + 0.4, 0.11), "Wood")
 		"loaves":
 			for i in 7:
 				box(node, Vector3(-1.2 + i * 0.4, 1.12, 0.05 * (i % 2)), Vector3(0.3, 0.13, 0.17), "Birch", 0.3 * (i % 3))
@@ -86,10 +89,11 @@ static func add(room: Node3D, thing: Array) -> void:
 			box(node, Vector3(0, 0.12, 0.3), Vector3(2.1, 0.24, 0.5), "Stone")
 			box(node, Vector3(0, 0.72, 0.16), Vector3(1.0, 0.95, 0.04), "Dark")
 			box(node, Vector3(0, 1.45, 0.25), Vector3(2.2, 0.12, 0.4), "Wood")
-			box(node, Vector3(0, 0.34, 0.24), Vector3(0.7, 0.14, 0.16), "Embers")
+			box(node, Vector3(0, 0.34, 0.24), Vector3(0.7, 0.14, 0.16), "Dark" if cold else "Embers")
 			for i in 3:
 				box(node, Vector3(-0.2 + i * 0.2, 0.46, 0.26), Vector3(0.12, 0.5, 0.1), "Tex_Bark", 0.0, 1.2 - i * 1.1)
-			_glow(node, Vector3(0, 0.7, 0.8), 6.0)
+			if not cold:
+				_glow(node, Vector3(0, 0.7, 0.8), 6.0)
 		"cell":
 			for i in 15:
 				box(node, Vector3(-1.35 + i * 0.193, 1.3, 1.6), Vector3(0.035, 2.6, 0.035), "Metal")
@@ -125,9 +129,11 @@ static func add(room: Node3D, thing: Array) -> void:
 			var model := Props.spawn(kind, node)
 			if thing.size() > 6:
 				model.scale = Vector3.ONE * thing[6]
+				solid *= thing[6]
 			if kind == "stove":
 				box(node, Vector3(0, 2.0, -0.12), Vector3(0.14, 2.4, 0.14), "Metal")
-				_glow(node, Vector3(0, 0.55, 0.7), 4.2)
+				if not cold:
+					_glow(node, Vector3(0, 0.55, 0.7), 4.2)
 	if at.y < 0.3 and solid != Vector3.ZERO:
 		Props.block(node, Vector3(0, solid.y / 2.0, 0), solid)
 

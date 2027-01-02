@@ -1,0 +1,44 @@
+~ start
+if talk.ready("ned_food")
+	Ned: Ist das Speck? Richtiger Speck? Ich habe seit November nur Eichhörnchen gegessen. Und die Eichhörnchen wissen das.
+	do talk.finish("ned_food")
+	if talk.give_many("cartridges", 10)
+		Ned: Hier, Patronen. Ich wollte ohnehin nie wieder auf jemanden schießen.
+	else
+		Ned: Patronen hätte ich dafür, aber dein Rucksack ist voll. Dann bekommst du Gold, das wiegt weniger.
+		do talk.gift_gold(3.0)
+elif talk.flag("ned") == "free"
+	Ned: Du hast es ihm gesagt. Und er hat ... gelacht?
+	- Er sagt, dein Pferd frisst gut.
+		Ned: Der alte Garrett. Dann kann ich ja im Frühjahr nach Hause. Nimm das, es ist alles, was ich gefunden habe. Ich habe nicht sehr gesucht.
+		do talk.gift_gold(8.0)
+		do talk.set_flag("ned", "thanked")
+elif talk.first()
+	Ned: Ich bin nicht hier! Also, du hast niemanden gesehen. Mich schon gar nicht.
+else
+	Ned: Ach, du. Ist dir jemand gefolgt? Nein? Schade eigentlich. Ist recht still.
+=> menu
+
+~ menu
+- Vor wem versteckst du dich?
+	Ned: Vor Captain Garrett. Ich war bei der Kavallerie. Ned Colby. An einem Morgen sollten wir zum Steinbach reiten, und da habe ich mein Pferd angebunden und bin in die andere Richtung gelaufen.
+	- Ich verrate dich nicht.
+		Ned: Danke. Wirklich. Du bist der Erste, der nicht gleich nach der Belohnung fragt. Gibt es denn eine?
+	- Vielleicht solltest du mit ihm reden.
+		Ned: Ich? Nein. Aber wenn du zufällig vorbeikommst, könntest du ja mal ... fühlen, wie die Stimmung ist.
+		if talk.flag("ned") == ""
+			do talk.set_flag("ned", "found")
+	=> menu
+- Hast du Hunger? [if talk.is_open("ned_food") /]
+	Ned: Ich träume von Speck. Drei Stück, mehr will ich gar nicht vom Leben.
+	- Ich bringe dir welchen.
+		do talk.start("ned_food")
+		Ned: Falls jemand fragt, für wen: Sag, für einen Bären.
+	- Da musst du durch.
+		Ned: Das sagen die Eichhörnchen auch.
+	=> menu
+- Hast du hier oben etwas gesehen?
+	Ned: Südwestlich steht eine Kanone im Wald. Eine von unseren. Wir haben sie im Schneesturm verloren, und keiner wollte es melden. Ich bin also nicht das Einzige, was Garrett fehlt.
+	do talk.reveal(688.0, -588.0, 90.0)
+	=> menu
+- Ich war nie hier. => END

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://qtqrcj4y2g8j"
+path="res://.godot/imported/wirth.dialogue-c8382219bf3a6da2450bcf857bda9c5d.tres"
+
+[deps]
+
+source_file="res://data/dialogs/wirth.dialogue"
+dest_files=["res://.godot/imported/wirth.dialogue-c8382219bf3a6da2450bcf857bda9c5d.tres"]
+
+[params]
+
+defaults=true

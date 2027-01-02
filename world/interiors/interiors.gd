@@ -10,6 +10,8 @@ signal meal_requested
 signal chest_requested(house: String)
 signal talk_requested(resident: Resident, model: PlayerModel)
 signal bought
+signal picked
+signal gold_struck(grams: float)
 signal progress_worth_saving
 
 const ROOMS := "res://data/interiors/rooms.json"
@@ -21,6 +23,8 @@ static var _rooms := {}
 static var _houses := {}
 
 var fade := Callable()
+## strike(Ort, danach): Arbeit mit der Spitzhacke.
+var strike := Callable()
 var interactables: Array[Interactable] = []
 ## Kennung des Raums, in dem die Figur gerade ist ("dawson/store", "house/west"). Leer = draußen.
 var inside := ""
@@ -37,6 +41,9 @@ var _day_lights: Array[OmniLight3D] = []
 var _people: Array[PlayerModel] = []
 var _time := 0.0
 var _line := 0
+var _finds: FindsWorld
+## Licht in der Hand, nur in alten Minen.
+var _hand: OmniLight3D
 
 
 static func rooms() -> Dictionary:
@@ -55,7 +62,8 @@ static func owns(state: GameState, id: String) -> bool:
 	return state.stashes.has(id)
 
 
-func setup(region: CreekRegion, state: GameState) -> void:
+func setup(region: CreekRegion, state: GameState, finds: FindsWorld) -> void:
+	_finds = finds
 	_region = region
 	_state = state
 	_panes.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -67,6 +75,8 @@ func setup(region: CreekRegion, state: GameState) -> void:
 	for id: String in houses():
 		if houses()[id]["region"] == region.id:
 			_add_house(id)
+	for id: String in finds.with_rooms():
+		_doors.append(Interactable.new(finds.door(id), 2.4, _ruin_options.bind(id)))
 	interactables.assign(_doors)
 
 
@@ -101,7 +111,14 @@ func enter(key: String, door: Vector3, turn: float) -> void:
 	inside = key
 	_way_out = door
 	_out_turn = turn
-	var kind: String = houses()[key.get_slice("/", 1)]["room"] if key.begins_with("house/") else rooms()["doors"][key]
+	var kind: String
+	match key.get_slice("/", 0):
+		"house":
+			kind = houses()[key.get_slice("/", 1)]["room"]
+		"finds":
+			kind = FindsWorld.data()[key.get_slice("/", 1)]["room"]
+		_:
+			kind = rooms()["doors"][key]
 	var info: Dictionary = rooms()["rooms"][kind]
 	_build(info)
 	if key.begins_with("house/"):
@@ -109,7 +126,11 @@ func enter(key: String, door: Vector3, turn: float) -> void:
 	else:
 		_add_people(key, info)
 		_add_service(info)
+	if key.begins_with("finds/"):
+		_add_loot(key.get_slice("/", 1), info)
 	_region.set_indoors(true)
+	if info.has("tunnel"):
+		_region.daylight.set_underground(true)
 	var size: Array = info["size"]
 	var player := _region.player
 	player.global_position = _room.position + Vector3(0, 0.05, size[1] / 2.0 - 1.9)
@@ -130,6 +151,7 @@ func leave() -> void:
 	_room = null
 	_people.clear()
 	_day_lights.clear()
+	_hand = null
 	interactables.assign(_doors)
 	_region.travel_to_point(_way_out.x, _way_out.z)
 	_region.player.model.rotation.y = _out_turn
@@ -246,6 +268,45 @@ func _drink() -> void:
 	_line += 1
 
 
+func _ruin_options(id: String) -> Array[Dictionary]:
+	var info: Dictionary = FindsWorld.data()[id]
+	var is_mine: bool = info.has("mine")
+	var ready := not is_mine or _state.backpack.has("lantern")
+	return [{"text": "In die Mine gehen" if is_mine else "Hineingehen", "enabled": ready, "note": "" if ready else "Stockfinster. Ohne Laterne hat das keinen Sinn.",
+		"call": _pass.bind(enter.bind("finds/" + id, _finds.door(id, 1.0), _finds.get_node(id).global_rotation.y))}]
+
+
+## Was es in verlassenen Räumen zu holen gibt.
+func _add_loot(id: String, info: Dictionary) -> void:
+	_offer(Vector3(info["search"][0], 0, info["search"][1]), 1.9, _finds.options.bind(id))
+	for i in (info.get("veins", []) as Array).size():
+		var flag := "vein_%s_%d" % [id, i]
+		if _state.flags.has(flag):
+			continue
+		var at: Array = info["veins"][i]
+		var node := Props.spawn("quartz", _room, Vector3(at[0], 1.05, at[1]), deg_to_rad(at[2]))
+		var before := Vector3(at[0], 0, at[1]) + Vector3(sin(node.rotation.y), 0, cos(node.rotation.y)) * 0.7
+		_offer(before, 1.7, func() -> Array[Dictionary]:
+			if _state.flags.has(flag):
+				return []
+			var ready := _state.backpack.has("pickaxe")
+			return [{"text": "Quarzader aufschlagen", "call": func() -> void: strike.call(node.global_position, break_vein.bind(id, i, node)), "enabled": ready,
+				"note": "Im Quarz glitzert Gold." if ready else "Im Quarz glitzert Gold. Dafür brauchst du eine Spitzhacke."}])
+
+
+func break_vein(id: String, i: int, node: Node3D) -> void:
+	var chance := RandomNumberGenerator.new()
+	chance.seed = _state.gold_seed * 37 + hash(id) + i
+	var grams := chance.randf_range(2.5, 5.0)
+	_state.flags["vein_%s_%d" % [id, i]] = "done"
+	node.hide()
+	_state.add_gold(grams)
+	_state.changed.emit()
+	gold_struck.emit(grams)
+	message.emit("Der Quarz bricht auf: %s Gold!" % Market.weight(grams))
+	progress_worth_saving.emit()
+
+
 ## Wer laut Tagesablauf gerade hier ist, steht drinnen. Dazu kommen namenlose Gäste.
 func _add_people(key: String, info: Dictionary) -> void:
 	var id := key.get_slice("/", 1)
@@ -297,6 +358,9 @@ func _build(info: Dictionary) -> void:
 	add_child(_room)
 	_room.global_position = Vector3(_way_out.x, DEPTH, _way_out.z)
 	interactables.clear()
+	if info.has("tunnel"):
+		_build_tunnel(info)
+		return
 	var wall: String = info["wall"]
 	Furniture.box(_room, Vector3(0, -0.1, 0), Vector3(wide, 0.2, deep), info["floor"])
 	Furniture.box(_room, Vector3(0, high + 0.05, 0), Vector3(wide, 0.1, deep), "Planks")
@@ -327,11 +391,36 @@ func _build(info: Dictionary) -> void:
 	_offer(Vector3(0, 0, deep / 2.0 - 0.6), 1.6, func() -> Array[Dictionary]:
 		return [{"text": "Hinausgehen", "call": _pass.bind(leave)}])
 	for thing: Array in info["things"]:
-		Furniture.add(_room, thing)
+		Furniture.add(_room, thing, info.get("cold", false))
 	for at: Array in info["lamps"]:
 		_lamp(Vector3(at[0], high - 0.65, at[1]))
 	Props.merge(_room, 1000.0)
 	_show_day()
+
+
+## Alte Mine: Fels statt Wände, Licht nur vom Eingang und aus der eigenen Laterne.
+func _build_tunnel(info: Dictionary) -> void:
+	var deep: float = info["size"][1]
+	Tunnel.build(_room, info["tunnel"], hash(inside))
+	Props.block(_room, Vector3(0, -0.5, 0), Vector3(60, 0.98, 60))
+	Props.block(_room, Vector3(0, 1.2, deep / 2.0 - 0.1), Vector3(5, 4, 0.3))
+	for thing: Array in info["things"]:
+		Furniture.add(_room, thing, true)
+	var day := OmniLight3D.new()
+	day.light_color = Color(0.75, 0.85, 1.0)
+	day.omni_range = 7.0
+	day.light_energy = 1.6
+	day.position = Vector3(0, 1.6, deep / 2.0 - 0.8)
+	_room.add_child(day)
+	_hand = OmniLight3D.new()
+	_hand.light_color = Color(1.0, 0.76, 0.46)
+	_hand.light_energy = 2.6
+	_hand.omni_range = 11.0
+	_hand.omni_attenuation = 0.8
+	_room.add_child(_hand)
+	_offer(Vector3(0, 0, deep / 2.0 - 0.8), 1.8, func() -> Array[Dictionary]:
+		return [{"text": "Ins Freie gehen", "call": _pass.bind(leave)}])
+	Props.merge(_room, 1000.0)
 
 
 func _wall(center: Vector3, size: Vector3, kind: String) -> void:
@@ -420,6 +509,8 @@ func _process(delta: float) -> void:
 		if has_node(id):
 			(get_node(id) as Node3D).visible = false
 	_time += delta
+	if _hand:
+		_hand.global_position = here + _region.player.model.global_basis.z.normalized() * 0.5 + Vector3.UP * 1.5
 	_show_day()
 	for light: OmniLight3D in get_tree().get_nodes_in_group("flicker"):
 		light.light_energy = 1.25 + 0.10 * sin(_time * 9.0 + light.position.x * 5.0) + 0.06 * sin(_time * 23.0 + light.position.z)

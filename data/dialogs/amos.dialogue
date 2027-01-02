@@ -1,0 +1,37 @@
+~ start
+if talk.ready("amos_partner")
+	Amos: Du warst bei der Witwe. Ich sehe es an den Stiefeln. Hast du etwas gefunden?
+	- Er ist heim nach Ohio. Und du hattest recht mit dem Dach.
+		Amos: Ohio. Dieser alte ... Sieben Jahre lang habe ich gedacht, der Berg hat ihn. Ich habe ihm sogar ein Kreuz geschnitzt!
+		Amos: Recht mit dem Dach. Das hätte er mir auch sagen können. Hier. Das war sein Anteil, und er hat ihn ja offenbar nicht gewollt.
+	do talk.finish("amos_partner")
+elif talk.first()
+	Amos: Nicht so laut! Der Schacht hört mit. Amos Weatherby. Zwölf Jahre grabe ich hier, und morgen stoße ich auf Gold.
+else
+	Amos: {{talk.greeting()}} Du kommst genau richtig. Morgen ist es so weit.
+=> menu
+
+~ menu
+- Und was hast du bisher gefunden?
+	Amos: Wasser. Steine. Einmal einen Knopf. Der Knopf war von mir.
+	- Warum hörst du nicht auf?
+		Amos: Weil es dann ganz sicher der Nächste findet, einen Spatenstich tiefer. Damit könnte ich nicht leben.
+	- Ich wünsche dir Glück.
+		Amos: Glück habe ich genug. Was fehlt, ist Gold.
+	=> menu
+- Hattest du nie einen Partner? [if talk.is_open("amos_partner") /]
+	Amos: Will Tanner. Der ging zur Grube „Die Witwe“, drüben im Osten, und kam nicht wieder. Ich war seitdem nicht dort. Ich sage, es sind die Knie.
+	- Ich sehe für dich nach.
+		do talk.start("amos_partner")
+		Amos: Nur am Eingang. Hörst du? Ich will keinen zweiten verlieren, an den ich mich gerade gewöhne.
+	- Das tut mir leid.
+		Amos: Mir auch. Er schuldet mir noch vier Dollar.
+	=> menu
+- Was hältst du vom Claim 13?
+	Amos: Südwestlich von hier, beim Eldorado. Alle sagen, die Zahl bringt Unglück. Ich sage, der Besitzer war einfach ein schlechter Schürfer. Schau ruhig in die Rinne.
+	do talk.reveal(274.0, -188.0, 90.0)
+	=> menu
+- Wie komme ich an eine alte Ader?
+	Amos: Mit Laterne und Spitzhacke. In den verlassenen Gruben haben sie nur die Hälfte herausgeholt. Die faule Hälfte.
+	=> menu
+- Bis morgen, Amos. => END

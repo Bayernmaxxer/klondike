@@ -1,0 +1,33 @@
+~ start
+if talk.ready("tilda_line")
+	Tilda: Und? Was sagen meine Fallen?
+	- Einer leer, einer voll, einer überlistet.
+		Tilda: Der dritte ist ein Fuchs. Seit zwei Wintern stiehlt er mir den Köder. Ich habe ihn Anders genannt, nach meinem Mann. Der war auch nie da, wenn es Arbeit gab.
+	do talk.finish("tilda_line")
+elif talk.first()
+	Tilda: Halt, stehen bleiben! Gut. Noch zwei Schritte, und du hättest eine Falle am Fuß gehabt. Tilda Brandvold. Willkommen.
+else
+	Tilda: {{talk.greeting()}} Bleib auf dem Weg, links liegen Fallen. Rechts auch.
+=> menu
+
+~ menu
+- Kaufst du Felle?
+	Tilda: Besser als die in der Stadt. Ich weiß nämlich, wie viel Arbeit dahintersteckt.
+	do talk.open_shop("tilda")
+	=> END
+- Kann ich dir helfen? [if talk.is_open("tilda_line") /]
+	Tilda: Meine Knie mögen den Hang nicht mehr. Drei Fallen, eine Runde um die Hütte. Schau nur, was drin ist.
+	- Mache ich.
+		do talk.start("tilda_line")
+		Tilda: Erst hinauf nach Nordosten, dann nach Westen, dann nach Süden. Und nicht hineintreten.
+	- Heute nicht.
+		Tilda: Die Fallen laufen nicht weg. Das ist ja der Sinn.
+	=> menu
+- Wohnst du hier ganz allein?
+	Tilda: Elf Jahre. Davor in Tromsø, da waren wir acht in einem Zimmer. Ich vermisse jeden von ihnen. Aber nicht das Zimmer.
+	=> menu
+- Was liegt hier in der Gegend?
+	Tilda: Südlich steht ein Klavier im Wald. Nein, ich habe nicht getrunken. Und ganz im Norden ein Dorf, in dem keiner mehr wohnt. Nimm eine Laterne mit, falls du in die alte Grube dort willst.
+	do talk.reveal(-652.0, 308.0, 90.0)
+	=> menu
+- Ich muss weiter. => END
