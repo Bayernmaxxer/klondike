@@ -136,3 +136,18 @@ func test_news_change_without_repeating() -> void:
 		demand.hours = day * 24.0
 		seen[demand.event()["text"]] = true
 	assert_gt(seen.size(), 4)
+
+
+func test_old_saves_get_the_richer_ground() -> void:
+	var claim := Claim.new()
+	claim.prepare(5, 1, "Probe")
+	claim.status = "owned"
+	claim.stock = 100.0
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(claim.save_state()))
+	var copy := Claim.new()
+	copy.prepare(5, 1, "Probe")
+	copy.load_state(saved)
+	assert_almost_eq(copy.stock, 100.0, 0.01, "neuer Spielstand bleibt gleich")
+	saved.erase("abundance")
+	copy.load_state(saved)
+	assert_almost_eq(copy.stock, 200.0, 0.01, "alter Spielstand wächst einmal mit")

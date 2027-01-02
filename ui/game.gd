@@ -382,6 +382,7 @@ func _start_wild() -> void:
 	battles.shot.connect(func(distance: float) -> void:
 		sounds.play("shot", lerpf(0.75, 0.10, smoothstep(5.0, 220.0, distance)), 0.12))
 	battles.wounded.connect(hunting.wound)
+	battles.looted.connect(sounds.play.bind("coins", 0.7))
 	battles.progress_worth_saving.connect(save)
 	hunting.battles = battles
 	region.add_child(river)

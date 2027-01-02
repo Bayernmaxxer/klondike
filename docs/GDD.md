@@ -102,7 +102,7 @@ Zu Fuß, Pferd, Kanu, Hundeschlitten, Flussdampfer. Der Dampfer dient als Schnel
 - Gewalt ohne drastische Darstellung.
 - **Abweichung vom Auftrag:** Für die Gegend um Skagway und Dyea belegen die Quellen US-**Infanterie** (14. Regiment ab Februar 1898, ab Mai 1899 Kompanie L des 24. Regiments aus schwarzen Soldaten), keine Kavallerie. **[Vorschlag]** Wir zeigen diese Infanterie. Reiter sind dann die Mounties.
 
-**Gefechte (v0.17):** Ab Tag 2 geraten draußen gelegentlich zwei Gruppen aneinander: Mounties, US-Kavallerie, Leute vom Steinbach, Schmuggler, im Norden die Jäger vom Ostkap. Die Spielfigur kann wegbleiben, helfen, Verwundete verbinden oder eine Waffenruhe aushandeln. Niemand stirbt, Getroffene setzen sich verwundet in den Schnee. Wer auf jemanden schießt, hat dessen Seite gegen sich und verliert dort Ansehen.
+**Gefechte (v0.17):** Ab Tag 2 geraten draußen gelegentlich zwei Gruppen aneinander: Mounties, US-Kavallerie, Leute vom Steinbach, Schmuggler, im Norden die Jäger vom Ostkap. Die Spielfigur kann wegbleiben, helfen, Verwundete verbinden oder eine Waffenruhe aushandeln. Seit v0.20 fällt etwa die Hälfte der Getroffenen, die anderen sitzen verwundet im Schnee. Gefallene kann man ausrauben. Das gilt für alle Gruppen gleich, ohne Blut, und wer es vor den Augen ihrer Leute tut, verliert dort Ansehen. Wer auf jemanden schießt, hat dessen Seite gegen sich und verliert dort Ansehen.
 
 ## 7. Indigene Völker
 

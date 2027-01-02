@@ -1,14 +1,19 @@
 {
 	"groups": {
 		"police": {"name": "Mounties", "fame": "police", "kinds": ["player", "man_old", "man_dark", "man_heavy"], "men": 6, "mounted": 2,
+			"loot": {"cents": [150, 700], "items": {"cartridges": [3, 10], "bread": [1, 2]}},
 			"look": {"head": "hat", "hat": "6d563c", "coat": "9e2a1c", "trousers": "2c3550", "wear_coat": true, "mittens": true}},
 		"cavalry": {"name": "US-Kavallerie", "fame": "cavalry", "kinds": ["man_dark", "player", "man_heavy", "man_old"], "men": 6, "mounted": 3,
+			"loot": {"cents": [200, 900], "items": {"cartridges": [4, 12], "bacon": [1, 2]}},
 			"look": {"head": "hat", "hat": "5a4a34", "coat": "27365c", "trousers": "6f8096", "wear_coat": true, "mittens": true}},
 		"steinbach": {"name": "Leute vom Steinbach", "fame": "steinbach", "kinds": ["man_river", "man_river", "woman_river_old"], "men": 6, "mounted": 1,
+			"loot": {"cents": [50, 350], "items": {"cartridges": [2, 6], "dried_fish": [1, 3]}},
 			"look": {"hair": "15110f", "beard": 0.0, "head": "cap", "hat": "5e4630", "coat": "7c5f40", "trousers": "4a4438", "wear_coat": true, "mittens": true}},
 		"cape": {"name": "Jäger vom Ostkap", "fame": "cape", "kinds": ["man_river"], "men": 6, "mounted": 0,
+			"loot": {"cents": [50, 300], "items": {"cartridges": [2, 6], "dried_fish": [1, 3]}},
 			"look": {"hair": "15110f", "beard": 0.1, "head": "cap", "hat": "8a7358", "coat": "a07c54", "trousers": "6a5844", "wear_coat": true, "mittens": true}},
 		"smugglers": {"name": "Schmuggler", "fame": "", "kinds": ["man_heavy", "man_dark", "man_old"], "men": 6, "mounted": 1,
+			"loot": {"cents": [300, 1400], "gold": [2.0, 9.0], "items": {"cartridges": [2, 8], "beans": [1, 3]}},
 			"look": {"hair": "2a1f18", "beard": 0.9, "head": "hat", "hat": "2c2723", "coat": "3a332c", "trousers": "4a4640", "wear_coat": true, "mittens": true}}
 	},
 	"fights": {

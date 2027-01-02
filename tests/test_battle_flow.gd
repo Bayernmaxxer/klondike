@@ -116,3 +116,47 @@ func test_a_shift_passes_time_and_pays() -> void:
 	await wait_until(func() -> bool: return not game._resting, 10.0)
 	assert_almost_eq(game.state.clock.hours - hours, 4.0, 0.3)
 	assert_gt(game.state.cents, cents)
+
+
+func test_the_fallen_can_be_robbed_once() -> void:
+	game.region.travel_to_point(-470.0, -300.0)
+	assert_true(game.battles.begin("smugglers", Vector3(-470, 0, -300)))
+	_fight(300.0)
+	assert_true(game.battles.is_over)
+	var dead: Fighter = game.battles.fighters.filter(func(f: Fighter) -> bool: return f.side == 1)[0]
+	# Der Zufall soll hier nicht mitspielen: Einer der Schmuggler ist gefallen, die anderen sind fort.
+	for fighter in game.battles.fighters:
+		if fighter.side == 1:
+			fighter.mood = "flee"
+	dead.mood = "down"
+	dead.is_dead = true
+	for i in 20:
+		dead.advance(0.1)
+	assert_almost_eq(dead.model.rotation.x, -PI / 2.0, 0.01, "liegt auf dem Rücken")
+	assert_string_contains(game.battles._wounded_options(dead)[0]["text"], "ausrauben")
+	var cents := game.state.cents
+	var gold := game.state.gold
+	game.battles.loot(dead)
+	assert_gte(game.state.cents, cents + 300)
+	assert_gt(game.state.gold, gold + 1.9)
+	assert_eq(game.battles._wounded_options(dead), [])
+	cents = game.state.cents
+	game.battles.loot(dead)
+	assert_eq(game.state.cents, cents, "nur einmal")
+	# Vor den Augen der eigenen Leute kostet es Ansehen.
+	var police: Array[Fighter] = game.battles.fighters.filter(func(f: Fighter) -> bool: return f.side == 0)
+	police[0].mood = "down"
+	police[0].is_dead = true
+	police[1].mood = "rest"
+	police[1].global_position = police[0].global_position + Vector3(4, 0, 0)
+	var fame: int = game.state.fame.get("police", 0)
+	game.battles.loot(police[0])
+	assert_eq(game.state.fame["police"], fame - 1)
+
+
+func test_every_group_has_valid_loot() -> void:
+	for id: String in Battles.data()["groups"]:
+		var pockets: Dictionary = Battles.data()["groups"][id]["loot"]
+		assert_gt(int(pockets["cents"][1]), int(pockets["cents"][0]), id)
+		for item: String in pockets["items"]:
+			assert_gt(Backpack.info(item).size(), 0, item)

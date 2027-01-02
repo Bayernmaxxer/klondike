@@ -232,7 +232,7 @@ func _process(delta: float) -> void:
 func break_vein(i: int) -> void:
 	var chance := RandomNumberGenerator.new()
 	chance.seed = state.gold_seed * 31 + i
-	var grams := chance.randf_range(2.0, 4.5) * (1.0 + i * 0.12)
+	var grams := chance.randf_range(2.0, 4.5) * GoldField.ABUNDANCE * (1.0 + i * 0.12)
 	state.flags["vein_%d" % i] = "done"
 	_veins[i].visible = false
 	state.add_gold(grams)

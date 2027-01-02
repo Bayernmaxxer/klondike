@@ -3,11 +3,13 @@ extends RefCounted
 ## Verteilt Seifengold entlang der Bäche. Gold lagert sich bevorzugt an Innenkurven ab.
 ## Jeder Spielstand hat eigene Fundstellen (Startwert `seed_value`), jede Stelle ist begrenzt.
 
+## Goldgehalt der ganzen Gegend: Bäche, Claims und Quarzadern.
+const ABUNDANCE := 2.0
 ## So viel Gold (Gramm) bringt eine Pfanne abseits aller Fundstellen.
-const BACKGROUND := 0.12
+const BACKGROUND := 0.25
 ## Gramm pro Pfanne in der Mitte der reichsten Stelle.
-const RICHEST := 3.2
-const NUGGET_CHANCE := 0.03
+const RICHEST := 3.2 * ABUNDANCE
+const NUGGET_CHANCE := 0.05
 ## Abstand zweier möglicher Fundstellen entlang des Bachs in Metern.
 const SPACING := 26.0
 
@@ -53,11 +55,11 @@ func dig(x: float, z: float, amount: float, random: RandomNumberGenerator) -> Di
 
 ## Was ein geübter Blick am Boden erkennt.
 static func describe(grade: float) -> String:
-	if grade < 0.3:
+	if grade < 0.5:
 		return "Heller Sand, kaum Kies. Hier liegt wenig."
-	if grade < 0.9:
+	if grade < 1.6:
 		return "Grober Kies. Ein paar Farben sind zu erwarten."
-	if grade < 1.8:
+	if grade < 3.2:
 		return "Schwarzer Sand zwischen den Steinen. Das sieht gut aus!"
 	return "Schwerer schwarzer Sand auf Fels. Hier muss Gold liegen!"
 
@@ -97,7 +99,7 @@ func _fill(points: Array, random: RandomNumberGenerator) -> void:
 		var grade := RICHEST * clampf(pow(random.randf(), 1.7) + absf(bend) * 0.5, 0.12, 1.0)
 		spots.append({
 			"x": center.x, "z": center.y, "radius": random.randf_range(7.0, 13.0),
-			"grade": grade, "stock": grade * random.randf_range(9.0, 18.0),
+			"grade": grade, "stock": grade * random.randf_range(14.0, 27.0),
 		})
 
 

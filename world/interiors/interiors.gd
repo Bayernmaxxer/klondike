@@ -377,7 +377,7 @@ func _add_loot(id: String, info: Dictionary) -> void:
 func break_vein(id: String, i: int, node: Node3D) -> void:
 	var chance := RandomNumberGenerator.new()
 	chance.seed = _state.gold_seed * 37 + hash(id) + i
-	var grams := chance.randf_range(2.5, 5.0)
+	var grams := chance.randf_range(2.5, 5.0) * GoldField.ABUNDANCE
 	_state.flags["vein_%s_%d" % [id, i]] = "done"
 	node.hide()
 	_state.add_gold(grams)

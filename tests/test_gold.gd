@@ -28,7 +28,7 @@ func test_every_game_has_good_gold_near_the_start() -> void:
 		for spot in field.spots:
 			if Vector2(spot["x"] - 27.0, spot["z"] + 40.0).length() < 160.0:
 				best = maxf(best, spot["grade"])
-		assert_gt(best, 0.8, "Startwert %d" % value)
+		assert_gt(best, 1.6, "Startwert %d" % value)
 
 
 func test_spots_run_out() -> void:
@@ -82,3 +82,15 @@ func test_sluice_washes_and_saves() -> void:
 	assert_almost_eq(copy.collect(), 4.0 * SluiceRun.CATCH, 0.001)
 	assert_eq(copy.loads.size(), run.loads.size())
 	assert_eq(copy.collect(), 0.0)
+
+
+func test_gold_is_plentiful() -> void:
+	var total := 0.0
+	var pans := 0.0
+	for value in 20:
+		var field := GoldField.new(_creek(), value)
+		for spot in field.spots:
+			total += spot["stock"]
+			pans += 1.0
+			assert_gte(float(spot["stock"]), 10.0)
+	assert_gt(total / pans, 30.0, "Gramm je Fundstelle im Schnitt")

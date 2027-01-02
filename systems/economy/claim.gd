@@ -43,7 +43,7 @@ func prepare(seed_value: int, number: int, new_name: String) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = hash([seed_value, number, "claim"])
 	name = new_name
-	grade = lerpf(1.1, 7.0, pow(random.randf(), 1.6))
+	grade = lerpf(1.1, 7.0, pow(random.randf(), 1.6)) * GoldField.ABUNDANCE
 	stock = grade * random.randf_range(110.0, 190.0)
 	bedrock = random.randi_range(4, 6)
 
@@ -84,9 +84,9 @@ func describe() -> String:
 		return "%d m tief. Schlamm und Eis, das Gold liegt unten auf dem Fels." % depth
 	if stock <= 0.0:
 		return "Der Fels ist leer geräumt. Hier ist nichts mehr zu holen."
-	if grade < 2.2:
+	if grade < 2.2 * GoldField.ABUNDANCE:
 		return "Auf dem Fels liegt nur feiner Staub. Ein magerer Claim."
-	if grade < 4.2:
+	if grade < 4.2 * GoldField.ABUNDANCE:
 		return "Schwarzer Sand und gelbe Körner. Ein ordentlicher Claim."
 	return "Es glitzert schon im Aushub. Ein reicher Claim!"
 
@@ -138,13 +138,14 @@ func _raise(random: RandomNumberGenerator) -> float:
 
 func save_state() -> Dictionary:
 	return {"status": status, "staked_at": snappedf(staked_at, 0.01), "stock": snappedf(stock, 0.01), "depth": depth, "fire": snappedf(fire, 0.001), "thawed": thawed,
-		"sluice": has_sluice, "workers": workers, "work": snappedf(work, 0.001), "loads": loads, "dirt": snappedf(dirt, 0.001), "caught": snappedf(caught, 0.001), "stats": stats}
+		"sluice": has_sluice, "workers": workers, "work": snappedf(work, 0.001), "loads": loads, "dirt": snappedf(dirt, 0.001), "caught": snappedf(caught, 0.001), "stats": stats, "abundance": GoldField.ABUNDANCE}
 
 
 func load_state(state: Dictionary) -> void:
 	status = str(state.get("status", "none"))
 	staked_at = float(state.get("staked_at", 0.0))
-	stock = float(state.get("stock", stock))
+	# Ältere Spielstände stammen aus ärmeren Zeiten: Der Rest im Boden wächst mit.
+	stock = float(state.get("stock", stock)) * (GoldField.ABUNDANCE / float(state.get("abundance", 1.0)) if state.has("stock") else 1.0)
 	depth = clampi(int(state.get("depth", 0)), 0, bedrock)
 	fire = float(state.get("fire", 0.0))
 	thawed = bool(state.get("thawed", false))

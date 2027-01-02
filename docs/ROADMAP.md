@@ -25,6 +25,7 @@ Jeder Meilenstein ist für sich spielbar. Du kannst nach jedem aufhören, umplan
 | **v0.17** | Fort Halloran mit ganzem Regiment, US-Kavallerie in Camp Garrett, Winterlager am Steinbach, Dienst mit Rang, Gefechte, Waffenruhe | erledigt |
 | **v0.18** | Belebte Wildnis: 21 neue Fundorte, darunter drei begehbare Minen und drei verlassene Gebäude, sechs Einsiedler mit Gesprächen und Aufträgen | erledigt |
 | **v0.19** | Schneestürme mit Vorwarnung, Gegenwind und Schneeloch; sechs eigene Geschäfte in der neuen Weststraße; sechs Ränge des Reichtums, Salon Fontaine, Villa, Denkmal | erledigt |
+| **v0.20** | Auf Wunsch mehr Gold: Bäche, Claims und Quarzadern etwa doppelt so reich. Gefallene nach Gefechten ausrauben | erledigt |
 | **Danach** | Weitere Geschäfte und Räume, Feinschliff | |
 
 ## Änderungen gegenüber deinem ersten Plan

@@ -9,12 +9,17 @@ const RUN := 3.6
 const GALLOP := 7.0
 const RELOAD := Vector2(3.2, 6.5)
 const HEALTH := 100.0
+## Anteil der Getroffenen, die nicht mehr aufstehen.
+const DEADLY := 0.5
 
 var side := 0
 var health := HEALTH
-## "move", "fight", "down", "flee" oder "rest"
+## "move", "fight", "down" (verwundet oder gefallen), "flee" oder "rest"
 var mood := "move"
 var is_bandaged := false
+## Gefallen statt verwundet: liegt still und kann durchsucht werden.
+var is_dead := false
+var is_looted := false
 var target: Node3D
 var model: PlayerModel
 
@@ -28,6 +33,7 @@ var _speed := 0.0
 var _smoke: CPUParticles3D
 var _flash: MeshInstance3D
 var _loose := 0.0
+var _fall := 0.0
 
 
 func setup(new_side: int, kind: String, look: Dictionary, mounted: bool, floor_at: Callable) -> void:
@@ -90,6 +96,7 @@ func hit(damage: float) -> bool:
 	if health > 0.0:
 		return false
 	mood = "down"
+	is_dead = randf() < DEADLY
 	_speed = 0.0
 	if _rider:
 		# Das Pferd läuft davon, der Reiter bleibt zurück.
@@ -120,7 +127,11 @@ func advance(delta: float) -> void:
 				_shoot()
 	_speed = move_toward(_speed, pace, delta * 6.0)
 	_turn_and_walk(aim, delta)
-	if _rider and mood != "down":
+	if is_dead:
+		_lie_down(delta)
+		if _rider:
+			_run_off(delta)
+	elif _rider and mood != "down":
 		model.set_pose("ride_aim" if aim else "ride")
 		_rider.advance(_speed, delta)
 	else:
@@ -148,6 +159,18 @@ func _shoot() -> void:
 	_smoke.global_position = muzzle()
 	_smoke.restart()
 	fired.emit(self)
+
+
+## Sinkt auf den Rücken und bleibt so liegen.
+func _lie_down(delta: float) -> void:
+	if _fall >= 1.0:
+		return
+	_fall = minf(1.0, _fall + delta * 1.7)
+	var share := _fall * _fall
+	model.set_pose("stand")
+	model.advance(0.0, delta)
+	model.rotation.x = -PI / 2.0 * share
+	model.position.y = 0.13 * share
 
 
 func _run_off(delta: float) -> void:

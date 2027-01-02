@@ -1,13 +1,14 @@
 class_name Battles
 extends Node3D
 ## Gefechte draußen in der Wildnis: Zwei Gruppen geraten aneinander. Die Figur kann zusehen, sich einmischen,
-## vorbeigehen oder hinterher Verwundete verbinden. Gruppen und Gründe stehen in data/battles/battles.json.
+## vorbeigehen oder hinterher Verwundete verbinden und Gefallene durchsuchen. Gruppen und Gründe stehen in data/battles/battles.json.
 
 signal message(text: String)
 signal shot(distance: float)
 signal wounded(power: float)
 signal ended(fight: String, winner: String)
 signal progress_worth_saving
+signal looted
 
 const FILE := "res://data/battles/battles.json"
 ## Spielstunden zwischen zwei zufälligen Gefechten.
@@ -207,6 +208,8 @@ func take_hit(fighter: Fighter) -> void:
 	hostile[fighter.side] += 1
 	if fighter.hit(70.0):
 		_change_fame(fighter.side, -1)
+		if is_over:
+			_offer(fighter)
 	if Duty.post(_state) == _sides[fighter.side]:
 		# Wer auf die eigenen Leute schießt, ist die Uniform los.
 		_state.backpack.remove(Duty.UNIFORM[_sides[fighter.side]])
@@ -288,15 +291,18 @@ func _finish(winner: int) -> void:
 			fighter.rest()
 	for fighter in fighters:
 		if not fighter.is_standing():
-			interactables.append(Interactable.new(fighter.global_position, 2.2, _wounded_options.bind(fighter)))
+			_offer(fighter)
 	var words := "Das Gefecht ist vorbei. Die %s ziehen sich zurück." % group(loser)["name"]
 	if group(loser)["name"] == "US-Kavallerie":
 		words = "Das Gefecht ist vorbei. Die US-Kavallerie zieht sich zurück."
 	if hostile[loser] > 0 and hostile[winner] == 0:
 		_change_fame(winner, 2)
 		words += " Die Sieger nicken dir zu."
-	if not interactables.is_empty():
+	var dead := fighters.filter(func(f: Fighter) -> bool: return f.is_dead).size()
+	if interactables.size() > dead:
 		words += " Im Schnee sitzen noch Verwundete."
+	if dead > 0:
+		words += " Nicht alle stehen wieder auf."
 	message.emit(words)
 	var order := _ordered()
 	if order and _quests.current(order)["battle"] == fight:
@@ -305,10 +311,59 @@ func _finish(winner: int) -> void:
 	progress_worth_saving.emit()
 
 
+func _offer(fighter: Fighter) -> void:
+	interactables.append(Interactable.new(fighter.global_position, 2.2, _wounded_options.bind(fighter)))
+
+
 func _wounded_options(fighter: Fighter) -> Array[Dictionary]:
+	if fighter.is_dead:
+		if fighter.is_looted:
+			return []
+		return [{"text": "Gefallenen ausrauben (%s)" % group(fighter.side)["name"], "call": loot.bind(fighter),
+			"note": "Seine Leute sind noch hier und sehen dir zu." if _is_watched(fighter) else ""}]
 	if fighter.is_bandaged:
 		return []
 	return [{"text": "Wunde verbinden (%s)" % group(fighter.side)["name"], "call": bandage.bind(fighter)}]
+
+
+## Nimmt einem Gefallenen Geld, Gold und Vorräte ab. Stehen seine Leute noch da, vergessen sie das nicht.
+func loot(fighter: Fighter) -> void:
+	if not fighter.is_dead or fighter.is_looted:
+		return
+	fighter.is_looted = true
+	var pockets: Dictionary = group(fighter.side)["loot"]
+	var cents := roundi(randi_range(int(pockets["cents"][0]), int(pockets["cents"][1])) / 5.0) * 5
+	_state.cents += cents
+	var found: Array[String] = [Market.money(cents)]
+	if pockets.has("gold"):
+		var grams := randf_range(pockets["gold"][0], pockets["gold"][1])
+		_state.add_gold(grams)
+		found.append("%s Gold" % Market.weight(grams))
+	var left := false
+	for item: String in pockets["items"]:
+		if randf() < 0.3:
+			continue
+		var amount := randi_range(int(pockets["items"][item][0]), int(pockets["items"][item][1]))
+		if _state.backpack.add(item, amount):
+			found.append("%d × %s" % [amount, Backpack.info(item)["name"]])
+		else:
+			left = true
+	_state.stats["looted"] = int(_state.stats.get("looted", 0)) + 1
+	var words := "Du findest: %s." % ", ".join(found)
+	if left:
+		words += " Für den Rest ist dein Rucksack zu voll."
+	if _is_watched(fighter):
+		_change_fame(fighter.side, -1)
+		words += " Seine Leute haben es gesehen. Dein Ruf bei ihnen sinkt."
+	_state.changed.emit()
+	looted.emit()
+	message.emit(words)
+	progress_worth_saving.emit()
+
+
+## Gehören die Sieger, die noch auf dem Platz stehen, zu dem Gefallenen?
+func _is_watched(fighter: Fighter) -> bool:
+	return fighters.any(func(f: Fighter) -> bool: return f.side == fighter.side and f.mood == "rest" and f.global_position.distance_to(fighter.global_position) < 70.0)
 
 
 func bandage(fighter: Fighter) -> void:
