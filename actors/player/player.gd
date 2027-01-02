@@ -26,6 +26,10 @@ var strength := 1.0
 var load_factor := 1.0
 ## Rutscht gerade auf dem Hosenboden einen Hang hinunter.
 var is_sliding := false
+## Der Rodelschlitten unter der Figur oder null (dann rutscht sie auf dem Hosenboden).
+var toboggan: Node3D
+## Mit Schneeschuhen sinkt man kaum ein.
+var has_snowshoes := false
 ## Während einer Arbeit bleibt die Figur stehen und blickt in diese Richtung (NAN = frei).
 var work_facing := NAN
 ## Blickrichtung beim Zielen (NAN = nicht).
@@ -155,6 +159,15 @@ func _physics_process(delta: float) -> void:
 	model.advance(ground_speed(), delta)
 
 
+func start_toboggan() -> void:
+	toboggan = Node3D.new()
+	model.add_child(toboggan)
+	Furniture.add(toboggan, ["toboggan", 0, 0, 0], true)
+	# Die Figur sitzt auf dem Schlitten, nicht im Schnee.
+	toboggan.position = Vector3(0, -0.06, -0.38)
+	start_slide()
+
+
 func start_slide() -> void:
 	is_sliding = true
 	_slide_time = 0.0
@@ -167,10 +180,18 @@ func stop_slide() -> void:
 	if not is_sliding:
 		return
 	is_sliding = false
+	if toboggan:
+		toboggan.queue_free()
+		toboggan = null
 	model.set_pose("stand")
 	model.rotation.x = 0.0
 	velocity = Vector3.ZERO
 	slide_ended.emit()
+
+
+## Ist der Hang hier steil genug zum Rodeln?
+func on_slope() -> bool:
+	return _gradient().length() > 0.16 and water_depth() <= 0.0
 
 
 ## Steigung des Geländes in x und z.
@@ -189,9 +210,15 @@ func _slide(direction: Vector3, delta: float) -> void:
 	flat += Vector3(-slope.x, 0, -slope.y) * 9.8 / (1.0 + slope.length_squared()) * delta
 	if flat.length() > 0.5:
 		var side := flat.normalized().cross(Vector3.UP)
-		flat += side * side.dot(direction) * 4.5 * delta
+		flat += side * side.dot(direction) * (8.0 if toboggan else 4.5) * delta
+		if toboggan:
+			# Ein Stamm voraus: Die Figur lehnt sich von selbst ein wenig zur freien Seite.
+			var tree := region.vegetation.nearest_tree(global_position + flat.normalized() * 3.5, 2.6)
+			if tree.is_finite():
+				var beside := side.dot(tree - global_position)
+				flat -= side * (1.0 if beside >= 0.0 else -1.0) * 16.0 * delta
 	var speed := flat.length()
-	flat = flat.normalized() * maxf(0.0, speed - (1.3 + 0.019 * speed * speed) * delta)
+	flat = flat.normalized() * maxf(0.0, speed - ((0.55 if toboggan else 1.3) + (0.014 if toboggan else 0.019) * speed * speed) * delta)
 	velocity = Vector3(flat.x, slope.dot(Vector2(flat.x, flat.z)) - 1.0, flat.z)
 	move_and_slide()
 	_keep_in_bounds()
@@ -199,19 +226,19 @@ func _slide(direction: Vector3, delta: float) -> void:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(flat.x, flat.z), 1.0 - exp(-7.0 * delta))
 		var fall := -slope.dot(Vector2(flat.x, flat.z).normalized())
 		model.rotation.x = lerp_angle(model.rotation.x, atan(fall), 1.0 - exp(-7.0 * delta))
-	model.position.y = lerpf(model.position.y, 0.05, 1.0 - exp(-8.0 * delta))
+	model.position.y = lerpf(model.position.y, _snow_depth() * 0.85 + 0.08 if toboggan else 0.05, 1.0 - exp(-8.0 * delta))
 	model.advance(0.0, delta)
 	_slide_step -= delta
 	if _slide_step <= 0.0:
 		_slide_step = 0.11
 		stepped.emit("L", global_position, flat.normalized(), speed * 0.5)
-	if _slide_time > 1.0 and (ground_speed() < 1.0 or not is_nan(work_facing)) or _slide_time > 60.0:
+	if _slide_time > 1.0 and (ground_speed() < 1.0 or not is_nan(work_facing)) or _slide_time > 60.0 or water_depth() > 0.25:
 		stop_slide()
 
 
 ## So weit trägt der Schnee über dem Boden.
 func sink() -> float:
-	return _snow_depth() * 0.22
+	return _snow_depth() * (0.55 if has_snowshoes else 0.22)
 
 
 ## Reiten: Das Pferd läuft immer nach vorn und dreht sich in die gewünschte Richtung.
@@ -371,7 +398,8 @@ func _snow_factor() -> float:
 	var depth := _snow_depth()
 	if depth <= 0.0:
 		return 1.0
-	return SnowTracks.speed_factor(depth, region.snow.tracks.compression_at(Vector2(global_position.x, global_position.z)))
+	var factor := SnowTracks.speed_factor(depth, region.snow.tracks.compression_at(Vector2(global_position.x, global_position.z)))
+	return lerpf(factor, 1.0, 0.7) if has_snowshoes and not horse else factor
 
 
 func _keep_in_bounds() -> void:

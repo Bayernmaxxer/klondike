@@ -68,6 +68,7 @@ var _since_save := 0.0
 var _resting := false
 var _look_around := 0.0
 var _count := 3.0
+var _ride_from := Vector3.INF
 var _talking: Node3D
 ## Kameraort beim Gespräch, relativ zum Gesicht.
 var _talk_eye := Vector3.INF
@@ -299,6 +300,14 @@ func _start_town() -> void:
 	talk.horse_bought = horse.buy
 	talk.canoe_taken = river.canoe.take
 	talk.sled_bought = sled.buy
+	region.player.slide_ended.connect(_slid_to_a_stop)
+	finds.granted.connect(func(what: String, spot: Vector3, turn: float) -> void:
+		if what == "sled":
+			sled.claim(spot, turn)
+			sounds.play("bark", 0.9, 0.16)
+		else:
+			river.canoe.claim(spot)
+			sounds.play("splash", 0.4))
 	talk.wood_requested = _saw_wood
 	talk.luxury_requested = _open_luxury
 	talk.duty_requested = _serve
@@ -651,6 +660,27 @@ func _enjoy(id: String) -> void:
 			hud.say("%s, in Öl. Der Blick sagt: Ich hatte einmal zwei Dollar." % state.player_name)
 
 
+func _sled_down() -> void:
+	_ride_from = region.player.global_position
+	region.player.start_toboggan()
+
+
+## Wie weit ging die Abfahrt? Rekorde werden gemerkt.
+func _slid_to_a_stop() -> void:
+	if not _ride_from.is_finite():
+		return
+	var here := region.player.global_position
+	var far := Vector2(here.x - _ride_from.x, here.z - _ride_from.z).length()
+	var fall := _ride_from.y - here.y
+	_ride_from = Vector3.INF
+	if far < 15.0:
+		return
+	var record: bool = far > float(state.stats.get("sled_record", 0.0)) + 1.0
+	if record:
+		state.stats["sled_record"] = snappedf(far, 0.1)
+	hud.say("%d Meter weit und %d Meter tiefer.%s" % [roundi(far), maxi(0, roundi(fall)), " Dein neuer Rekord!" if record else ""])
+
+
 ## Schneeloch graben und warten, bis der Sturm vorbei ist.
 func _dig_in() -> void:
 	var left := life.storm_left()
@@ -869,8 +899,10 @@ func _find_options() -> Array[Dictionary]:
 	var here := region.player.global_position
 	var best: Interactable = null
 	var nearest := INF
+	var found_slide: Array[Dictionary] = []
 	if region.player.is_sliding:
-		return []
+		found_slide.assign([{"text": "Anhalten", "call": region.player.stop_slide}] if region.player.toboggan else [])
+		return found_slide
 	var all: Array[Interactable] = []
 	for place: Town in region.towns():
 		all.append_array(place.interactables)
@@ -894,6 +926,8 @@ func _find_options() -> Array[Dictionary]:
 		found.assign(best.options.call() if best else river.fishing.options() if region.id == "north" else [] if not region.is_home() else gold_work.ground_options().slice(0, 1) + river.fishing.options() + gold_work.ground_options().slice(1))
 	if found.is_empty() and not region.underground:
 		found.assign(camp.wood_options())
+	if state.backpack.has("toboggan") and not region.underground and found.size() < KEYS.size() and region.player.load_factor >= 1.0 and region.player.on_slope():
+		found.append({"text": "Mit dem Schlitten abfahren", "call": _sled_down})
 	if life.storm > 0.3 and not region.underground:
 		var ready := state.backpack.has("shovel")
 		if found.size() >= KEYS.size():
@@ -985,7 +1019,8 @@ func _explore(delta: float) -> void:
 	if region.underground:
 		return
 	var here := region.player.global_position
-	state.explored.reveal(here.x, here.z, Explored.sight(here.y - 25.0))
+	region.player.has_snowshoes = state.backpack.has("snowshoes")
+	state.explored.reveal(here.x, here.z, Explored.sight(here.y - 25.0) * (1.7 if state.backpack.has("spyglass") else 1.0))
 	var place := region.data.place_at(here.x, here.z)
 	if place >= 0:
 		state.explored.visit(place)
@@ -1057,7 +1092,7 @@ func _process(delta: float) -> void:
 		_home_hours = state.clock.hours
 	hud.show_sight(hunting.reload_share() if hunting.is_aiming else -1.0, state.backpack.count("cartridges"))
 	sounds.loop("pan", 0.5 * clampf(gold_work.run.speed / 1.5, 0.0, 1.0) if gold_work.run and not gold_work.run.is_done() else 0.0, delta)
-	sounds.loop("glide", 0.5 * clampf(region.player.ground_speed() / DogTeam.GALLOP, 0.0, 1.0) if sled.is_ridden else 0.0, delta)
+	sounds.loop("glide", 0.5 * clampf(region.player.ground_speed() / DogTeam.GALLOP, 0.0, 1.0) if sled.is_ridden or region.player.toboggan else 0.0, delta)
 	if gold_work.run:
 		_hint.hide()
 		%Place.modulate.a = 0.0

@@ -37,6 +37,9 @@
 	"char": {"name": "Seesaibling", "weight": 1.4, "max_stack_size": 20, "text": "Roter Fisch aus dem Eismeer. Nur gebraten, die Hunde sehen das anders.", "cook": true, "food": 50},
 	"dried_fish": {"name": "Trockenfisch", "weight": 0.4, "max_stack_size": 30, "text": "Hart wie ein Brett. Futter für die Hunde, notfalls auch für dich.", "food": 14},
 	"medicine": {"name": "Hustensaft", "weight": 0.4, "text": "Eine braune Flasche aus der Schiffsapotheke der Ellen Marsh."},
+	"toboggan": {"name": "Rodelschlitten", "weight": 4.0, "text": "Stell dich an einen Hang und fahr los. Mit A und D lenkst du."},
+	"snowshoes": {"name": "Schneeschuhe", "weight": 1.6, "text": "Eschenholz und Rohhaut. Damit sinkst du kaum noch ein und bist im Tiefschnee viel schneller."},
+	"spyglass": {"name": "Fernrohr", "weight": 0.8, "text": "Messing, drei Auszüge. Deine Karte füllt sich damit viel weiter im Voraus."},
 	"suit": {"name": "Maßanzug", "weight": 1.5, "text": "Schwarzes Tuch aus Montréal. Darin siehst du aus wie jemand, dem die Bank gehört.", "warmth": 8},
 	"king_coat": {"name": "Bibermantel", "weight": 2.8, "text": "Der wärmste Mantel am Yukon.", "warmth": 42}
 }

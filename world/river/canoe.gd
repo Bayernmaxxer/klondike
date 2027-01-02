@@ -66,6 +66,21 @@ func take() -> void:
 	_state.changed.emit()
 
 
+## Gefundenes Kanu: liegt danach im nächsten tiefen Wasser.
+func claim(at: Vector3) -> void:
+	var best := _home()
+	var nearest := INF
+	for dz in range(-120, 121, 2):
+		for dx in range(-40, 41, 4):
+			var spot := Vector3(at.x + dx, 0, at.z + dz)
+			var away := Vector2(dx, dz).length()
+			if away < nearest and maxf(absf(spot.x), absf(spot.z)) < RegionData.PLAY_RADIUS and _region.data.water_depth_at(spot.x, spot.z) > 0.45:
+				nearest = away
+				best = spot
+	global_position = Vector3(best.x, surface(best), best.z)
+	take()
+
+
 func surface(at: Vector3) -> float:
 	return _region.data.height_at(at.x, at.z) + _region.data.water_depth_at(at.x, at.z)
 

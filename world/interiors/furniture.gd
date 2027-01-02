@@ -119,6 +119,52 @@ static func add(room: Node3D, thing: Array, cold := false) -> void:
 					box(node, Vector3(-0.6 + i * 0.07, 0.795, 0.21), Vector3(0.03, 0.03, 0.1), "Dark")
 			for side: float in [-0.65, 0.65]:
 				box(node, Vector3(side, 0.34, 0.28), Vector3(0.09, 0.68, 0.09), "Paint#3a2418")
+		"toboggan":
+			for i in 5:
+				box(node, Vector3((i - 2) * 0.105, 0.20, 0), Vector3(0.095, 0.03, 1.35), "Cloth#a3262b" if i % 2 == 0 else "Cloth#b9342f")
+			for side: float in [-0.24, 0.24]:
+				box(node, Vector3(side, 0.05, -0.05), Vector3(0.035, 0.05, 1.45), "Metal")
+				box(node, Vector3(side, 0.24, 0.72), Vector3(0.035, 0.34, 0.04), "Metal")
+				for z: float in [-0.45, 0.0, 0.45]:
+					box(node, Vector3(side, 0.12, z), Vector3(0.04, 0.14, 0.05), "Wood")
+			for z: float in [-0.45, 0.45]:
+				box(node, Vector3(0, 0.175, z), Vector3(0.54, 0.03, 0.06), "Wood")
+			box(node, Vector3(0, 0.40, 0.72), Vector3(0.52, 0.035, 0.035), "Wood")
+		"snowshoes":
+			for side: float in [-1.0, 1.0]:
+				var shoe := Node3D.new()
+				shoe.position = Vector3(side * 0.24, 0.48, 0)
+				shoe.rotation = Vector3(0.08, side * 0.3, side * 0.1)
+				node.add_child(shoe)
+				for edge: float in [-1.0, 1.0]:
+					box(shoe, Vector3(edge * 0.13, 0.05, 0), Vector3(0.03, 0.66, 0.035), "Wood")
+					box(shoe, Vector3(edge * 0.072, 0.44, 0), Vector3(0.03, 0.18, 0.035), "Wood", 0.0, edge * 0.75)
+					box(shoe, Vector3(edge * 0.07, -0.36, 0), Vector3(0.03, 0.22, 0.035), "Wood", 0.0, -edge * 0.62)
+				for i in 7:
+					box(shoe, Vector3(0, -0.22 + i * 0.09, 0), Vector3(0.24, 0.014, 0.014), "Hide", 0.0, 0.35 if i % 2 == 0 else -0.35)
+				for x: float in [-0.06, 0.06]:
+					box(shoe, Vector3(x, 0.05, 0), Vector3(0.014, 0.62, 0.014), "Hide")
+				box(shoe, Vector3(0, 0.02, 0.02), Vector3(0.26, 0.06, 0.03), "Hide")
+		"spyglass":
+			for i in 3:
+				var turn := TAU * i / 3.0
+				var leg := Node3D.new()
+				leg.position = Vector3(0, 1.15, 0)
+				leg.rotation = Vector3(0, turn, 0)
+				node.add_child(leg)
+				var wood := Node3D.new()
+				wood.rotation.x = 0.36
+				leg.add_child(wood)
+				box(wood, Vector3(0, -0.62, 0), Vector3(0.045, 1.3, 0.045), "Wood")
+			box(node, Vector3(0, 1.2, 0), Vector3(0.12, 0.1, 0.12), "Metal")
+			var tube := Node3D.new()
+			tube.position = Vector3(0, 1.32, 0)
+			tube.rotation.x = 0.14
+			node.add_child(tube)
+			for part: Array in [[0.26, 0.10, 0.42], [-0.06, 0.082, 0.3], [-0.3, 0.066, 0.26]]:
+				box(tube, Vector3(0, 0, part[0]), Vector3(part[1], part[1], part[2]), "Nugget")
+			box(tube, Vector3(0, 0, 0.475), Vector3(0.12, 0.12, 0.03), "Dark")
+			box(tube, Vector3(0, 0, -0.44), Vector3(0.085, 0.085, 0.03), "Dark")
 		"sofa":
 			for part: Array in [[0.0, 0.32, 0.05, 1.9, 0.24, 0.8], [0.0, 0.72, -0.32, 1.9, 0.62, 0.16], [-0.88, 0.5, 0.05, 0.16, 0.42, 0.8], [0.88, 0.5, 0.05, 0.16, 0.42, 0.8]]:
 				box(node, Vector3(part[0], part[1], part[2]), Vector3(part[3], part[4], part[5]), "Cloth#6e2430")

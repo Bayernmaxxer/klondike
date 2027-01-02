@@ -38,6 +38,7 @@ Ein Meilenstein ist erst fertig, wenn alle drei Prüfungen laufen, alles committ
 - Papierkarte nach Änderungen an Landschaft oder Stadt neu zeichnen: `tools/world/make_map.py`.
 - Kino: `ui/cinema/` – `Cinema` spielt Einstellungen (`Scenes` ist das Drehbuch), zeigt Titel und führt die Kinokamera (C). `Score` spielt Musik aus `tools/audio/make_music.py`. Vorspann und Fahrten laufen nur, wenn `Game.shows_films` gesetzt ist (Tests ohne).
 - Fundorte: `data/finds/finds.json` (Text, Modell, Belohnung), Stand in `state.flags["find_<id>"]`, Aufbau in `FindsWorld`. Raben kreisen über dem nächsten unentdeckten Ort.
+- Funde zum Mitnehmen: `"prop": "parts"` mit `"parts"` (verschwinden danach), `"more"` für weitere Gegenstände, `"grant"` (`sled`/`canoe`) für Gespann und Kanu. Rodeln: `Player.start_toboggan`.
 - Augenblicke (erstes Polarlicht, erster Sturm …): Texte in `data/finds/moments.json`, Bedingungen in `Moments`, Bild in `Scenes.moment`.
 - Gesetz: `Law` (Buße, Holzsägen, Preise nach Ansehen). Begegnungen: Personen in `data/npcs/strangers.json`, Ablauf in `Encounters`, Gespräch in `data/dialogs/<id>.dialogue`.
 - Fluss: `world/river/` – `Canoe` (wie das Pferd: `Player` bewegt sich, das Kanu folgt), `Fishing` mit den Regeln in `FishRun`, `RiverWorld` baut den begehbaren Dampfer. Kapitän Reed wohnt in der dritten `Town` (`region.landing`). Alle Siedlungen: `region.towns()`.

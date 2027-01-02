@@ -89,6 +89,16 @@ func buy() -> void:
 	_state.changed.emit()
 
 
+## Herrenloses Gespann in der Wildnis gefunden: Es steht ab jetzt dort und gehört der Figur.
+func claim(at: Vector3, turn: float) -> void:
+	global_position = at
+	rotation = Vector3(0, turn, 0)
+	_last_heading = turn
+	_rest = 1.0
+	_settle(0.1)
+	buy()
+
+
 ## Wo das Gespann steht: am gemerkten Ort, nach einer Reise neben der Figur, sonst zum Verkauf bei Samuel.
 func _restore() -> void:
 	var at := Vector3.ZERO

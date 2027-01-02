@@ -10,6 +10,8 @@ signal progress_worth_saving
 signal picked
 signal boomed
 signal tuned
+## Etwas Großes wechselt den Besitzer: "sled" (Gespann) oder "canoe".
+signal granted(what: String, spot: Vector3, turn: float)
 
 const PATH := "res://data/finds/finds.json"
 const SEE := 15.0
@@ -41,6 +43,8 @@ var spots := {}
 var _region: CreekRegion
 var _state: GameState
 var _wait := 0.0
+## Hunde, die an einem Fundort warten, je Kennung.
+var _dogs := {}
 
 
 static func data() -> Dictionary:
@@ -112,6 +116,13 @@ func _process(delta: float) -> void:
 	if _wait <= 0.0:
 		_wait = 0.4
 		_look(here)
+	for id: String in _dogs:
+		if here.distance_to(spots[id]) < 90.0:
+			for dog: AnimalModel in _dogs[id]:
+				# Kommt jemand, heben sie die Köpfe.
+				var side := dog.to_local(here)
+				dog.head_turn = lerpf(dog.head_turn, clampf(atan2(side.x, side.z), -0.7, 0.7) if here.distance_to(spots[id]) < 25.0 else 0.0, 1.0 - exp(-3.0 * delta))
+				dog.advance(0.0, delta)
 	if not _region.underground:
 		ravens.update(here, delta)
 	else:
@@ -151,6 +162,9 @@ func _build(id: String) -> void:
 	add_child(node)
 	node.position = at
 	node.rotation.y = float(hash(id) % 628) / 100.0
+	if info["prop"] == "parts":
+		_build_parts(id, info, node)
+		return
 	var prop := Props.spawn(info["prop"], node)
 	prop.rotation.z = info.get("tilt", 0.0)
 	if info.has("extra"):
@@ -159,6 +173,31 @@ func _build(id: String) -> void:
 	interactables.append(Interactable.new(at, 3.0 + info.get("size", 0.0) * 0.4, _options.bind(id)))
 	if is_done(_state, id):
 		_show_done(id)
+
+
+## Lose Dinge zum Mitnehmen. Ist der Fund genommen, sind sie weg.
+func _build_parts(id: String, info: Dictionary, node: Node3D) -> void:
+	interactables.append(Interactable.new(node.position, 3.0 + info.get("size", 0.0) * 0.4, _options.bind(id)))
+	if is_done(_state, id):
+		return
+	var loot := Node3D.new()
+	loot.name = "Loot"
+	node.add_child(loot)
+	for thing: Array in info["parts"]:
+		Furniture.add(loot, thing, true)
+		if BLOCKS.has(thing[0]):
+			Props.block(loot, BLOCKS[thing[0]][0], BLOCKS[thing[0]][1])
+	if info.get("dogs", false):
+		_dogs[id] = [] as Array[AnimalModel]
+		for i in 6:
+			var dog := AnimalModel.new()
+			dog.kind = "dog"
+			dog.tint = DogSled.COATS[i]
+			loot.add_child(dog)
+			var at := node.to_global(Vector3(0.45 if i % 2 == 0 else -0.45, 0, DogSled.FIRST_PAIR + DogSled.PAIR_GAP * (i / 2)))
+			dog.global_position = Vector3(at.x, _region.data.height_at(at.x, at.z) + _region.terrain.snow_depth_at(at.x, at.z) * 0.3, at.z)
+			dog.lying = 1.0 if i != 4 else 0.0
+			(_dogs[id] as Array[AnimalModel]).append(dog)
 
 
 ## Mehrere Dinge auf einer gerodeten Lichtung. "scene": [Modell, x, z, Drehung, Länge, Höhe, Größe, Neigung vor, Neigung seitlich]
@@ -230,8 +269,18 @@ func _options(id: String) -> Array[Dictionary]:
 		return []
 	var info: Dictionary = data()[id]
 	var tool: String = info.get("tool", "")
+	if info.get("feed", false) and _food().is_empty():
+		return [{"text": info["action"], "call": search.bind(id), "enabled": false, "note": "Sie haben Hunger. Dafür brauchst du Fleisch oder Fisch."}]
 	var ready := tool.is_empty() or _state.backpack.has(tool)
 	return [{"text": info["action"], "call": search.bind(id), "enabled": ready, "note": "" if ready else "Dafür brauchst du: %s." % Backpack.info(tool)["name"]}]
+
+
+## Futter für die Hunde aus dem Rucksack oder "".
+func _food() -> String:
+	for id: String in DogTeam.FOOD:
+		if _state.backpack.has(id):
+			return id
+	return ""
 
 
 func search(id: String) -> void:
@@ -239,9 +288,21 @@ func search(id: String) -> void:
 	if info.get("rest", false):
 		rest_requested.emit()
 		return
-	if info.has("item") and not _state.backpack.add(info["item"], info["count"]):
+	var gifts: Dictionary = (info.get("more", {}) as Dictionary).duplicate()
+	if info.has("item"):
+		gifts[info["item"]] = info["count"]
+	var weight := 0.0
+	for item: String in gifts:
+		weight += float(Backpack.info(item)["weight"]) * int(gifts[item])
+	if _state.backpack.weight() + weight > Backpack.CAPACITY + 0.001:
 		message.emit("Dein Rucksack ist zu voll.")
 		return
+	if info.get("feed", false):
+		if _food().is_empty():
+			return
+		_state.backpack.remove(_food())
+	for item: String in gifts:
+		_state.backpack.add(item, int(gifts[item]))
 	_state.flags["find_" + id] = "done"
 	_state.cents += int(info.get("cents", 0))
 	if info.has("gold"):
@@ -260,6 +321,12 @@ func search(id: String) -> void:
 		_:
 			picked.emit()
 	var words: String = info["after"]
+	if info.has("grant"):
+		if (_state.sled if info["grant"] == "sled" else _state.canoe).is_empty():
+			granted.emit(info["grant"], spots[id], (get_node(id) as Node3D).rotation.y)
+		else:
+			words = "%s (+ %s)" % [info["already"], Market.money(int(info["cents_instead"]))]
+			_state.cents += int(info["cents_instead"])
 	if info.get("map", false):
 		var pieces := map_pieces(_state)
 		words += "\nKartenstück %d von %d." % [pieces, MAP_PIECES] if pieces < MAP_PIECES else "\nDie Karte ist vollständig! Der Ort ist jetzt eingezeichnet."
@@ -269,6 +336,9 @@ func search(id: String) -> void:
 
 
 func _show_done(id: String) -> void:
+	if get_node(id).has_node("Loot"):
+		_dogs.erase(id)
+		get_node(id).get_node("Loot").queue_free()
 	if id == "treasure":
 		var node := get_node(id) as Node3D
 		if not node.has_node("Chest"):
